@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUNIQUE — 연결 끊김</title>
+<style>
+  :root { --ground: #f6f1ea; --ink: #2b2226; --dim: #6e5f64; --rose: #8f3a4a; }
+  @media (prefers-color-scheme: dark) { :root { --ground: #17131a; --ink: #efe7ea; --dim: #b3a6ab; --rose: #d27a8a; } }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); font-family: 'Noto Serif KR', 'Apple SD Gothic Neo', 'Malgun Gothic', serif; }
+  main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px; box-sizing: border-box; max-width: 520px; margin: 0 auto; gap: 14px; }
+  .mark { letter-spacing: .3em; font-size: 13px; color: var(--dim); }
+  h1 { font-size: 24px; margin: 0; line-height: 1.4; }
+  p { margin: 0; line-height: 1.7; color: var(--dim); }
+  button { margin-top: 12px; padding: 14px 18px; border: 0; border-radius: 999px; background: var(--rose); color: #fff; font-size: 16px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">LUNIQUE</div>
+  <h1 id="t">인터넷 연결이 끊겼어요</h1>
+  <p id="d">연결되면 인물들이 그대로 기다리고 있어요. 대화 기록은 사라지지 않아요.</p>
+  <button id="b" type="button" onclick="location.reload()">다시 연결하기</button>
+</main>
+<script>
+  var L = (navigator.language || 'ko').slice(0, 2);
+  var T = {
+    en: ['You are offline', 'Your characters will be right here when you reconnect. Your conversations are safe.', 'Try again'],
+    ja: ['インターネットに接続されていません', '接続が戻れば、登場人物たちはそのまま待っています。会話の記録は消えません。', 'もう一度つなぐ']
+  };
+  if (T[L]) { document.documentElement.lang = L; document.getElementById('t').textContent = T[L][0]; document.getElementById('d').textContent = T[L][1]; document.getElementById('b').textContent = T[L][2]; }
+  window.addEventListener('online', function () { location.reload(); });
+</script>
+</body>
+</html>
