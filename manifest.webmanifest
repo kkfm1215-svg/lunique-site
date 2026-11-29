@@ -10,7 +10,30 @@
   "background_color": "#0C1017",
   "theme_color": "#0C1017",
   "icons": [
-    { "src": "/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/images/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "이어하기 · Continue",
+      "short_name": "이어하기",
+      "description": "마지막으로 이야기하던 인물에게 바로 가기",
+      "url": "/?go=continue&src=twa",
+      "icons": [
+        {
+          "src": "/images/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
