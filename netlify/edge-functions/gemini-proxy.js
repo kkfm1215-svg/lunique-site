@@ -272,7 +272,7 @@ function localToSSE(j, 스키마있음) {
 }
 
 // ---------- 본체 ----------
-export default async (request) => {
+export default async (request, context) => {
   const apiKey = Deno.env.get('GEMINI_API_KEY');
   if (!apiKey) {
     return new Response(JSON.stringify({ error: '서버에 GEMINI_API_KEY 환경 변수가 설정되어 있지 않아요.' }),
@@ -406,9 +406,16 @@ export default async (request) => {
     let 남은줄 = '';
     let 끝사유 = '';            // 112일차: 답이 왜 끝났나(STOP 이 아니면 안전장치 등으로 끊긴 것)
     const 디코더 = new TextDecoder();
-    const 감시 = new TransformStream({
-      transform(chunk, ctrl) {
-        ctrl.enqueue(chunk);   // 91일차: 중계를 먼저 한다 — 아래 계산이 화면을 늦추지 않게
+    // 11/28: 답을 끝까지 못 받은 턴은 차감을 되돌린다(형균님 결정 — 끊긴 턴은 내지 않는다).
+    //   ① 받는 쪽(이용자)이 도중에 끊김 ② 구글 쪽이 도중에 끊김 ③ 끝맺음 표시 없이 끝남 — 셋 다 되돌린다.
+    //   앱은 이런 턴을 저장하지 않고 내 말도 지우므로, 되돌려 받아도 이야기는 한 줄도 나아가지 않는다(악용할 것이 없다).
+    let 정산함 = false;
+    const 되돌리기 = async (왜) => {
+      if (정산함) return;
+      정산함 = true;
+      try { await fsCommit(되돌릴것); console.log('rollback', 왜); } catch (e) { console.error('rollback-error', 왜, e && e.message); }
+    };
+    const 살핌 = (chunk) => {
         try {
           const 조각 = 디코더.decode(chunk, { stream: true });
           // 구글 스트림은 {"text": "..."} 형태로 본문을 담아 보낸다. 빈 문자열은 세지 않는다.
@@ -429,8 +436,8 @@ export default async (request) => {
             if (fr) 끝사유 = fr;
           }
         } catch (e) { /* 판정용일 뿐이다 — 여기서 터져도 중계는 이미 끝났다 */ }
-      },
-      async flush() {
+    };
+    const 끝판정 = async () => {
         // 112일차: 위 글자옴 검사식은 구글 형식("text": "…" — 콜론 뒤 공백)을 못 알아봐 72일차부터 모든 차감을 되돌리고 있었다.
         //         실제로 모은 본문으로 판단한다.
         let 되돌릴까 = !글자옴 && !모은본문;
@@ -443,12 +450,27 @@ export default async (request) => {
             if (Array.isArray(답.beats) && 답.beats.length === 0) 되돌릴까 = true;
           } catch (e) { /* 끝까지 못 읽은 JSON — 확실하지 않으므로 그대로 둔다 */ }
         }
-        if (되돌릴까) {
-          try { await fsCommit(되돌릴것); } catch (e) { console.error('rollback-empty-error', e && e.message); }
-        }
+        if (!끝사유) 되돌릴까 = true;   // 11/28: 끝맺음 표시 없이 끝났다 — 도중에 끊긴 답
+        if (되돌릴까) await 되돌리기('incomplete:' + (끝사유 || 'nofin'));
+        else 정산함 = true;
+    };
+    const 리더 = body.getReader();
+    body = new ReadableStream({
+      async pull(ctrl) {
+        let r;
+        try { r = await 리더.read(); } catch (e) { await 되돌리기('upstream-error'); ctrl.error(e); return; }
+        if (r.done) { await 끝판정(); ctrl.close(); return; }
+        ctrl.enqueue(r.value);   // 91일차: 중계를 먼저 한다 — 아래 계산이 화면을 늦추지 않게
+        살핌(r.value);
+      },
+      cancel(reason) {
+        // 받는 쪽이 끊겼다. 함수가 먼저 꺼지지 않게 waitUntil 로 붙잡아 둔다.
+        const p = 되돌리기('client-gone');
+        try { if (context && typeof context.waitUntil === 'function') context.waitUntil(p); } catch (e) { }
+        try { 리더.cancel(reason); } catch (e) { }
+        return p;
       }
     });
-    body = body.pipeThrough(감시);
   }
 
   // 구글 쪽 응답을 그대로(스트리밍 상태 그대로) 전달한다.
