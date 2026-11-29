@@ -2,10 +2,13 @@
 // 정책: 화면(HTML)을 여는 요청만 다룬다. 항상 네트워크를 먼저 쓰고,
 // 네트워크가 끊겼을 때만 마지막으로 받아둔 사본을 보여준다.
 // 대화 API·Firebase·이미지 등 나머지 요청에는 일절 손대지 않는다(구버전이 남는 사고 방지).
-const CACHE = 'lunique-shell-v1';
+const CACHE = 'lunique-shell-v2';
+// 11/24: 처음부터 인터넷이 없을 때 브라우저 오류 화면 대신 보여 줄 안내 쪽(offline.html)을 미리 받아 둔다.
+const OFFLINE = '/offline.html';
 
-self.addEventListener('install', () => {
+self.addEventListener('install', (e) => {
   self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.add(new Request(OFFLINE, { cache: 'reload' }))).catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {
@@ -60,6 +63,6 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match('/')))
+      .catch(() => caches.match(req).then((hit) => hit || caches.match('/')).then((hit) => hit || caches.match(OFFLINE)))
   );
 });
