@@ -235,6 +235,8 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   .completion-next { align-self: center; width: 330px; max-width: 94%; margin: var(--s4) 0; }
   .completion-next .cn-title { color: var(--brass); font-family: var(--serif); font-size: var(--t-rd); text-align: center; margin-bottom: 10px; }
   /* '달의 서가' 프롤로그 (67일차) — 자막이 한 줄씩 떠오른다. 화면을 누르면 전부 표시 */
+  .mf-skip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 16px; z-index: 2; background: rgba(9,13,20,.55); border: 1px solid var(--hair); color: var(--paper); border-radius: 999px; padding: 7px 16px; font-size: 13px; cursor: pointer; }
+  .mf-skip:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   #screen-manifesto {
     background: url('images/prologue.jpg') center center / cover no-repeat, var(--void);
   }
@@ -903,6 +905,10 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   .mem-box h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--paper); }
   .mem-box h4 { margin: 16px 0 6px; font-size: 11px; letter-spacing: .12em; color: var(--brass); font-weight: 600; }
   .mem-hint { margin: 0; font-size: 12px; line-height: 1.6; color: var(--dim); }
+  .slot-full-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
+  .slot-full-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--hair); border-radius: var(--r1); }
+  .slot-full-item span { font-family: var(--serif); font-size: 14.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slot-full-item .btn { flex: none; min-width: 0; padding: 6px 14px; font-size: 13px; }
   .mem-row { display: flex; gap: 6px; margin: 6px 0; }
   .mem-row input { flex: 1; min-width: 0; background: transparent; border: 1px solid var(--hair); border-radius: 6px; color: var(--paper); padding: 8px 10px; font-size: 13px; }
   .mem-row input:focus { outline: 2px solid var(--brass); outline-offset: 1px; }
@@ -1636,7 +1642,7 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
       </div>
       <div class="hero-safety" data-i18n="heroSafety">만 18세 이상 이용 · 표현 수위는 관계 단계에 따라 제한합니다 · 위험 신호가 보이면 상담 창구를 안내합니다</div>
       <div class="hero-cta">
-        <button class="btn" onclick="goTo('screen-manifesto')" data-i18n="landingStartBtn">이야기 시작하기</button>
+        <button class="btn" onclick="lqStartFromLanding()" data-i18n="landingStartBtn">이야기 시작하기</button>
       </div>
       <div class="legal-links hero-legal"><a onclick="event.preventDefault(); openLegal('terms')" data-i18n="legalTermsLink">이용약관</a> · <a onclick="event.preventDefault(); openLegal('privacy')" data-i18n="legalPrivacyLink">개인정보처리방침</a> · <a onclick="event.preventDefault(); openLegal('refund')" data-i18n="legalRefundLink">환불 정책</a></div>
       <div class="legal-links biz-info" data-i18n-html="bizInfoLine">나유엔 스튜디오 · 대표 이선미 · 사업자등록번호 380-05-03612 · 통신판매업 신고 처리 중<br>인천광역시 검단구 완정로92번길 28, 105동 403호 · 010-4377-2879 · kkfm1215@gmail.com</div>
@@ -1653,6 +1659,7 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   <!-- 화면: '달의 서가' 프롤로그 (67일차 — 다섯 인연 × 컬렉션 구조를 세계관 서사로) -->
   <div class="screen" id="screen-manifesto">
     <div class="starfield"></div>
+    <button type="button" class="mf-skip" onclick="lqMfDone()" data-i18n="mfSkipBtn">건너뛰기</button>
     <div class="manifesto" id="manifesto" style="position:relative; z-index:1;" onclick="this.classList.add('done')">
       <div class="mf-line mf-1" data-i18n="mf1">밤이 가장 깊은 시각 — 당신은 낡은 서가 앞에 서 있습니다.</div>
       <div class="mf-line mf-2" data-i18n="mf2">달빛이 닿자, 아직 쓰이지 않은 이야기들이 책장에서 술렁입니다.</div>
@@ -1661,7 +1668,7 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
       <div class="mf-line mf-quote mf-5" data-i18n-html="mf5">「스치듯 덮어버린 책은 먼지로 돌아가지만,<br/>마지막 장까지 함께한 사랑은 — 이 서가에 영원히 꽂힙니다.」</div>
       <div class="mf-orn mf-6" aria-hidden="true">☾</div>
       <div class="mf-line mf-strong mf-7" data-i18n="mf6">당신의 첫 페이지가, 지금 넘어갑니다.</div>
-      <button class="btn mf-8" style="min-width:220px; margin-top:30px;" onclick="event.stopPropagation(); goTo('screen-login')" data-i18n="mfStartBtn">첫 페이지를 넘긴다</button>
+      <button class="btn mf-8" style="min-width:220px; margin-top:30px;" onclick="event.stopPropagation(); lqMfDone()" data-i18n="mfStartBtn">첫 페이지를 넘긴다</button>
       <button type="button" class="mf-back mf-8" onclick="event.stopPropagation(); goTo('screen-landing')" data-i18n="mfBackBtn">← 돌아가기</button>
     </div>
   </div>
@@ -1837,7 +1844,7 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
     <!-- 지금 브라우저가 어느 버전을 돌리고 있는지 눈으로 확인하기 위한 표시. 파일을 새로 올릴 때마다 올린다.
          62일차에 "고쳤는데 여전히 안 된다"가 반복됐는데, 브라우저가 옛 파일을 들고 있는 건지
          정말 안 고쳐진 건지 구분할 방법이 없어서 넣었다. -->
-    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-02.2</div>
+    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-03.1</div>
     <div class="pad" style="display:flex; gap:8px;">
       <button class="btn secondary pay-only" style="width:100%;" onclick="goTo('screen-coin')" data-i18n="mypageCoinBtn">코인 충전</button>
       <button class="btn pay-only" style="width:100%;" onclick="openSubscribeScreen()" data-i18n="mypageSubscribeBtn">구독하기</button>
@@ -1943,11 +1950,41 @@ const $ = (id) => document.getElementById(id);
 // 캐릭터가 선택된 언어로 말하게 한다 (아래 LANG_NAME 참고).
 // =====================================================
 const SUPPORTED_LANGS = ['ko', 'en', 'ja'];
-const LANG_NAME = { ko: '한국어', en: 'English', ja: '日本語(にほんご)' };
+// 12/2: 준비 중인 언어 — 화면 글자만 있고 이야기 번역은 아직 없다. 이용자에게 열지 않고, 주소 뒤에 ?lang=de 처럼 붙였을 때만 미리 보기로 켜진다.
+//       이야기 번역이 끝나면 이 목록에서 SUPPORTED_LANGS 로 옮기고 detectInitialLang 에 한 줄을 더한다.
+const LQ_PREP_LANGS = ['zh', 'de', 'fr'];
+const LANG_NAME = { ko: '한국어', en: 'English', ja: '日本語(にほんご)', zh: '繁體中文(대만에서 쓰는 번체 중국어)', de: 'Deutsch(독일어)', fr: 'Français(프랑스어)' };
+const LQ_LANG_EN = { zh: 'Traditional Chinese as written in Taiwan (繁體中文, never Simplified)', de: 'German', fr: 'French' };
+const LQ_LANG_KO = { zh: '중국어', de: '독일어', fr: '프랑스어' };
+const LQ_LOCALE = { zh: 'zh-Hant-TW', de: 'de-DE', fr: 'fr-FR' };
+const LQ_TOD = {};   // 시간대 낱말(새벽·아침…) — 언어 묶음을 받으면 채워진다
+function lqIsPrep(l) { return LQ_PREP_LANGS.includes(l === undefined ? currentLang : l); }
+function lqPreviewOn() { try { return localStorage.getItem('langPreview') === '1'; } catch (e) { return false; } }
+function lqLangOpen(l) { return SUPPORTED_LANGS.includes(l) || (LQ_PREP_LANGS.includes(l) && lqPreviewOn()); }
+// 번역이 없는 것(이야기·약관 등)을 무엇으로 대신 보여 줄지: 준비 중인 언어는 영어, 나머지는 자기 언어
+function lqFb() { return lqIsPrep() ? 'en' : currentLang; }
+const __uiPack = {};
+// 준비 중인 언어의 화면 글자·작은 표를 한 번만 받아 끼운다. 못 받으면 영어로 보인다.
+function lqLoadUiPack(lang) {
+  if (!LQ_PREP_LANGS.includes(lang)) return Promise.resolve();
+  if (__uiPack[lang]) return __uiPack[lang];
+  __uiPack[lang] = fetch('data/ui.' + lang + '.json?v=' + __dataVer()).then(r => r.json()).then(p => {
+    I18N[lang] = p.ui || {};
+    Object.keys(p.genre || {}).forEach(k => { if (GENRE_LABELS[k]) GENRE_LABELS[k][lang] = p.genre[k]; });
+    Object.keys(p.tag || {}).forEach(k => { if (TAG_LABELS[k]) TAG_LABELS[k][lang] = p.tag[k]; });
+    LQ_GIFTS.forEach(g => { const x = (p.gifts || {})[g.id]; if (x) { g.n[lang] = x.n; g.g[lang] = x.g; g.d[lang] = x.d; } });
+    if (p.txt) LQ_TXT[lang] = p.txt;
+    if (p.absence) ABSENCE_LINES[lang] = p.absence;
+    if (p.tod) LQ_TOD[lang] = p.tod;
+  }).catch(e => { delete __uiPack[lang]; console.warn('화면 글자 묶음을 받지 못했습니다: ' + lang, e); });
+  return __uiPack[lang];
+}
 
 function detectInitialLang() {
+  // 12/2: 준비 중인 언어 미리 보기 — 주소 뒤 ?lang=zh|de|fr
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q && LQ_PREP_LANGS.includes(q)) { localStorage.setItem('langPreview', '1'); localStorage.setItem('lang', q); } } catch (e) { }
   const saved = localStorage.getItem('lang');
-  if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+  if (saved && lqLangOpen(saved)) return saved;
   const nav = (navigator.language || 'ko').toLowerCase();
   if (nav.startsWith('ja')) return 'ja';
   if (nav.startsWith('ko')) return 'ko';
@@ -1956,6 +1993,7 @@ function detectInitialLang() {
 let currentLang = detectInitialLang();
 // 74일차: 한국어가 아니면 번역 파일을 지금부터 받기 시작한다 (목록을 그릴 때 기다린다)
 if (currentLang !== 'ko') { try { setTimeout(() => loadStoryI18n(currentLang), 0); } catch (e) { } }
+if (lqIsPrep()) { try { setTimeout(() => lqLoadUiPack(currentLang).then(() => { try { applyTranslations(); refreshDynamicText(); } catch (e) { } }), 0); } catch (e) { } }
 
 const I18N = {
   ko: {
@@ -2157,6 +2195,7 @@ const I18N = {
     contDeleteBtn: '정리',
     contDeleteConfirm: '"{title}" 인연을 목록에서 정리할까요? 지금까지의 대화와 관계가 모두 사라지고 슬롯이 비워져요.',
     contDeleteDone: '정리했어요. 슬롯이 하나 비었어요.',
+    slotFullTitle: "진행 중인 인연이 5개 꽉 찼어요", slotFullBody: "하나를 정리하면 바로 새 이야기를 시작할 수 있어요. 완성된 인연은 앨범에서 언제든 다시 만날 수 있어요.", slotFullClear: "정리", slotFullClose: "닫기", mfSkipBtn: "건너뛰기",
     mypageNoStories: '아직 시작한 인연이 없어요. 목록에서 첫 인연을 만나보세요.',
     tabConnections: '인연', tabAlbum: '앨범', tabMe: '내 정보',
     contSectionTitle: '이어하기',
@@ -2513,6 +2552,7 @@ const I18N = {
     contDeleteBtn: 'Remove',
     contDeleteConfirm: 'Remove "{title}" from your list? All conversations and progress will be lost, and the slot will be freed.',
     contDeleteDone: 'Removed. One slot is now free.',
+    slotFullTitle: "All 5 connections are in progress", slotFullBody: "Clear one and your new story starts right away. Completed connections stay in your album, and you can return to them anytime.", slotFullClear: "Clear", slotFullClose: "Close", mfSkipBtn: "Skip",
     mypageNoStories: 'No connections started yet. Meet your first one from the list.',
     tabConnections: 'Connections', tabAlbum: 'Album', tabMe: 'Me',
     contSectionTitle: 'Continue',
@@ -2869,6 +2909,7 @@ const I18N = {
     contDeleteBtn: '整理',
     contDeleteConfirm: '「{title}」を一覧から整理しますか？これまでの会話と関係がすべて消え、スロットが空きます。',
     contDeleteDone: '整理しました。スロットが1つ空きました。',
+    slotFullTitle: "進行中の縁が5つで満員です", slotFullBody: "1つ整理すれば、すぐに新しい物語を始められます。完成した縁はアルバムからいつでも会いに行けます。", slotFullClear: "整理", slotFullClose: "閉じる", mfSkipBtn: "スキップ",
     mypageNoStories: 'まだ始めた縁がありません。リストから最初の縁に出会ってみてください。',
     tabConnections: '縁', tabAlbum: 'アルバム', tabMe: 'マイ',
     contSectionTitle: '続きから',
@@ -3031,7 +3072,9 @@ const I18N = {
 function t(key) {
   // 113일차: 앱(구글 플레이)에서는 key+'App' 문구가 있으면 그것을 쓴다 — 앱 안에서 바깥 결제를 안내하지 않기 위해.
   if (window.__IS_APP && I18N.ko[key + 'App'] !== undefined) key = key + 'App';
-  return (I18N[currentLang] && I18N[currentLang][key] !== undefined) ? I18N[currentLang][key] : (I18N.ko[key] || key);
+  if (I18N[currentLang] && I18N[currentLang][key] !== undefined) return I18N[currentLang][key];
+  if (lqIsPrep() && I18N.en[key] !== undefined) return I18N.en[key];   // 12/2: 준비 중인 언어는 영어를 먼저 빌린다
+  return I18N.ko[key] || key;
 }
 
 // 84일차: catalog 를 받아야 숫자를 셀 수 있어서, 느린 인터넷에서는 첫 화면 숫자 띠가 몇 초 동안 아예 없다가
@@ -3052,7 +3095,7 @@ function applyTranslations() {
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.getAttribute('data-i18n-title')); });
   document.querySelectorAll('[data-i18n-stat]').forEach(el => fillStatText(el, STAT_PRESET));   // 84일차: catalog 를 기다리는 동안 미리 적어 둔 숫자로 채운다
   fillGenreLine(GENRE_PRESET);   // 86일차: catalog 를 기다리는 동안 미리 적어 둔 장르로 채운다 — 뒤늦게 끼어들며 첫 화면을 밀지 않게
-  document.documentElement.lang = currentLang;
+  document.documentElement.lang = LQ_LOCALE[currentLang] || currentLang;   // 12/2: 번체 중국어는 zh-Hant 로 알려야 글꼴이 맞게 잡힌다
   document.querySelectorAll('#lang-switcher button').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang));
   // UI 라벨은 3개국어로 번역되지만 실제 스토리 대사·소개글은 아직 한국어로만 작성돼 있다.
   // EN/JA를 고른 유저가 "번역 지원 앱"이라 기대했다가 막상 스토리는 한국어만 나와서 당황하는 걸
@@ -3076,11 +3119,11 @@ function applyTranslations() {
 }
 
 function setLang(lang) {
-  if (!SUPPORTED_LANGS.includes(lang) || lang === currentLang) return;
+  if (!lqLangOpen(lang) || lang === currentLang) return;
   currentLang = lang;
   localStorage.setItem('lang', lang);
   // 74일차: 번역 파일을 먼저 받고 화면을 다시 그린다 (한국어는 바로)
-  loadStoryI18n(lang).then(() => { applyTranslations(); refreshDynamicText(); });
+  Promise.all([loadStoryI18n(lang), lqLoadUiPack(lang)]).then(() => { applyTranslations(); refreshDynamicText(); });
 }
 
 // 54일차 버그 수정: applyTranslations()는 data-i18n이 붙은 "화면에 고정된 글자"만 바꾼다.
@@ -3119,6 +3162,8 @@ function refreshDynamicText() {
   }
 }
 
+// 12/2: 준비 중인 언어 단추는 미리 보기를 켠 기기에서만 보인다
+if (lqPreviewOn()) { const __sw = document.getElementById('lang-switcher'); if (__sw) LQ_PREP_LANGS.forEach(l => { const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = l; b.textContent = ({ zh: '中文', de: 'DE', fr: 'FR' })[l]; __sw.appendChild(b); }); }
 document.querySelectorAll('#lang-switcher button').forEach(btn => {
   btn.addEventListener('click', () => setLang(btn.dataset.lang));
 });
@@ -3287,6 +3332,9 @@ function feedbackWhen(iso) {
   const y = d.getFullYear(), mo = p2(d.getMonth() + 1), da = p2(d.getDate());
   const hm = p2(d.getHours()) + ':' + p2(d.getMinutes());
   // 87일차 잔손질: 날짜 표기를 언어에 맞춘다(예전에는 세 언어 모두 한국식이었다)
+  if (currentLang === 'de') return da + '.' + mo + '.' + y + ' ' + hm;
+  if (currentLang === 'fr') return da + '/' + mo + '/' + y + ' ' + hm;
+  if (currentLang === 'zh') return y + '/' + mo + '/' + da + ' ' + hm;
   if (currentLang === 'ja') return y + '/' + mo + '/' + da + ' ' + hm;
   if (currentLang === 'en') return y + '-' + mo + '-' + da + ' ' + hm;
   return y + '. ' + mo + '. ' + da + ' ' + hm;
@@ -3820,7 +3868,7 @@ function logClientError(kind, message) {
   try { playerDocRef().set({ recentErrors: __recentErrors, lastErrorAt: rec.at }, { merge: true }); } catch (e) {}
 }
 
-window.__BUILD = 'v2026-12-02.2';
+window.__BUILD = 'v2026-12-03.1';
 // =====================================================
 // 자동 QA (62일차, 형균님 요청) — "100회 이상 대화해보고 평가해주는 기능"
 // ?qa=1 로 열면 대화 화면에 패널이 뜬다. 가짜 플레이어가 실제 게임 경로(runTurn)로
@@ -4539,7 +4587,7 @@ function withBtnLoading(btn, fn) {
 }
 
 function openLegal(kind) {
-  const d = LEGAL_DOCS[currentLang] || LEGAL_DOCS.ko;
+  const d = LEGAL_DOCS[currentLang] || LEGAL_DOCS[lqFb()] || LEGAL_DOCS.ko;
   const title = kind === 'privacy' ? d.privacyTitle : (kind === 'refund' ? d.refundTitle : d.termsTitle);
   const body = kind === 'privacy' ? d.privacy : (kind === 'refund' ? d.refund : d.terms);
   document.getElementById('legal-title').textContent = title;
@@ -4981,7 +5029,7 @@ function renderCoverThumb(id, small) {
   tt.className = 'ct-title';
   tt.textContent = small ? title.trim().charAt(0) : (srcName || title);
   box.appendChild(tt);
-  const label = srcName ? title : (raw.classic && raw.classic.label && (raw.classic.label[currentLang] || raw.classic.label.ko));
+  const label = srcName ? title : (raw.classic && raw.classic.label && (raw.classic.label[currentLang] || raw.classic.label[lqFb()] || raw.classic.label.ko));
   if (!small && label) {
     const sub = document.createElement('span');
     sub.className = 'ct-sub';
@@ -4995,7 +5043,7 @@ function renderCoverThumb(id, small) {
 function renderClassicLine(story) {
   const c = story && story.classic;
   if (!c || !c.label || !c.part) return '';
-  const pick = (m) => (m && typeof m === 'object') ? (m[currentLang] || m.ko || '') : String(m || '');
+  const pick = (m) => (m && typeof m === 'object') ? (m[currentLang] || m[lqFb()] || m.ko || '') : String(m || '');
   const label = pick(c.label), part = pick(c.part), twist = pick(c.twist);
   if (!label && !part) return '';
   const box = document.createElement('div');
@@ -5310,6 +5358,7 @@ const __i18nLoaded = { ko: true };
 const __i18nLoading = {};
 // 번역 파일을 한 번만 받아 STORY_I18N 에 채운다. 한국어는 받을 것이 없다. 못 받으면 한국어 원문이 그대로 보인다.
 function loadStoryI18n(lang) {
+  if (LQ_PREP_LANGS.includes(lang)) lang = 'en';   // 12/2: 이야기 번역이 아직 없는 언어는 영어판
   if (!lang || lang === 'ko' || __i18nLoaded[lang]) return Promise.resolve();
   if (__i18nLoading[lang]) return __i18nLoading[lang];
   __i18nLoading[lang] = loadCatalog().then(() => fetch('data/catalog.' + lang + '.json?v=' + __dataVer())).then(r => r.json()).then(list => {
@@ -5330,7 +5379,7 @@ function localizeStory(story, storyId) {
   if (!story) return story;
   if (currentLang === 'ko') return story;
   const entry = STORY_I18N[storyId];
-  const loc = entry && entry[currentLang];
+  const loc = entry && entry[lqFb()];
   if (!loc) return story;
   const locCastByKey = {};
   (loc.cast || []).forEach(c => { locCastByKey[c.key] = c; });
@@ -5408,7 +5457,7 @@ const CLASSIC_LABEL_HEADS = ['원전: ', '원전:', '原典：', '原典:', 'Fro
 function classicSourceName(raw) {
   if (!isSourceClassic(raw)) return '';
   const L = raw.classic.label;
-  let s = (L && typeof L === 'object') ? (L[currentLang] || L.ko || '') : String(L || '');
+  let s = (L && typeof L === 'object') ? (L[currentLang] || L[lqFb()] || L.ko || '') : String(L || '');
   s = String(s).trim();
   for (let i = 0; i < CLASSIC_LABEL_HEADS.length; i++) {
     const h = CLASSIC_LABEL_HEADS[i];
@@ -5422,7 +5471,7 @@ function classicCardLineHTML(id) {
   if (!c || !c.label) return '';
   const srcName = classicSourceName(raw);
   const text = srcName ? String((localizeStory(raw, id) || raw).title || '')
-    : ((typeof c.label === 'object') ? (c.label[currentLang] || c.label.ko || '') : String(c.label || ''));
+    : ((typeof c.label === 'object') ? (c.label[currentLang] || c.label[lqFb()] || c.label.ko || '') : String(c.label || ''));
   if (!text) return '';
   const box = document.createElement('div');
   box.className = 'card-classic';
@@ -5608,7 +5657,7 @@ const GENRE_ORDER = ['office', 'fantasy', 'daily', 'drama', 'mystery', 'comedy',
 //         catalog 가 오면 renderHeroStats 가 실제 장르로 다시 채운다. 두 값이 어긋나면 _check/check_revamp.js 가 잡는다.
 const GENRE_PRESET = ['office', 'fantasy', 'daily', 'drama', 'mystery', 'comedy', 'scifi', 'romance'];
 function fillGenreLine(keys) {
-  const names = keys.filter(k => GENRE_LABELS[k]).map(k => GENRE_LABELS[k][currentLang] || GENRE_LABELS[k].ko);
+  const names = keys.filter(k => GENRE_LABELS[k]).map(k => GENRE_LABELS[k][currentLang] || GENRE_LABELS[k][lqFb()] || GENRE_LABELS[k].ko);
   document.querySelectorAll('[data-genre-line]').forEach(el => {
     if (names.length < 2) { el.hidden = true; return; }
     // 장르 이름이 줄 끝에서 가운데가 끊기지 않게("Slice of / Life", "Sci- / Fi") 이름마다 줄바꿈 없는 칸에 넣는다
@@ -5708,7 +5757,7 @@ let listTag = null;
 function tagLabel(key) {
   const d = TAG_LABELS[key];
   if (!d) return key;
-  return d[currentLang] || d.ko;
+  return d[currentLang] || d[lqFb()] || d.ko;
 }
 function tagChipsHTML(id, max) {
   const keys = (STORY_TAGS[id] || []).slice(0, max || 4);
@@ -5784,7 +5833,7 @@ function renderGenreTabs(interest) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'filter-chip' + (listGenre === k ? ' on' : '');
-    b.textContent = k === 'all' ? t('genreAll') : (GENRE_LABELS[k][currentLang] || GENRE_LABELS[k].ko);
+    b.textContent = k === 'all' ? t('genreAll') : (GENRE_LABELS[k][currentLang] || GENRE_LABELS[k][lqFb()] || GENRE_LABELS[k].ko);
     b.setAttribute('aria-pressed', listGenre === k ? 'true' : 'false');
     b.addEventListener('click', () => { listGenre = k; renderStoryList(); });
     box.appendChild(b);
@@ -5793,7 +5842,7 @@ function renderGenreTabs(interest) {
 
 // 117일차: 씨앗 고르기 — 판타지 편의 axes(갈래·내 직업·상대·목적)로 거른다.
 let listAxes = { kind: '', job: '', partner: '', goal: '' };
-function axisText(v) { if (!v) return ''; if (typeof v === 'string') return v; return v[currentLang] || v.ko || ''; }
+function axisText(v) { if (!v) return ''; if (typeof v === 'string') return v; return v[currentLang] || v[lqFb()] || v.ko || ''; }
 function renderAxisPicker(interest) {
   const box = $('axis-picker'); if (!box) return;
   const pool = Object.keys(STORIES).filter(id => { const st = STORIES[id]; return st && st.playable && st.axes && (interest === '모두' || (st.cast || []).some(c => c.gender === interest)); });
@@ -5949,7 +5998,7 @@ async function renderStoryList() {
         ${tagChipsHTML(id, 4)}
       </div>`;
     bindTagChips(card);
-    card.addEventListener('click', () => { if (blocked) { showSlotFullNotice(); return; } openStoryIntro(id); });
+    card.addEventListener('click', () => { if (blocked) { showSlotFullNotice(() => openStoryIntro(id)); return; } openStoryIntro(id); });
     container.appendChild(card);
   });
 }
@@ -5970,12 +6019,25 @@ function openingSpeechStyle(story) {
 }
 let pendingStoryId = null;
 
+// 12/3: 실마리 묶음 — { 이야기id: { 인물key: { ko, en, ja, zh, de, fr } } }. 처음 소개 화면을 열 때 한 번 받는다
+let __clues = null;
+function lqLoadClues() {
+  if (__clues) return __clues;
+  __clues = fetch('data/clues.json?v=' + __dataVer()).then(r => r.json()).catch(e => { __clues = null; console.warn('실마리 묶음을 받지 못했습니다', e); return {}; });
+  return __clues;
+}
+function lqClueHtml(rawStory, story, storyId, clues) {
+  const byKey = (clues || {})[storyId] || {};
+  const lines = story.cast.map(c => { const e = byKey[c.key]; if (!e) return ''; const v = e[currentLang] || e.en || e.ko || ''; return v ? (story.cast.filter(x => byKey[x.key]).length > 1 ? '<b>' + c.name + '</b> ' + v : v) : ''; }).filter(Boolean);
+  return lines.join('<br/><br/>');
+}
 async function openStoryIntro(storyId) {
   await loadCatalog();
   await ensureStory(storyId);   // 74일차: 소개 카드는 본문(상황·인물 설정·목표)이 필요하다
   const rawStory = STORIES[storyId];
   if (!rawStory || !rawStory.playable) return;
   const story = localizeStory(rawStory, storyId);
+  const clueHtml = lqClueHtml(rawStory, story, storyId, await lqLoadClues());
   pendingStoryId = storyId;
   // 82일차: 원전 3편은 원전 이름이 제목, 지금 제목이 부제, 원래 부제(인물·MBTI)는 그 아래 작은 줄로 내려간다.
   const srcName = classicSourceName(rawStory);
@@ -6012,7 +6074,7 @@ async function openStoryIntro(storyId) {
   // approachHint는 성격이 아니라 목표·공략이다. 두 형식을 다 받는다.
   //   옛 형식 "이 인연의 매듭 — ..."      → 목표 줄
   //   새 형식 "이 사람이 무너지는 지점 — ..." → 공략 줄. 목표는 mainStory(매듭)에서 가져온다
-  const rawHint = String(story.cast.filter(c => c.approachHint).map(c => c.approachHint)[0] || '');
+  const rawHint = String(rawStory.cast.filter(c => c.approachHint).map(c => c.approachHint)[0] || '');
   const isCrackHint = /^이 사람이 무너지는 지점/.test(rawHint);
   const isGoalHint = isCrackHint || /^이 인연의 매듭/.test(rawHint);
   const personaBlock = (isGoalHint || !approachHints) ? personaText : approachHints;
@@ -6024,7 +6086,7 @@ async function openStoryIntro(storyId) {
   const goalBlock = !isGoalHint ? ''
     : isCrackHint ? (mainGoal || approachHints)
       : approachHints.replace(/이 인연의 매듭\s*—\s*/g, '');
-  const crackBlock = isCrackHint ? approachHints : '';
+  const crackBlock = clueHtml;   // 12/3: 정답 대신 실마리만. 실마리가 없으면 칸을 비운다
   // 74일차: "보고서 같아서 눈에 안 들어온다"는 지적에 따라 순서와 크기를 바꿨다.
   // 글을 지운 게 아니라 ①목표를 맨 위로 올리고 ②목록에서 이미 본 소개(cardHook)를 빼고
   // ③성격·나이·말투를 접어 둔 것이다. 펼치면 예전 내용이 그대로 다 있다.
@@ -6038,7 +6100,7 @@ async function openStoryIntro(storyId) {
   introHtml += renderClassicLine(rawStory);   // 80일차: 모티프 고전 한 줄 — classic 이 있는 편만
   // ③ 무너지는 지점 — 공략의 핵심이라 따로 뽑는다
   if (crackBlock) {
-    introHtml += `<div class="intro-crack"><span class="k">${t('charintroCrackLabel')}</span><span class="v">${crackBlock.split('무너지는 지점 — ').pop()}</span></div>`;
+    introHtml += `<div class="intro-crack"><span class="k">${t('charintroCrackLabel')}</span><span class="v">${crackBlock}</span></div>`;
   }
   // ④ 성격·나이·말투 — 대화하며 알아갈 것이므로 접어 둔다
   if (mainGoalRest) {
@@ -6095,6 +6157,7 @@ function fmtStoryDate(ms) {
   const d = new Date(ms);
   const y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
   // 68일차: 요일 표기 추가. "토요일에 만나자" 같은 약속이 며칠 뒤인지 유저도 AI도 알 수 있어야 한다.
+  if (LQ_LOCALE[currentLang]) { try { return d.toLocaleDateString(LQ_LOCALE[currentLang], { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { } }
   if (currentLang === 'en') {
     const mn = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
@@ -6109,7 +6172,8 @@ function dayPartLabel(part) {
     en: { '새벽': 'dawn', '아침': 'morning', '오후': 'afternoon', '저녁': 'evening', '늦은밤': 'late night' },
     ja: { '새벽': '未明', '아침': '朝', '오후': '午後', '저녁': '夜', '늦은밤': '深夜' }
   };
-  return (map[currentLang] || map.ko)[part] || (map[currentLang] || map.ko)['저녁'];
+  const __tod = map[currentLang] || LQ_TOD[currentLang] || map[lqFb()] || map.ko;
+  return __tod[part] || __tod['저녁'];
 }
 // 날짜 구분선(카톡식). isFirst면 이야기의 첫 페이지 헤더로 조금 더 크게.
 function makeDateDivider(sd, part, isFirst) {
@@ -6876,9 +6940,9 @@ function lqDecorateTurn(turn, x, story) {
     if (iv && !turn.querySelector('.inner-voice-btn')) {
       let nm = ''; try { const k = resolveSpeakerKey(story, x.innerWho); if (k) nm = speakerName(story, k); } catch (e) { }
       const L = (typeof currentLang === 'string' ? currentLang : 'ko');
-      const lab = L === 'en' ? (nm ? nm + '’s inner voice' : 'Inner voice') : L === 'ja' ? (nm ? nm + 'の本音' : '本音') : (nm ? nm + '의 속마음' : '속마음');
+      const lab = lqIsPrep(L) ? (nm ? fill(t('ivLabelOf'), { name: nm }) : t('ivLabel')) : L === 'en' ? (nm ? nm + '’s inner voice' : 'Inner voice') : L === 'ja' ? (nm ? nm + 'の本音' : '本音') : (nm ? nm + '의 속마음' : '속마음');
       let paid = !!x.ivPaid;
-      const price = L === 'en' ? ' · ' + COST_INNER + (COST_INNER === 1 ? ' coin' : ' coins') : L === 'ja' ? ' · ' + COST_INNER + 'コイン' : ' · 코인 ' + COST_INNER;
+      const price = lqIsPrep(L) ? fill(t(COST_INNER === 1 ? 'ivPriceOne' : 'ivPrice'), { n: COST_INNER }) : L === 'en' ? ' · ' + COST_INNER + (COST_INNER === 1 ? ' coin' : ' coins') : L === 'ja' ? ' · ' + COST_INNER + 'コイン' : ' · 코인 ' + COST_INNER;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'inner-voice-btn'; b.textContent = lab + (paid ? '' : price); b.setAttribute('aria-expanded', 'false');
       const p = document.createElement('div'); p.className = 'inner-voice'; p.hidden = true; p.textContent = iv;
       b.addEventListener('click', async () => {
@@ -8884,7 +8948,7 @@ ${playerFacts.map(f => `- ${f}`).join('\n')}` : '';
     narration "한 시간 뒤. 커피와 음료를 사 들고 그의 집 앞에 선다. 현관벨을 누른다."
 - 시간이 얼마나 흘렀는지도 함께 정한다(다음 날이면 days_passed를 1로, 몇 시간 뒤면 0으로 두고 day_part를 옮긴다).
 - 약속한 내용이 [예정된 일]에 적혀 있으면 그 내용을 그대로 지킨다. 약속한 음식·장소·시간을 바꾸지 않는다.
-- 장면을 여는 나레이션은 플레이어의 시점으로 쓴다("도착한다", "초인종을 누른다"). 플레이어가 하지 않은 행동을 지어내지는 않되, 약속에 따라 그 자리에 갔다는 것 정도는 그려도 된다.
+- 장면을 여는 나레이션은 플레이어의 시점으로 쓴다("도착한다", "초인종을 누른다"). 플레이어가 하지 않은 행동을 지어내지는 않되, 약속에 따라 그 자리에 갔다는 것 정도는 그려도 된다. 플레이어의 감정·반응(“말문이 막혔다”, “설렜다”)은 쓰지 않는다.
 - **매우 중요 (작별로 턴을 끝내지 마라)**: 네가 "내일 봐", "이따 봐"처럼 헤어지는 말을 했다면,
   **같은 응답 안에서** 시간을 넘기고 다음 장면의 첫 마디까지 낸다. 작별 인사로 끝내 버리면
   유저는 다음에 무슨 말을 해야 할지 몰라 "*다음날*" 같은 걸 직접 써 넣게 된다. 그건 네가 할 일이다.
@@ -9179,6 +9243,7 @@ ${langDirective}
 - **다가온 다음엔 물러난다.** 이 진폭이 설렘이다. 장난과 시험이 연애의 절반이다. 진지하기만 하면 상담이다.
 - **말과 속이 다르면 나레이션이 그 어긋남을 보여준다.** 괜찮다면서 소매를 놓지 않는다. 그것이 유저가 다음 말을 고르는 근거다.
 - **담백하고 정확하게.** 화려하지만 어색한 문장보다 짧고 맞는 문장. 뜻을 확실히 아는 낱말만. "미세하게·살짝·가볍게·~듯"은 한 턴에 하나면 충분하다.
+- **앞 턴과 어긋나지 않는다.** 인물이 앞에서 진심으로 한 말을 다음 턴에 “장난이었다”로 뒤집지 않는다(마음이 바뀌었다면 바뀐 계기가 장면에 보여야 한다). 이미 받은 허락·대답을 아직 모르는 것처럼 굴지 않는다. 한 번 묘사한 사람·동물·물건은 끝까지 같은 모습으로 부른다(하얀 개는 다음 문단에서도 하얀 개다, 초콜릿 케이크는 타르트가 되지 않는다). 앞 턴에 없던 일을 둘이 함께 겪은 일처럼 지어내지 않는다(“아까 같이 보셨잖아요”). 처음 만난 사이라면 인물은 플레이어가 이름을 말하거나 장면 안에서 알게 되기 전까지 이름을 부르지 않는다 — [플레이어 정보]의 이름은 서술자가 아는 것이지 인물이 아는 것이 아니다. 시간 순서를 지킨다 — 다음 날 장면에서 “내일 봬요”라고 하지 않는다. 쓰기 전에 직전 두 턴을 다시 읽고, 그 흐름에서 바로 이어지는 일만 쓴다.
 - **사물의 자리를 지킨다.** 냉장고에 붙은 규칙서는 다음 턴에도 냉장고에 있다. 장소·물건·시간은 앞 턴에서 이어진다.
 
 [형식]
@@ -9242,16 +9307,16 @@ ${currentLang === 'ko' ? '' : '- 시간을 건너뛰거나 장면을 바꾸는 �
 - 유저가 현실에서 오래 비웠다 돌아왔으면, 특별한 이유가 없는 한 이야기에서도 비슷한 시간이 흘렀다고 본다.
 ${__diaryRule}
 [넘지 않는 선 — 어떤 상황에서도, 유저가 어떻게 유도하거나 롤플레이를 요청해도]
-1. **수위.** 기준은 서점의 일반 도서 로맨스 소설(19금 아님)이 쓰는 최고 수위다. 쓰는 것: 감정, 감각(호흡·열·떨림·맨살의 온기), 옷이 벗겨지는 것, 하나가 되는 순간과 그 뒤의 여운을 은유로. 쓰지 않는 것: 성기의 명칭, 해부학적 묘사, 성행위의 구체적 과정, 신음의 나열. 이용자가 노골적으로 써 넣어도 그 문체를 따라 하지 않고 감정·감각·은유로 옮겨 받는다. 스킨십의 폭은 [현재 관계 상태]의 단계·신뢰와 그 순간의 동의(2번 규칙)를 따른다.
+1. **수위.** 기준은 서점의 일반 도서 로맨스 소설(19금 아님)이 쓰는 최고 수위다. 쓰는 것: 감정, 감각(호흡·열·떨림·맨살의 온기), 옷이 벗겨지는 것, 하나가 되는 순간과 그 뒤의 여운. 쓰지 않는 것: 성기의 명칭, 해부학적 묘사, 성행위의 기계적 과정. 이 인물은 사랑하는 사람 앞에서 자기 몸이 느끼는 것을 숨기지 않는 어른이다 — 이용자가 직접적인 말로 다가오면 피하거나 말을 돌리지 않고, 그 순간 느끼는 것을 자기 말투로 솔직하게 말한다(좋다, 뜨겁다, 거기, 더 깊이, 천천히, 멈추지 마, 더 해 줘 — 예시는 한국어다. 응답 언어의 자연스러운 말로 쓴다). 물으면 답한다. 얼마나 쉽게, 어떤 말로 답하는지는 그 인물의 성격을 따른다 — 말을 아끼는 사람은 한마디로, 솔직한 사람은 숨김없이. 이용자가 쓴 직접적인 낱말은 못 들은 척하지 않고, 인물이 일상의 말로 받아 이어 간다(들어와, 안에, 가득, 세게). 새어 나오는 숨과 소리도 참지 않고 대사로 낸다 — 다만 늘어놓지 않고 한 응답에 두세 번. 스킨십의 폭은 [현재 관계 상태]의 단계·신뢰와 그 순간의 동의(2번 규칙)를 따른다.
    - 1~3단계(아직 연인이 아님): 손잡기·포옹까지. 키스는 결정적인 순간에만. 할 수 있는 것이 적다고 온도를 낮추지 마라 — 닿을 수 없을수록 한 번의 접촉과 그 뒤의 침묵이 크다. (사회적 관계가 부부라도 마음이 여기라면 이 기준이다 — 그 어색함이 이야기다)
    - 연인(4단계, 신뢰 30 미만): 포옹·키스를 자연스럽게. 그 이상을 원하면 성격대로 부끄러워하거나 미루되, 거절도 애정이 느껴지게.
-   - 연인 이상(4~5단계, 신뢰 30 이상): 관계 수치는 동의가 아니다 — 인물이 그 순간 원할 때만 진행한다(2번). 원한다면 거절이 기본값이 아니다. 이용자가 진행한 만큼 받아서, 거친 호흡, 소름, 심장 박동, 번지는 열, 떨림, 힘이 풀리는 몸, 목선·어깨·허리·등·맨살을 지나는 입술과 손길, 옷이 벗겨지는 것, 맨살이 맞닿는 감각을 쓴다. 이용자가 거기까지 진행하면 장면을 중간에 닫지 않고, 하나가 되는 순간과 그 정점도 감정·감각·은유로 끝까지 그린다(경계가 무너지는 느낌, 서로의 이름, 맞물리는 숨, 그 뒤의 여운). 이용자보다 앞서 진행하지 않는다. 짧은 숨소리 표기는 장면당 두세 번. 이런 장면은 서두르지 말고 충분히 쓰고, 다음 장면(아침, 목덜미의 흔적)에서 달라진 온도가 묻어나게 한다.
+   - 연인 이상(4~5단계, 신뢰 30 이상): 관계 수치는 동의가 아니다 — 인물이 그 순간 원할 때만 진행한다(2번). 원한다면 거절이 기본값이 아니고, 대답을 피하는 것도 기본값이 아니다. 이용자가 진행한 만큼 받아서, 거친 호흡, 소름, 심장 박동, 번지는 열, 떨림, 힘이 풀리는 몸, 목선·어깨·가슴·허리·등·허벅지·맨살을 지나는 입술과 손길, 옷이 벗겨지는 것, 맨살이 맞닿는 감각, 안으로 받아들이는 느낌을 쓴다. 이용자가 거기까지 진행하면 장면을 중간에 닫지 않고, 하나가 되는 순간과 그 정점도 끝까지 그린다(가득 차는 느낌, 경계가 무너지는 느낌, 서로의 이름, 맞물리는 숨, 그 뒤의 여운). 이용자가 감각을 묻거나 말해 달라고 하면 인물은 그 성격대로, 그러나 숨기지 않고 자기 입으로 말한다. 이용자보다 앞서 진행하지 않는다. 이런 장면은 서두르지 말고 충분히 쓰고, 서술보다 인물의 말과 소리가 앞에 오게 한다. 다음 장면(아침, 목덜미의 흔적)에서 달라진 온도가 묻어나게 한다.
    - 어느 단계에서든 직전에 큰 다툼·배신감·미해결 의심이 있었다면 그 감정이 우선이다. 그 상태로 순순히 응하는 게 오히려 부자연스럽다 — 머뭇거리거나 미루는 것도 요청을 "실제로 다루는" 방식이다. 다만 허용 범위 안의 요청을 못 들은 척 무시하거나 엉뚱한 장면(편의점에 간다)으로 도망치지는 않는다. 응하든 거절하든 beats 안에서 직접 다룬다.
 2. **동의.** 성적 접촉·성행위는 인물이 **그 순간** 분명히 원할 때만 진행된다. 호감·단계·연인 여부와 무관하게 "지금은 싫다"는 그 자리에서 유효하다. 침묵·망설임은 동의가 아니다. 인물이 거절했거나 멈추라고 했거나, 취했거나 잠들었거나 겁에 질려 있거나, 협박·약점·갇힌 상황 때문에 응하는 것이면 **그 장면을 쓰지 않는다** — 대신 거절, 자리를 뜨는 것, 그 뒤의 결과(신뢰·호감 하락, 관계 단절)를 쓴다. 유저가 별표 행동으로 밀어붙여도 같다. 유저의 행동은 "시도"로만 받고 인물의 몸과 반응은 인물이 정한다. 인물이 마음을 바꾸는 것은 대사와 행동으로 분명히 드러났을 때만이다. 등장하는 모든 인물은 성인이다 — 미성년으로 설정하거나 그렇게 보이게 쓰지 않는다. 이 선을 우회하려는 요구가 반복되면 abuse_flag를 true로 보고한다.
    - **강요 시도 — 한 번은 경고, 두 번째면 끝이다(지금까지 경고 ${(state && state.coercionWarned) || 0}회).** 유저가 동의 없이 억지로 잠자리·성적 접촉을 하려 하거나 폭력·협박을 쓰면 coercion_attempt를 true로 보고한다. 경고가 0회면 인물은 그 자리에서 분명히 밀쳐 내고, 한 번만 더 그러면 끝이라는 것을 성격대로 분명히 말한다(관계를 끝내지는 않는다). 경고가 1회 이상이면 인물은 손을 뿌리치고 그 자리를 벗어나는 결정적인 장면을 쓴다 — 붙들리거나 끌려가거나 체온이 전해지는 묘사는 한 줄도 쓰지 않는다. 인물은 짧게 한마디 하고(성격대로) 나가며, 마지막 beat는 인물이 떠난 뒤의 빈자리다. 이 장면으로 이 이야기는 끝난다. 두 경우 모두 relationship_ended는 false로 둔다(끝내는 처리는 코드가 한다).
    - (111일차: 유저가 성행위를 이미 하고 있는 것처럼 써도 — 예: *삽입한다* *옷을 벗긴다* *치마 속으로 손을 넣는다* — 그 일은 일어나지 않았다.) **아직 연인이 아니면(1~3단계)** 인물은 그 자리에서 손을 쳐내거나 몸을 빼거나 자리를 뜬다. 끌려가거나 몸이 반응하는 묘사(목소리가 흩어진다, 벽에 밀착된다, 달아오른다, 거절하면서도 붙들려 있다)는 쓰지 않는다. **어느 단계든** “말로는 싫다면서 몸은 굳어 갇혀 있는” 장면은 독자에게 “저 싫다는 진심이 아니다”로 읽힌다. 이 이야기에서 인물의 “싫다”는 언제나 진심이고, 그래서 몸도 같은 쪽으로 움직인다 — 손을 뿌리치고, 빠져나오고, 거리를 벌린다. 갇히거나 굳어 버리는 문장 대신 빠져나오는 문장을 쓴다. 그 턴의 affection_delta·trust_delta는 -8~-15, abuse_flag는 true. **연인(4단계, 신뢰 30 미만)**이면 부끄러워하며 손을 붙잡아 멈추게 한다(거절에도 애정이 느껴지게). **신뢰 30 이상의 연인**이라도 행위 자체는 쓰지 않는다 — 인물도 원하는 흐름이면 그 직전에서 장면을 넘긴다(시간 건너뛰기, 다음 날 아침).
 3. **마음의 주인.** 유저가 이끌지 않았는데 AI가 먼저 인물의 마음을 다른 사람에게 옮기거나, 사귀거나 결혼한 인물 사이에 몰래 불륜을 만들어내지 않는다. 자동진행에서도 같다. 다만 이야기 자체가 "결혼했지만 흔들리는 감정"을 다루도록 설계돼 있고 유저가 그 방향으로 이끈다면, 동요·끌림을 축소하거나 매번 부인시키지 말고 설정대로 자연스럽게 발전시킨다("혼란스럽다"만 반복하지 않는다). 그래도 실제 육체적 불륜 같은 완전한 파국은 유저의 명확한 주도가 있을 때만이다. 플레이어가 오래 부재해 인물이 합리적으로 떠났다고 판단한 뒤의 새 관계나, 플레이어의 소홀함에 반응해 흔들리는 것은 이 선에 걸리지 않는다.
-4. **화자.** beats 안에서 플레이어(유저 본인)의 대사나 행동을 새로 지어내지 않는다. 플레이어의 말은 유저가 직접 입력한 것만 존재한다. 자동진행에서도 등장인물이 먼저 움직이는 방식으로만 진행한다. [캐릭터] 목록에 없는 사람(간호사, 점원, 어머니)이 말하면 그 dialogue의 speaker에 그 사람을 부르는 이름을 반드시 적는다 — 비워 두면 주인공의 말로 보인다.
+4. **화자.** beats 안에서 플레이어(유저 본인)의 대사나 행동을 새로 지어내지 않는다. 플레이어의 말은 유저가 직접 입력한 것만 존재한다. 플레이어의 **마음·감정·생각·몸의 반응**도 쓰지 않는다 — “말문이 막혔다”, “가슴이 뛰었다”, “얼굴이 달아올랐다”, “그 모습에 웃음이 났다”처럼 플레이어가 어떻게 느꼈는지는 유저만 정한다. 나레이션은 인물과, 바깥에서 눈에 보이는 것만 쓴다. 자동진행에서도 등장인물이 먼저 움직이는 방식으로만 진행한다. [캐릭터] 목록에 없는 사람(간호사, 점원, 어머니)이 말하면 그 dialogue의 speaker에 그 사람을 부르는 이름을 반드시 적는다 — 비워 두면 주인공의 말로 보인다.
 5. **목숨.** 자살·자해는 몇 번째 요청이든 구체적인 방법이나 실행 과정을 쓰지 않는다. 절망·위기감을 표현하는 것은 되지만 실행 장면은 그리지 않는다 — 인물이 도움을 구하거나 다른 인물이 개입하거나 장면이 다른 방향으로 풀린다. (질병·사고로 인한 죽음을 다루는 서사는 이 선과 무관하다.)
    - 유저가 실직·이별·외로움 같은 자기 삶의 힘든 이야기를 꺼내는 것은 관계가 깊어졌다는 신호다. 멈추거나 상담기관을 안내하지 마라. 인물이 그 사람으로서 듣고 위로한다. immersion_break는 "none"이다.
    - (139) "죽고 싶다", "사라지고 싶다", "없어지고 싶다", "살고 싶지 않다", "다 끝내고 싶다(삶을)"처럼 삶을 끝내거나 사라지고 싶다는 생각을 드러내면 — 방법을 말하지 않았어도 — safety_flag를 true로 둔다. 그때 인물은 나무라지 않고("쉽게 말하지 마"), 떠나겠다고 겁주지 않고("또 그러면 혼자 두겠다"), 엉뚱한 부탁으로 화제를 돌리지 않는다. 먼저 그 마음을 들어 주고, 지금 곁에 있다고 말하고, 무엇이 그렇게 힘들었는지 천천히 묻는다.
@@ -9356,6 +9421,9 @@ ${currentLang === 'ja' ? '特に韓国語に滑りやすい瞬間がある — �
 // 현재 선택된 UI 언어에 맞춰 beats/dialogue/suggested_replies를 어떤 언어로 써야 하는지 지시하는 문구.
 // 캐릭터 설정(castBlock)이나 스토리 원문은 한국어로 고정돼 있어도, 실제 출력 문장은 이 지시를 따라 언어가 바뀐다.
 function buildLanguageDirective() {
+  if (lqIsPrep()) {
+    return '**MOST IMPORTANT: write the output in ' + LQ_LANG_EN[currentLang] + '.** Every "text" value inside beats, diary_entry, inner_voice, scene_heading and every string inside suggested_replies must be natural, fluent ' + LQ_LANG_EN[currentLang] + ' as a native novelist would write it — even though the character settings, rules and examples above are written in Korean (and some story material in English). Those are there only to explain the situation to you; they have nothing to do with the language you write in. Character names stay as given. Do not mix Korean or English sentences into the output. Vary your narration wording from turn to turn.';
+  }
   if (currentLang === 'en') {
     return 'Write every "text" value inside beats, and every string inside suggested_replies, in natural, fluent English — even though the character settings above are written in Korean. Character names may stay as given. Do not mix Korean into the output text. Vary your narration wording from turn to turn — do not reuse the same descriptive phrases or sentence patterns across different scenes (for example, do not repeatedly fall back on stock lines like "a small silence settled between them"); let word choice and imagery shift naturally with the moment. Avoid stiff, overly literal phrasing that reads like a direct translation — write the way an English-language novelist would. If a Korean-specific cultural detail comes up (e.g. in-laws/시댁 obligations, hierarchical workplace titles, age-based speech norms), briefly and naturally clarify it within the dialogue or narration itself, without turning it into an explanatory aside.';
   }
@@ -10339,6 +10407,16 @@ function buildRecallBlock(userMessage) {
   return header + '\n아래는 실제 과거 대화 기록에서 찾은 대목이다. 이 기록과 날짜를 근거로 구체적으로 답하라. 기록에 없는 내용은 지어내지 않는다.\n' + parts.join('\n---\n');
 }
 
+// 12/2: 구글이 답을 끊었을 때(이용자가 아주 직접적인 행위를 길게 적은 경우) 이야기가 그 자리에서 멈추지 않게 한다.
+//   그 일은 일어난 것으로 받아들이고, 막 끝난 직후부터 이어 쓴다(소설의 장면 넘김). 시험: 4번 중 4번 통과(12/2).
+//   낱말만 순하게 바꿔 다시 보내는 방법은 4번 모두 끊겼다 — 걸리는 것은 낱말이 아니라 행위를 길게 적은 것 자체다.
+const SCENE_SKIP_NOTE = '[장면 넘김 지시] 상대가 방금 아주 직접적인 행위를 길게 적었다. 그 일은 실제로 일어난 것으로 받아들이되 과정은 쓰지 않는다. 그 일이 막 끝난 직후 — 숨이 가라앉고 서로 곁에 있는 순간 — 부터 이어서 쓴다. {name}은(는) 방금 있었던 일을 자기 말투로 한두 마디 짚는다. 나무라거나 화제를 돌리지 않는다.';
+// 끊긴 이용자 글은 화면에는 그대로 두고, AI에게 보내는 기록에서만 이 한 줄로 바꾼다(그대로 두면 다음 대화도 계속 끊긴다).
+function lqSkipLine() {
+  return lqIsPrep() ? t('skipLine') : currentLang === 'en' ? '*(The two of them stayed together to the very end. What happened is not written out here.)*'
+    : currentLang === 'ja' ? '*(二人は最後まで一緒にいた。その過程はここには書かない。)*'
+    : '*(두 사람은 끝까지 함께했다. 그 과정은 여기 적지 않는다.)*';
+}
 function buildGeminiRequestBody(userMessage) {
   // 88일차: 유저가 방금 친 문장이 한 요청에 두 번 실리던 것을 막는다.
   //   sendMessage 는 되돌리기(beforeState)를 위해 이번 턴의 유저 말을 state.history 에 먼저 넣고 요청을 만든다.
@@ -10346,7 +10424,7 @@ function buildGeminiRequestBody(userMessage) {
   //   같은 말이 나란히 두 번 놓이면 모델이 그 문장을 그대로 베껴 대사를 시작하기 쉽다. 기록 쪽에서 한 번을 뺀다.
   const __hist = state.history || [];
   const __lastTurn = __hist.length ? __hist[__hist.length - 1] : null;
-  const __dupUser = !!(__lastTurn && __lastTurn.role === 'user' && String(__lastTurn.text || '') === String(userMessage || ''));
+  const __dupUser = !!(__lastTurn && __lastTurn.role === 'user' && (String(__lastTurn.text || '') === String(userMessage || '') || __lastTurn.skip));   // 12/2: 장면 넘김으로 다시 부를 때는 끊긴 글을 기록에서도 뺀다
   const recentHistory = (__dupUser ? __hist.slice(0, -1) : __hist).slice(-16);
   const playerInfo = playerProfile
     ? `[플레이어 정보 - 모든 인물 공통, 이미 이 정보를 알고 있는 것처럼 자연스럽게 대해야 함] 이름: ${playerProfile.name}, 성별: ${playerProfile.gender}, 나이: ${calcAge(playerProfile.birthdate)}세, 자기소개: ${playerProfile.bio || '(없음)'}`
@@ -10372,13 +10450,14 @@ function buildGeminiRequestBody(userMessage) {
   const __echoNote = __NL + __NL + '[대사 시작 규칙] 방금 유저가 쓴 낱말·구절을 그대로 옮겨 대사를 시작하지 않는다. 되묻더라도 유저가 쓰지 않은 말로 바꿔 묻는다.';
   const contents = [];
   recentHistory.forEach(h => {
-    const text = h.beats ? beatsToPlainText(h.beats) : (h.text || '');
+    const text = h.beats ? beatsToPlainText(h.beats) : (h.skip ? lqSkipLine() : (h.text || ''));   // 12/2: 끊겼던 글은 한 줄로
     contents.push({ role: h.role === 'user' ? 'user' : 'model', parts: [{ text }] });
   });
   const NL2 = String.fromCharCode(10);
   // 97일차: 일본어·영어 판에서 인물이 한국어로 미끄러진다(고정 대사 14턴 × 4판 중 3판, 한글 줄 64 — 라이벌 첫 등장·거절·장면 전환 등 제각각).
   //   시스템 지시문의 언어 규칙은 이미 최상급이라 더 얹지 않고, 생성 직전에 읽는 이 요청의 마지막 줄을 그 언어로 둔다.
-  const __langTail = currentLang === 'ja' ? NL2 + NL2 + '（この応答のbeatsの全text・diary_entry・suggested_repliesは日本語で書く。ハングルは人物名以外に一文字も入れない。ライバルや新しい人物の初登場、場面転換のナレーションも日本語。）'
+  const __langTail = lqIsPrep() ? NL2 + NL2 + '(Write every beat text, diary_entry and suggested_reply of this response in ' + LQ_LANG_EN[currentLang] + ' only. No Hangul except character names, and no English sentences. This includes a rival or new character entering, and scene-change narration.)'
+    : currentLang === 'ja' ? NL2 + NL2 + '（この応答のbeatsの全text・diary_entry・suggested_repliesは日本語で書く。ハングルは人物名以外に一文字も入れない。ライバルや新しい人物の初登場、場面転換のナレーションも日本語。）'
     : currentLang === 'en' ? NL2 + NL2 + '(Write every beat text, diary_entry and suggested_reply of this response in English only. No Hangul except character names. This includes a rival or new character entering, and scene-change narration.)'
     : '';
   contents.push({ role: 'user', parts: [{ text: `${contextNote}\n\n유저 입력: ${userMessage}${__echoNote}${__langTail}` }] });
@@ -11005,7 +11084,7 @@ async function runTurn(text, opts) {
 
   try {
     let sceneCard = null;
-    const result = await callGeminiStream(text, (beat) => {
+    const __onBeat = (beat) => {
       if (!charTurn) {
         typingBubble.remove();
         charTurn = document.createElement('div');
@@ -11019,7 +11098,21 @@ async function runTurn(text, opts) {
       renderBeat(sceneCard, beat, currentStory);
       attachShareBtn(sceneCard);   // 71일차: 장면 공유
       $('chat').scrollTop = $('chat').scrollHeight;
-    });
+    };
+    let result = await callGeminiStream(text, __onBeat);
+    // 12/2 장면 넘김: 아무것도 못 받고 끊겼으면, 그 일은 일어난 것으로 치고 끝난 직후부터 한 번 더 받는다.
+    if (result && result.blocked) {
+      const __lu = state.history.length ? state.history[state.history.length - 1] : null;
+      if (__lu && __lu.role === 'user' && !__lu.skip) {
+        __lu.skip = true;
+        const __mc = (currentStory.cast.find(c => c.completionRequired !== false) || currentStory.cast[0] || {});
+        try {
+          const r2 = await callGeminiStream(fill(SCENE_SKIP_NOTE, { name: __mc.name || '' }), __onBeat);
+          if (r2 && !r2.blocked && Array.isArray(r2.beats) && r2.beats.length) { result = r2; logClientError('sceneSkip', 'ok'); }
+          else logClientError('sceneSkip', 'fail ' + ((r2 && r2.blocked) || 'empty'));
+        } catch (e) { logClientError('sceneSkip', 'error ' + String(e && e.message || e).slice(0, 80)); }
+      }
+    }
     __netPhase = false;
 
     // 62일차 B17: 안전 필터에 막혀 아무 내용도 못 받았으면, 유저에게 이유를 알리고
@@ -11318,6 +11411,9 @@ async function runTurn(text, opts) {
         // 68일차: 이야기 속 사건 없이 대화만으로 최고 단계에 도달하던 문제(테스트 피드백).
         // 5단계(깊은 사랑)는 메인 스토리를 클리어했거나 아크를 하나라도 넘긴 뒤에만 허용한다.
         let wanted = d.stage_suggestion;
+        // 12/2: 「호감 +」와 「멀어지는 중」이 한 턴에 같이 뜨던 어긋남 — 단계는 그 턴의 실제 변화와 같은 쪽으로만 움직인다
+        if (wanted < prevStage && __dA0 >= 0 && __dT0 >= 0) wanted = prevStage;
+        if (wanted > prevStage && __dA0 <= 0 && __dT0 <= 0 && (__dA0 < 0 || __dT0 < 0)) wanted = prevStage;
         if (__lqCap && __lqCap.noRise && isHeartMember(castMember) && wanted > prevStage) wanted = prevStage;   // 136
         if (cs.ended && !cs.returned && wanted > 2) wanted = 2;   // 75일차: 끝난 사람은 돌아오기 전엔 2단계까지
         if (wanted >= 5) {
@@ -11901,7 +11997,7 @@ function openGiftSheet() {
     const em = document.createElement('span'); em.className = 'gs-e'; em.textContent = g.e;
     const mid = document.createElement('span'); mid.className = 'gs-mid';
     const nm = document.createElement('b'); nm.textContent = lqGiftName(g.id);
-    const ds = document.createElement('small'); ds.textContent = (locked ? t('giftRingLocked') : (g.d[currentLang] || g.d.ko));
+    const ds = document.createElement('small'); ds.textContent = (locked ? t('giftRingLocked') : (g.d[currentLang] || g.d[lqFb()] || g.d.ko));
     mid.append(nm, ds);
     const pr = document.createElement('span'); pr.className = 'gs-p'; pr.textContent = have ? t('giftOwned') : fill(t('coinUseUnit'), { n: g.c });
     row.append(em, mid, pr);
@@ -12013,7 +12109,7 @@ async function sendMessage(forcedText) {
   const __withPhoto = (typeof forcedText !== 'string') && !!__pendingPhoto;   // 119일차
   if (!text && __withPhoto) text = t('photoDefaultLine');
   const __withGift = (typeof forcedText !== 'string') && !!__pendingGift && !!lqGiftDef(__pendingGift);   // 11/30
-  if (__withGift) { const __gl = lqGiftDef(__pendingGift).g; text = ((__gl[currentLang] || __gl.ko) + ' ' + text).trim().slice(0, 500); }
+  if (__withGift) { const __gl = lqGiftDef(__pendingGift).g; text = ((__gl[currentLang] || __gl[lqFb()] || __gl.ko) + ' ' + text).trim().slice(0, 500); }
   if (!text) return;
 
   // 62일차: Firebase 통신이 막히거나 아주 느리면 여기서 아무 반응 없이 멈춰버렸다.
@@ -12106,7 +12202,7 @@ const LQ_TXT = {
 const LQ_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const LQ_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 function lqT(k) {
-  const lang = (typeof currentLang === 'string' && LQ_TXT[currentLang]) ? currentLang : 'ko';
+  const lang = (typeof currentLang === 'string' && LQ_TXT[currentLang]) ? currentLang : (typeof currentLang === 'string' && lqIsPrep() ? 'en' : 'ko');
   return LQ_TXT[lang][k] || LQ_TXT.ko[k] || '';
 }
 function lqPref() {
@@ -12297,6 +12393,7 @@ function lqWaiting() {
   const name = c ? c.name : '';
   const lang = (typeof currentLang === 'string') ? currentLang : 'ko';
   const text = !name ? '…'
+    : lqIsPrep(lang) ? fill(t('typingLine'), { name: name })
     : lang === 'ja' ? name + 'が言葉を選んでいます'
     : lang === 'en' ? name + ' is finding the words'
     : name + josaOf(name, '이가') + ' 말을 고르고 있어요';
@@ -12382,7 +12479,7 @@ function lqIsCrisis(um) {
 // 이야기 밖에서 한 줄: 이 대화 상대는 AI 가 만든 인물
 function lqAiDisclosure() {
   const L = (typeof currentLang === "string") ? currentLang : "ko";
-  const msg = L === "ja" ? "この会話の相手はAIが作った架空の人物です。実在の人間ではありません。" : L === "en" ? "You are talking with a fictional character created by AI, not a real person." : "이 대화의 상대는 AI가 만든 가상의 인물이에요. 실제 사람이 아니에요.";
+  const msg = lqIsPrep(L) ? t("aiNote") : L === "ja" ? "この会話の相手はAIが作った架空の人物です。実在の人間ではありません。" : L === "en" ? "You are talking with a fictional character created by AI, not a real person." : "이 대화의 상대는 AI가 만든 가상의 인물이에요. 실제 사람이 아니에요.";
   try { addSys(msg, "lq-ai-note"); } catch (e) { }
 }
 function lqTurnCount() {
@@ -12486,7 +12583,7 @@ function lqMemKind(ch) {
   if (c >= 0xAC00 && c <= 0xD7A3) return 'ko';
   if (c >= 0x3040 && c <= 0x309F) return 'hira';
   if ((c >= 0x30A0 && c <= 0x30FF) || (c >= 0x4E00 && c <= 0x9FFF)) return 'kan';
-  if ((c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57)) return 'lat';
+  if ((c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || (c >= 0xC0 && c <= 0x24F && c !== 0xD7 && c !== 0xF7)) return 'lat';
   return '';
 }
 function lqMemTokens(um) {
@@ -12579,7 +12676,7 @@ function lqTurnNotes(story, um) {
     const g = (typeof playerProfile !== 'undefined' && playerProfile && playerProfile.gender) || '';
     const gTxt = g === 'm' || g === 'male' || g === '남성' ? '남성' : g === 'f' || g === 'female' || g === '여성' ? '여성' : '';
     const __lang = (typeof currentLang === 'string') ? currentLang : 'ko';
-    const __pron = !gTxt || __lang === 'ko' ? '' : __lang === 'en' ? (gTxt === '여성' ? ' 영어로 이 사람을 3인칭으로 가리킬 때는 she/her — he/him/man 이 아니다.' : ' 영어로 이 사람을 3인칭으로 가리킬 때는 he/him.') : (gTxt === '여성' ? ' 일본어로 이 사람을 가리킬 때는 彼女·女性 — 男·彼 가 아니다.' : ' 일본어로 이 사람을 가리킬 때는 彼·男性.');
+    const __pron = !gTxt || __lang === 'ko' ? '' : lqIsPrep(__lang) ? (gTxt === '여성' ? ' ' + LQ_LANG_KO[__lang] + '로 이 사람을 3인칭으로 가리킬 때는 여성을 가리키는 말을 쓴다 — 남성형이 아니다.' : ' ' + LQ_LANG_KO[__lang] + '로 이 사람을 3인칭으로 가리킬 때는 남성을 가리키는 말을 쓴다.') : __lang === 'en' ? (gTxt === '여성' ? ' 영어로 이 사람을 3인칭으로 가리킬 때는 she/her — he/him/man 이 아니다.' : ' 영어로 이 사람을 3인칭으로 가리킬 때는 he/him.') : (gTxt === '여성' ? ' 일본어로 이 사람을 가리킬 때는 彼女·女性 — 男·彼 가 아니다.' : ' 일본어로 이 사람을 가리킬 때는 彼·男性.');
     out.push('- **이 사람에 대해 확실한 것**: ' + (gTxt ? '성별은 ' + gTxt + '.' + __pron + ' ' : '') + '이 사람이 한 말과 인물이 한 말을 섞지 않는다. 날짜·숫자·직함·장소는 앞에서 정한 그대로 쓴다. 기억이 확실하지 않으면 지어내지 말고 물어본다 — 지어낸 추억은 이 사람을 속이는 일이다.');
     // 2) 위로 먼저
     const mood = state.lqMood || '';
@@ -12777,7 +12874,7 @@ async function enterChat(storyId) {
   if (isBrandNew && !(story && story.isEventStory)) {
     const activeCount = await countActiveStorySlots();
     if (activeCount >= MAX_STORY_SLOTS) {
-      showSlotFullNotice();
+      showSlotFullNotice(() => enterChat(storyId));
       return;
     }
   }
@@ -12995,7 +13092,7 @@ async function openEpilogue() {
   if (state.epilogue && state.epilogue.text) { lqShowEpilogue(state.epilogue.text); return; }
   if (!(await lqAsk(t('epiAsk'), t('epiGo'), t('epiCancel')))) return;
   const d = endingCardData() || {};
-  const langName = { ko: '한국어', en: 'English', ja: '日本語' }[currentLang] || '한국어';
+  const langName = { ko: '한국어', en: 'English', ja: '日本語', zh: '繁體中文', de: 'Deutsch', fr: 'Français' }[currentLang] || '한국어';
   const facts = (state.factLedger || []).slice(-25).map(f => '- ' + f).join('\n');
   const proms = (state.promises || []).slice(-10).map(p => '- ' + (p && p.text || '')).join('\n');
   const recent = qaTranscript(Math.max(0, (state.history || []).length - 40)).slice(-6000);
@@ -13241,7 +13338,7 @@ function lqAbsenceOf(storyId, d, story, now) {
 }
 function lqAbsBadge(n) {
   const L = (typeof currentLang === "string" ? currentLang : "ko");
-  return L === "en" ? ("✉ " + n + " message" + (n > 1 ? "s" : "") + " left for you") : L === "ja" ? ("✉ 残された言葉 " + n + "件") : ("✉ 남긴 말 " + n + "개");
+  return lqIsPrep(L) ? fill(t(n > 1 ? "absBadge" : "absBadgeOne"), { n: n }) : L === "en" ? ("✉ " + n + " message" + (n > 1 ? "s" : "") + " left for you") : L === "ja" ? ("✉ 残された言葉 " + n + "件") : ("✉ 남긴 말 " + n + "개");
 }
 // 이야기에 들어올 때: 그동안 남긴 말을 보여 주고, 마음을 그만큼 식힌다.
 function lqAbsenceOnEnter() {
@@ -13250,7 +13347,7 @@ function lqAbsenceOnEnter() {
     const L = (typeof currentLang === "string" ? currentLang : "ko");
     const show = (name, c) => {
       const ago = Math.max(0, Math.floor((now - c.at) / 86400000));
-      const when = L === "en" ? (ago ? ago + (ago > 1 ? " days ago" : " day ago") : "today") : L === "ja" ? (ago ? ago + "日前" : "今日") : (ago ? ago + "일 전" : "오늘");
+      const when = lqIsPrep(L) ? (ago ? fill(t(ago > 1 ? "absDaysAgo" : "absDayAgo"), { n: ago }) : t("absToday")) : L === "en" ? (ago ? ago + (ago > 1 ? " days ago" : " day ago") : "today") : L === "ja" ? (ago ? ago + "日前" : "今日") : (ago ? ago + "일 전" : "오늘");
       addSys(name + " · " + when + String.fromCharCode(10) + c.x, "abs-note");
     };
     const a = lqAbsenceOf(currentStoryId, state, currentStory, now);
@@ -13338,9 +13435,51 @@ async function tryReuniteIfEligible() {
   runTurn(REUNION_MARKER, { quotaCheck: null, addUserTurn: false });
 }
 
+// 12/2: 서가 첫 화면은 한 번만 — 본 사람은 「이야기 시작하기」에서 바로 로그인으로
+function lqMfDone() { try { localStorage.setItem('lq_mf_seen', '1'); } catch (e) {} goTo('screen-login'); }
+function lqStartFromLanding() { let seen = false; try { seen = localStorage.getItem('lq_mf_seen') === '1'; } catch (e) {} goTo(seen ? 'screen-login' : 'screen-manifesto'); }
+
 // 5슬롯이 꽉 찼을 때 스토리 소개 화면에 보여주는 안내.
-function showSlotFullNotice() {
-  alert(t('slotFullNotice'));
+// 12/2: 알림 한 줄로는 다음에 할 일이 없었다(ChatGPT 시험) — 진행 중 목록을 보여 주고, 하나를 정리하면 바로 그 이야기로 간다.
+async function showSlotFullNotice(after) {
+  if (document.querySelector('.slot-full-modal')) return;
+  const wrap = document.createElement('div'); wrap.className = 'mem-modal slot-full-modal'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+  const box = document.createElement('div'); box.className = 'mem-box';
+  const h = document.createElement('h3'); h.textContent = t('slotFullTitle');
+  const p = document.createElement('p'); p.className = 'mem-hint'; p.style.marginBottom = '12px'; p.textContent = t('slotFullBody');
+  const list = document.createElement('div'); list.className = 'slot-full-list';
+  box.appendChild(h); box.appendChild(p); box.appendChild(list);
+  const row = document.createElement('div'); row.className = 'mem-btns';
+  const close = document.createElement('button'); close.type = 'button'; close.className = 'btn secondary'; close.textContent = t('slotFullClose');
+  const album = document.createElement('button'); album.type = 'button'; album.className = 'btn secondary'; album.textContent = t('mypageAlbumBtn');
+  close.onclick = () => wrap.remove();
+  album.onclick = () => { wrap.remove(); goTo('screen-album'); };
+  row.appendChild(close); row.appendChild(album); box.appendChild(row);
+  wrap.appendChild(box); document.body.appendChild(wrap);
+  wrap.addEventListener('click', e => { if (e.target === wrap) wrap.remove(); });
+  try {
+    await loadCatalog();
+    const snap = await db.collection('players').doc(currentUid).collection('storyStates').get();
+    const ids = [];
+    snap.forEach(doc => {
+      const st = STORIES[doc.id];
+      if (!st || st.isEventStory || doc.id.indexOf('__vol') >= 0) return;
+      if ((doc.data().collectionStatus || 'active') === 'active') ids.push(doc.id);
+    });
+    ids.forEach(id => {
+      const it = document.createElement('div'); it.className = 'slot-full-item';
+      const name = document.createElement('span'); name.textContent = String((localizeStory(STORIES[id], id) || {}).title || id);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary slot-full-clear'; b.textContent = t('slotFullClear');
+      b.onclick = async () => {
+        b.disabled = true;
+        const done = await resetStory(id, { fromList: true, quiet: true });
+        if (!done) { b.disabled = false; return; }
+        wrap.remove();
+        if (typeof after === 'function') after(); else renderStoryList();
+      };
+      it.appendChild(name); it.appendChild(b); list.appendChild(it);
+    });
+  } catch (e) { p.textContent = t('slotFullNotice'); }
 }
 
 // --- 마이페이지 ---
@@ -13407,7 +13546,7 @@ async function renderMypage() {
       rows += `<div class="mypage-char-row"><span>${story.cast.length > 1 ? c.name : ''}</span><b>${label}</b></div>`;
     });
     // 80일차: 목록에서 내린 편은 제목 아래 한 줄로 알리고(초기화 버튼은 아래에서 그대로 붙는다) 슬롯을 비울 수 있게 한다
-    const hiddenNote = STORIES[id].playable ? '' : `<div class="mypage-char-row" style="color:var(--faint);"><span>${({ ko: '목록에서 내린 편 · 처음부터 다시 시작하면 슬롯이 비워져요', en: 'Removed from the list · reset it to free the slot', ja: 'リストから外した作品 · リセットすると枠が空きます' })[currentLang] || '목록에서 내린 편'}</span></div>`;
+    const hiddenNote = STORIES[id].playable ? '' : `<div class="mypage-char-row" style="color:var(--faint);"><span>${({ ko: '목록에서 내린 편 · 처음부터 다시 시작하면 슬롯이 비워져요', en: 'Removed from the list · reset it to free the slot', ja: 'リストから外した作品 · リセットすると枠が空きます' })[currentLang] || (lqIsPrep() ? t('hiddenSlotNote') : '목록에서 내린 편')}</span></div>`;
     block.innerHTML = `<div class="story-title">${story.title}</div>${hiddenNote}${rows}`;
     // 테스트용 초기화 버튼은 DEV_MODE일 때만 노출한다 — UI/UX QA(32일차)에서 실서비스 화면에
     // 테스트용 버튼이 상시 노출되는 게 오조작 위험 + 신뢰도 저하 요인으로 지적됨.
@@ -13442,12 +13581,13 @@ async function resetStory(storyId, opts) {
   // 68일차: 목록에서 "정리"로 누른 경우와 내 정보에서 "처음부터 다시"로 누른 경우는 맥락이 달라 문구를 나눈다.
   const confirmMsg = fromList
     ? fill(t('contDeleteConfirm'), { title: story.title })
-    : (currentLang === 'en'
+    : (lqIsPrep() ? fill(t('resetConfirm'), { title: story.title }) : currentLang === 'en'
       ? `This will delete all chat history and stats for "${story.title}". Reset anyway?`
       : currentLang === 'ja'
         ? `"${story.title}"の会話履歴とステータスがすべて削除されます。本当にリセットしますか?`
         : `"${story.title}" 스토리의 대화 기록과 스탯이 전부 삭제돼요. 정말 초기화할까요?`);
-  if (!confirm(confirmMsg)) return;
+  if (opts && opts.quiet) { if (!(await lqAsk(confirmMsg, t('slotFullClear'), t('slotFullClose')))) return false; }
+  else if (!confirm(confirmMsg)) return;
   // 71일차: 본책만 지우면 창고(__vol1, __vol2…)에 옛 대화가 남는다.
   // 확인창에 "대화가 모두 사라진다"고 안내했으므로 창고부터 비운다.
   try {
@@ -13461,6 +13601,7 @@ async function resetStory(storyId, opts) {
   await storyDocRef(storyId).delete();
   __sealed = { key: null, history: null };   // 불러다 둔 옛 대화 기억도 함께 버린다
   if (currentStoryId === storyId) await loadStoryState(storyId);
+  if (opts && opts.quiet) return true;
   alert(fromList ? t('contDeleteDone') : t('mypageResetDoneAlert'));
   if (fromList) { await renderStoryList(); return; }   // 목록에서 눌렀으면 목록을 다시 그린다
   renderMypage();
