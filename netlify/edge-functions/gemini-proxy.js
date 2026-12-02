@@ -14,19 +14,19 @@
 //   FIREBASE_SA_B64       (기존) Firebase 서비스 계정 JSON(base64) — Firestore 서버 권한
 //   SIM_KEY               (신규) 로컬 QA 시뮬레이터 전용 통행 키. 미설정이면 우회 자체가 꺼진다.
 //
-// index.html과 반드시 일치해야 하는 값: FREE_DAILY_LIMIT=10, COST_PER_MESSAGE=2
-const FREE_DAILY_LIMIT = 10;
+// index.html과 반드시 일치해야 하는 값: COST_PER_MESSAGE=2
+// 12/2: 매일 무료 10번을 없앴다. 대화는 모두 코인으로 낸다(매일 코인은 /api/pay 의 daily-claim 이 준다).
+// 코인 주머니는 둘: subscription.coins(구독으로 받은 것, 먼저 쓴다) + coins(산 것·무료로 받은 것).
 const COST_PER_MESSAGE = 2;
 
 // ---------- 판정 (순수 함수 — 로컬에서 node로 단위 테스트한다) ----------
-// player: { coins, subActive, freeMsgDate, freeMsgCount }, today: 'YYYY-MM-DD'(UTC)
-// 반환: { mode: 'subscription'|'free'|'coin'|'blocked', freeUsedAfter?, coinsAfter? }
+// player: { coins, subCoins, subActive }
+// 반환: { mode: 'coin'|'blocked', fromSub?, fromOwn?, coinsAfter? }
 export function decideQuota(player, today) {
-  if (player.subActive) return { mode: 'subscription' };
-  const usedToday = (player.freeMsgDate === today) ? player.freeMsgCount : 0;
-  if (usedToday < FREE_DAILY_LIMIT) return { mode: 'free', freeUsedAfter: usedToday + 1 };
-  if (player.coins >= COST_PER_MESSAGE) return { mode: 'coin', coinsAfter: player.coins - COST_PER_MESSAGE };
-  return { mode: 'blocked' };
+  const sub = Math.max(0, player.subCoins || 0), own = Math.max(0, player.coins || 0);
+  if (sub + own < COST_PER_MESSAGE) return { mode: 'blocked' };
+  const fromSub = Math.min(sub, COST_PER_MESSAGE);
+  return { mode: 'coin', fromSub, fromOwn: COST_PER_MESSAGE - fromSub, coinsAfter: sub + own - COST_PER_MESSAGE };
 }
 
 export function todayUTC() {
@@ -41,6 +41,7 @@ export function parsePlayerDoc(doc) {
   const sub = f.subscription && f.subscription.mapValue && f.subscription.mapValue.fields;
   return {
     coins: int(f.coins),
+    subCoins: int(sub && sub.coins),
     subActive: !!(sub && sub.active && sub.active.booleanValue === true),
     freeMsgDate: (f.freeMsgDate && f.freeMsgDate.stringValue) || '',
     freeMsgCount: int(f.freeMsgCount)
@@ -132,23 +133,17 @@ const fStr = (s) => ({ stringValue: String(s) });
 // 판정 결과에 따라 실제로 차감한다. 롤백에 필요한 정보를 돌려준다.
 async function applyCharge(uid, decision, today) {
   const doc = fsDocName('players/' + uid);
-  if (decision.mode === 'free') {
-    if (decision.freeUsedAfter === 1) {
-      // 오늘 첫 무료 대화 — 날짜를 오늘로 새로 찍고 1로 시작
-      await fsCommit([{
-        update: { name: doc, fields: { freeMsgDate: fStr(today), freeMsgCount: fInt(1) } },
-        updateMask: { fieldPaths: ['freeMsgDate', 'freeMsgCount'] }
-      }]);
-    } else {
-      await fsCommit([{ transform: { document: doc, fieldTransforms: [{ fieldPath: 'freeMsgCount', increment: fInt(1) }] } }]);
-    }
-    return { rollback: [{ transform: { document: doc, fieldTransforms: [{ fieldPath: 'freeMsgCount', increment: fInt(-1) }] } }] };
-  }
   if (decision.mode === 'coin') {
-    await fsCommit([{ transform: { document: doc, fieldTransforms: [{ fieldPath: 'coins', increment: fInt(-COST_PER_MESSAGE) }] } }]);
-    return { rollback: [{ transform: { document: doc, fieldTransforms: [{ fieldPath: 'coins', increment: fInt(COST_PER_MESSAGE) }] } }] };
+    const mk = (sign) => {
+      const t = [];
+      if (decision.fromSub > 0) t.push({ fieldPath: 'subscription.coins', increment: fInt(sign * decision.fromSub) });
+      if (decision.fromOwn > 0) t.push({ fieldPath: 'coins', increment: fInt(sign * decision.fromOwn) });
+      return [{ transform: { document: doc, fieldTransforms: t } }];
+    };
+    await fsCommit(mk(-1));
+    return { rollback: mk(1) };
   }
-  return { rollback: null }; // subscription — 차감 없음
+  return { rollback: null }; // 심사용 계정 — 차감 없음
 }
 
 // ---------- 로컬 AI 갈림길 (73일차) ----------
@@ -333,7 +328,6 @@ export default async (request, context) => {
     if (decision) {
       quotaHeaders['x-quota-mode'] = decision.mode;
       if (decision.mode === 'coin') quotaHeaders['x-coins-left'] = String(decision.coinsAfter);
-      if (decision.mode === 'free') quotaHeaders['x-free-used'] = String(decision.freeUsedAfter);
     }
   }
 
