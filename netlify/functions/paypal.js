@@ -144,12 +144,32 @@ async function setSubscription(uid, active, subId) {
       updatedAt: fStr(new Date().toISOString())
     } } }
   };
-  const writes = [{ update: { name: fsDoc('players/' + uid), fields }, updateMask: { fieldPaths: ['subscription'] } }];
+  // 12/2: subscription 통째로 덮으면 구독 코인(subscription.coins)이 지워진다 — 칸별로만 쓴다.
+  const writes = [{ update: { name: fsDoc('players/' + uid), fields }, updateMask: { fieldPaths: ['subscription.active', 'subscription.plan', 'subscription.paypalSubId', 'subscription.updatedAt'] } }];
   if (subId) {
     writes.push({ update: { name: fsDoc('paypalSubs/' + subId), fields: { uid: fStr(uid) } } });
   }
   const res = await fsCommit(writes);
   if (res.status !== 200) throw new Error('firestore-sub: ' + JSON.stringify(res.body).slice(0, 300));
+}
+
+// ---------- 12/2 코인 통일 ----------
+const DAILY_COINS = 10;          // 접속한 날 한 번(세계 표준시 기준). index.html 의 DAILY_COINS 와 같아야 한다
+const SUB_MONTHLY_COINS = 1400;  // 구독 한 달 치
+const SUB_COIN_CAP = 2800;       // 구독 코인은 두 달 치까지만 쌓인다
+const SPEND_ALLOWED = [1, 2, 20, 30, 60, 80, 90, 120, 150, 200, 300];  // 되돌리기·속마음 1(12/2, 전 2) / 되살리기 30 / 일기책 200 / 선물 20~300
+function numOf(v) { return v ? (parseInt(v.integerValue !== undefined ? v.integerValue : v.doubleValue, 10) || 0) : 0; }
+function walletOf(doc) {
+  const f = (doc && doc.fields) || {};
+  const sub = f.subscription && f.subscription.mapValue && f.subscription.mapValue.fields;
+  return { own: Math.max(0, numOf(f.coins)), sub: Math.max(0, numOf(sub && sub.coins)) };
+}
+async function grantSubCoins(uid) {
+  const w = walletOf(await fsGet('players/' + uid));
+  const after = Math.min(SUB_COIN_CAP, w.sub + SUB_MONTHLY_COINS);
+  const res = await fsCommit([{ update: { name: fsDoc('players/' + uid), fields: { subscription: { mapValue: { fields: { coins: fInt(after) } } } } }, updateMask: { fieldPaths: ['subscription.coins'] } }]);
+  if (res.status !== 200) throw new Error('firestore-subcoins: ' + JSON.stringify(res.body).slice(0, 300));
+  return after;
 }
 
 // ---------- 응답 헬퍼 ----------
@@ -265,16 +285,37 @@ exports.handler = async (event) => {
     // 브라우저가 직접 코인을 깎던 것을 이 액션으로 옮겼다. 금액은 정해진 두 가지만 받는다.
     if (action === 'spend-coins') {
       const amount = parseInt(req.amount, 10);
-      if (amount !== 2 && amount !== 30) return bad(400, 'unknown amount');
-      const doc = await fsGet('players/' + uid);
-      const cf = doc && doc.fields && doc.fields.coins;
-      const coins = cf ? parseInt(cf.integerValue !== undefined ? cf.integerValue : cf.doubleValue, 10) || 0 : 0;
-      if (coins < amount) return ok({ ok: false, coins });
-      const res = await fsCommit([{
-        transform: { document: fsDoc('players/' + uid), fieldTransforms: [{ fieldPath: 'coins', increment: fInt(-amount) }] }
-      }]);
+      if (SPEND_ALLOWED.indexOf(amount) < 0) return bad(400, 'unknown amount');
+      const w = walletOf(await fsGet('players/' + uid));
+      if (w.own + w.sub < amount) return ok({ ok: false, coins: w.own + w.sub });
+      const fromSub = Math.min(w.sub, amount), fromOwn = amount - fromSub;
+      const tr = [];
+      if (fromSub > 0) tr.push({ fieldPath: 'subscription.coins', increment: fInt(-fromSub) });
+      if (fromOwn > 0) tr.push({ fieldPath: 'coins', increment: fInt(-fromOwn) });
+      const res = await fsCommit([{ transform: { document: fsDoc('players/' + uid), fieldTransforms: tr } }]);
       if (res.status !== 200) return bad(502, 'spend failed');
-      return ok({ ok: true, coins: coins - amount });
+      return ok({ ok: true, coins: w.own + w.sub - amount });
+    }
+
+    // ===== 매일 코인 (12/2) — 접속한 날 한 번. 날짜 칸은 예전 무료 대화의 freeMsgDate 를 그대로 쓴다(규칙이 이미 지키는 칸). =====
+    // 같은 문서를 읽은 뒤 바뀌지 않았을 때만 쓴다(updateTime 조건) — 두 번 눌러도 한 번만 받는다.
+    if (action === 'daily-claim') {
+      const doc = await fsGet('players/' + uid);
+      if (!doc || !doc.fields || !doc.updateTime) return ok({ granted: 0, reason: 'no-profile' });
+      const today = new Date().toISOString().slice(0, 10);
+      const w = walletOf(doc);
+      const last = (doc.fields.freeMsgDate && doc.fields.freeMsgDate.stringValue) || '';
+      // 12/2: 접속한 나라(두 글자) — Netlify 가 붙여 주는 머리말. 숫자판의 나라별 표에만 쓴다.
+      const country = String((event.headers && (event.headers['x-country'] || event.headers['X-Country'])) || '').slice(0, 2).toUpperCase().replace(/[^A-Z]/g, '');
+      if (last === today) return ok({ granted: 0, coins: w.own + w.sub, reason: 'already' });
+      const res = await fsCommit([{
+        update: { name: fsDoc('players/' + uid), fields: { freeMsgDate: fStr(today), country: fStr(country) } },
+        updateMask: { fieldPaths: country ? ['freeMsgDate', 'country'] : ['freeMsgDate'] },
+        updateTransforms: [{ fieldPath: 'coins', increment: fInt(DAILY_COINS) }],
+        currentDocument: { updateTime: doc.updateTime }
+      }]);
+      if (res.status !== 200) return ok({ granted: 0, coins: w.own + w.sub, reason: 'retry' });
+      return ok({ granted: DAILY_COINS, coins: w.own + w.sub + DAILY_COINS });
     }
 
     // ===== 테스트용 코인 받기 (68일차, 형균님 요청 — 지인 테스트 기간 한정) =====
@@ -301,7 +342,8 @@ exports.handler = async (event) => {
     if (action === 'test-sub') {
       if (process.env.PAYPAL_ENV === 'live') return bad(403, 'not available in live');
       await setSubscription(uid, !!req.active, '');
-      return ok({ active: !!req.active });
+      const subCoins = req.active ? await grantSubCoins(uid) : undefined;   // 12/2: 켤 때 한 달 치(상한 2,800)
+      return ok({ active: !!req.active, subCoins });
     }
 
     return bad(400, 'unknown action');

@@ -143,14 +143,17 @@ exports.handler = async (event) => {
     const d7 = now - 7 * 86400000;
     // 클라이언트는 유저 기기의 현지 날짜를 freeMsgDate로 저장한다.
     // 서버는 UTC라서 그대로 비교하면 한국 아침 9시 전까지 어제로 계산됨 — 한국 시간 기준으로 맞춘다.
-    const today = new Date(now + 9 * 3600000).toISOString().slice(0, 10);
+    // 12/2: freeMsgDate 는 이제 '매일 코인을 받은 날'(세계 표준시)이다 — 서버가 적는 날짜라 그대로 견준다.
+    const today = new Date(now).toISOString().slice(0, 10);
 
     // ① 플레이어 집계 (최대 1000명 — 규모 커지면 페이지네이션 추가)
     const players = await runQuery({ structuredQuery: {
       from: [{ collectionId: 'players' }], limit: 1000,
-      select: { fields: [{ fieldPath: 'freeMsgDate' }, { fieldPath: 'coins' }, { fieldPath: 'gender' }, { fieldPath: 'consentAt' }] }
+      select: { fields: ['freeMsgDate', 'coins', 'gender', 'consentAt', 'funnel', 'stats', 'visitDays', 'subscription', 'lastLang', 'country'].map(k => ({ fieldPath: k })) }
     } });
     let totalPlayers = 0, activeToday = 0, newThisWeek = 0;
+    const F = { signed: 0, first: 0, m10: 0, m30: 0, day2: 0, paid: 0, repaid: 0, subOn: 0, messages: 0, coinsOwn: 0, coinsSub: 0, subPeriods: 0, revenueUsd: 0 };
+    const people = {}, groups = { lang: {}, country: {} };
     const genders = {};
     (players || []).forEach(row => {
       if (!row.document) return;
@@ -160,6 +163,40 @@ exports.handler = async (event) => {
       if ((V(f.consentAt) || 0) >= d7) newThisWeek++;
       const g = V(f.gender) || '미입력';
       genders[g] = (genders[g] || 0) + 1;
+      // 12/2 숫자판: 한 사람이 어디까지 갔는지
+      const uid = row.document.name.split('/').pop();
+      const mf = (x) => (x && x.mapValue && x.mapValue.fields) || {};
+      const fun = mf(f.funnel), sub = mf(f.subscription);
+      const msgs = V(mf(f.stats).messages) || 0;
+      const days = (f.visitDays && f.visitDays.arrayValue && f.visitDays.arrayValue.values || []).length;
+      const p = { first: !!fun.sentFirstMessage || msgs > 0, m10: msgs >= 10, m30: msgs >= 30, day2: days >= 2, subOn: V(sub.active) === true, periods: V(sub.periods) || 0 };
+      people[uid] = p;
+      F.signed++; if (p.first) F.first++; if (p.m10) F.m10++; if (p.m30) F.m30++; if (p.day2) F.day2++; if (p.subOn) F.subOn++;
+      F.messages += msgs; F.coinsOwn += Math.max(0, V(f.coins) || 0); F.coinsSub += Math.max(0, V(sub.coins) || 0); F.subPeriods += p.periods;
+      [['lang', V(f.lastLang) || '?'], ['country', V(f.country) || '?']].forEach(([kind, key]) => {
+        const b = groups[kind][key] = groups[kind][key] || { signed: 0, first: 0, m10: 0, day2: 0, paid: 0 };
+        b.signed++; if (p.first) b.first++; if (p.m10) b.m10++; if (p.day2) b.day2++; p['g_' + kind] = b;
+      });
+    });
+    // 결제 기록(모든 사람의 purchases) — 누가 몇 번, 얼마
+    const PRICE_OF = { coins_100: 0.99, coins_550: 4.99, coins_1200: 8.99, coins_first_200: 0.99 };
+    const SUB_PRICE = 9.99;
+    const buys = await runQuery({ structuredQuery: { from: [{ collectionId: 'purchases', allDescendants: true }], limit: 5000,
+      select: { fields: ['type', 'usd', 'product'].map(k => ({ fieldPath: k })) } } });
+    const buyCount = {};
+    (buys || []).forEach(row => {
+      if (!row.document) return;
+      const parts = row.document.name.split('/'); const uid = parts[parts.length - 3];
+      const bf = row.document.fields || {};
+      if (V(bf.type) !== 'coins') return;
+      buyCount[uid] = (buyCount[uid] || 0) + 1;
+      F.revenueUsd += parseFloat(V(bf.usd)) || PRICE_OF[V(bf.product)] || 0;
+    });
+    F.revenueUsd += F.subPeriods * SUB_PRICE;
+    Object.keys(people).forEach(uid => {
+      const p = people[uid]; const n = (buyCount[uid] || 0) + p.periods;
+      if (n >= 1) { F.paid++; if (p.g_lang) p.g_lang.paid++; if (p.g_country) p.g_country.paid++; }
+      if (n >= 2) F.repaid++;
     });
 
     // ② 스토리별 집계 (모든 유저의 storyStates를 컬렉션 그룹으로)
@@ -202,7 +239,7 @@ exports.handler = async (event) => {
     const todayUsage = usageDocs[0];
     const week = usageDocs.reduce((a, d) => ({ turns: a.turns + d.turns, costUsd: a.costUsd + costOf(d) }), { turns: 0, costUsd: 0 });
 
-    return ok({ at: now, totals: { players: totalPlayers, activeToday, newThisWeek, genders }, stories,
+    return ok({ at: now, totals: { players: totalPlayers, activeToday, newThisWeek, genders }, stories, funnel: F, groups,
       usage: { daily: usageDaily, todayCostUsd: costOf(todayUsage), todayTurns: todayUsage.turns, week7CostUsd: week.costUsd, week7Turns: week.turns } });
   } catch (e) {
     return bad(500, String(e && e.message || e).slice(0, 200));
