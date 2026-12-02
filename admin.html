@@ -62,12 +62,32 @@
   <div id="board" style="display:none;">
     <div class="cards">
       <div class="card"><div class="k">전체 가입</div><div class="v" id="c-players">–<small>명</small></div></div>
-      <div class="card"><div class="k">오늘 대화한 유저</div><div class="v" id="c-today">–<small>명</small></div></div>
+      <div class="card"><div class="k">오늘 접속한 사람</div><div class="v" id="c-today">–<small>명</small></div></div>
       <div class="card"><div class="k">최근 7일 신규 가입</div><div class="v" id="c-new">–<small>명</small></div></div>
       <div class="card"><div class="k">시작된 이야기(누적)</div><div class="v" id="c-started">–<small>건</small></div></div>
       <div class="card"><div class="k">완주된 사랑</div><div class="v" id="c-completed">–<small>건</small></div></div>
     </div>
     <div class="card" style="margin-bottom:4px;"><div class="k">가입자 성별</div><div style="color:var(--dim); font-size:13px; margin-top:6px;" id="c-gender">–</div></div>
+
+    <div class="sect">돈이 되는 길 <span style="color:var(--faint); letter-spacing:0;">— 가입한 사람이 어디까지 가는지. 최대 1,000명 기준</span></div>
+    <div class="cards">
+      <div class="card"><div class="k">대화 1번 실제 원가(7일)</div><div class="v" id="f-turncost">–</div></div>
+      <div class="card"><div class="k">결제한 사람</div><div class="v" id="f-paid">–<small>명</small></div></div>
+      <div class="card"><div class="k">누적 매출(추정)</div><div class="v" id="f-rev">–</div></div>
+      <div class="card"><div class="k">남아 있는 코인</div><div class="v" id="f-coins">–</div></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>단계</th><th>사람</th><th>가입 대비</th><th>앞 단계 대비</th></tr></thead>
+      <tbody id="f-rows"></tbody>
+    </table></div>
+    <div class="tbl-wrap" style="margin-top:10px;"><table>
+      <thead><tr><th>언어·나라</th><th>가입</th><th>첫 대화</th><th>10번</th><th>다음 날 다시</th><th>결제</th></tr></thead>
+      <tbody id="f-groups"></tbody>
+    </table></div>
+    <div class="note">
+      · 매출은 결제 기록에서 더한 값입니다(구글 수수료·세금 빼기 전, 환불 반영 안 됨). 실제 정산은 구글 플레이 콘솔이 기준입니다.<br>
+      · 나라는 12/2 판부터 매일 코인을 받을 때 적힙니다. 그 전 가입자는 "?"로 나옵니다.
+    </div>
 
     <div class="sect">무검열 AI 스위치 <span style="color:var(--faint); letter-spacing:0;">— 적어둔 계정만, 또는 '모든 사용자'를 GPU 서버로 보냅니다. 앱(구글 플레이) 요청은 '앱 포함'을 켜야만 갑니다.</span></div>
     <div class="card" style="margin-bottom:18px;">
@@ -268,6 +288,27 @@ function render(j) {
   });
   if (!ids.length) tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--faint); padding:24px;">아직 시작된 이야기가 없습니다.</td></tr>';
   document.getElementById('stamp').textContent = new Date(j.at).toLocaleString('ko-KR');
+
+  // 12/2: 돈이 되는 길
+  (function () {
+    const F = j.funnel; if (!F) return;
+    const K = 1380, uu = j.usage || {};
+    const html = (id, v) => { document.getElementById(id).innerHTML = v; };
+    const per = (uu.week7Turns > 0) ? uu.week7CostUsd / uu.week7Turns * K : null;
+    html('f-turncost', per == null ? '–' : per.toFixed(1) + '<small>원</small>');
+    html('f-paid', F.paid + '<small>명 · 구독 중 ' + F.subOn + '</small>');
+    html('f-rev', '$' + F.revenueUsd.toFixed(2) + '<small>(' + Math.round(F.revenueUsd * K).toLocaleString('ko-KR') + '원)</small>');
+    html('f-coins', (F.coinsOwn + F.coinsSub).toLocaleString('ko-KR') + '<small>개 · 구독 코인 ' + F.coinsSub.toLocaleString('ko-KR') + '</small>');
+    const steps = [['가입', F.signed], ['첫 대화', F.first], ['대화 10번', F.m10], ['대화 30번(가입 코인 다 씀)', F.m30], ['다른 날 다시 옴', F.day2], ['첫 결제', F.paid], ['다시 결제', F.repaid]];
+    const pc = (a, b) => b > 0 ? Math.round(a / b * 1000) / 10 + '%' : '–';
+    document.getElementById('f-rows').innerHTML = steps.map((s, i) => '<tr><td>' + s[0] + '</td><td class="hot">' + s[1] + '</td><td>' + pc(s[1], F.signed) + '</td><td>' + (i ? pc(s[1], steps[i - 1][1]) : '–') + '</td></tr>').join('');
+    const G = j.groups || {}; const rows = [];
+    [['lang', '언어 '], ['country', '나라 ']].forEach(([kind, label]) => {
+      const g = G[kind] || {};
+      Object.keys(g).sort((a, b) => g[b].signed - g[a].signed).slice(0, 12).forEach(k => { const b = g[k]; rows.push('<tr><td>' + label + esc(k) + '</td><td class="hot">' + b.signed + '</td><td>' + b.first + '</td><td>' + b.m10 + '</td><td>' + b.day2 + '</td><td class="done">' + b.paid + '</td></tr>'); });
+    });
+    document.getElementById('f-groups').innerHTML = rows.join('') || '<tr><td colspan="6" style="text-align:center; color:var(--faint); padding:18px;">아직 없습니다.</td></tr>';
+  })();
 
   // 68일차: AI 대화 비용 카드·표
   const u = j.usage || {};
