@@ -371,13 +371,26 @@ export default async (request, context) => {
     } catch (e) { /* 주소를 못 읽으면 기본 모델 */ }
   }
 
+  // ---- 생각 기능 조절 (12/5, 시험 열쇠 전용) ----
+  let 보낼본문 = requestBody;
+  if (isSim && !localBody) {
+    try {
+      const 생각 = new URL(request.url).searchParams.get('think');
+      if (생각 && /^(0|minimal|low|medium|high)$/.test(생각)) {
+        const b = JSON.parse(requestBody); b.generationConfig = b.generationConfig || {};
+        b.generationConfig.thinkingConfig = 생각 === '0' ? { thinkingBudget: 0 } : { thinkingLevel: 생각 };
+        보낼본문 = JSON.stringify(b);
+      }
+    } catch (e) { /* 못 읽으면 그대로 */ }
+  }
+
   // ---- Gemini 중계 ----
   const upstream = localBody ? { status: localStatus, body: localBody } : await fetch(
     'https://generativelanguage.googleapis.com/v1beta/models/' + 쓸모델 + ':streamGenerateContent?alt=sse',
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: requestBody
+      body: 보낼본문
     }
   );
 
