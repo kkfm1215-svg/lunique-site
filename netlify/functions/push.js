@@ -135,9 +135,54 @@ const MSG = {
   ko: { title: (n) => n + '님에게서 연락이 와 있어요', body: '읽지 않은 이야기가 기다리고 있어요.' },
   en: { title: (n) => n + ' reached out to you', body: 'An unread moment is waiting.' },
   ja: { title: (n) => n + 'さんから連絡が来ています', body: '読んでいない物語が待っています。' },
+  zh: { title: (n) => n + ' 傳了訊息給你', body: '有一段未讀的故事在等你。' },
+  de: { title: (n) => n + ' hat dir geschrieben', body: 'Ein ungelesener Moment wartet auf dich.' },
+  fr: { title: (n) => n + ' t’a écrit', body: 'Un moment non lu t’attend.' },
   // 119일차: 기본은 잠금화면에 인물 이름·내용을 보이지 않는다(연애 앱 알림이 남에게 보이는 문제)
-  hidden: { ko: '새 이야기가 도착했습니다.', en: 'A new story has arrived.', ja: '新しい物語が届きました。' }
+  hidden: { ko: '새 이야기가 도착했습니다.', en: 'A new story has arrived.', ja: '新しい物語が届きました。', zh: '新的故事已送達。', de: 'Eine neue Geschichte ist da.', fr: 'Une nouvelle histoire est arrivée.' }
 };
+
+// ───────── 12/3: 비운 사이 일곱 단계(이해→서운함→불안→화→체념→빈자리→정리) ─────────
+// index.html 의 ABSENCE_LADDER 와 **같은 표**다 — 고치면 둘 다 고친다. 편마다 인물·대사는 data/absence.json.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ABS_START_DAYS = 3;       // 사흘째부터 알림
+const ABS_QUIET_MAX = 3;        // 연달아 3번 반응이 없으면 멈춘다
+const ABS_LADDER = {
+  1: [[1, 1], [2, 2], [5, 3], [6, 5], [7, 7]],
+  2: [[1, 1], [2, 2], [5, 3], [6, 5], [7, 7]],
+  3: [[1, 1], [2, 2], [3, 3], [4, 5], [5, 8], [6, 11], [7, 14]],
+  4: [[1, 1], [2, 3], [3, 5], [4, 8], [5, 12], [6, 17], [7, 21]],
+  5: [[1, 1], [2, 3], [3, 6], [4, 10], [5, 16], [6, 22], [7, 28]]
+};
+let __abs = null, __absAt = 0;
+async function absData() {
+  if (__abs && Date.now() - __absAt < 60 * 60 * 1000) return __abs;
+  try {
+    const base = process.env.URL || 'https://stately-pegasus-2b6e10.netlify.app';
+    const r = await fetch(base + '/data/absence.json?v=' + Math.floor(Date.now() / 3600000));
+    if (r.ok) { __abs = await r.json(); __absAt = Date.now(); }
+  } catch (e) { }
+  return __abs || {};
+}
+// 이 이야기가 비운 사이의 어디쯤인지(대상이 아니면 null). df: 이야기 문서의 fields
+function absNow(id, df, now, A) {
+  const a = A[id];
+  if (!a || !a.who) return null;
+  const last = int(df, 'lastTurnAt');
+  if (!last) return null;
+  const cs = df.chars && df.chars.mapValue && df.chars.mapValue.fields && df.chars.mapValue.fields[a.who];
+  const cf = cs && cs.mapValue && cs.mapValue.fields;
+  if (!cf || (cf.ended && cf.ended.booleanValue)) return null;
+  let rel = int(cf, 'stage') || 1;
+  const turns = (df.history && df.history.arrayValue && df.history.arrayValue.values || []).length;
+  if (rel < 2 && turns < 12) return null;              // 한두 마디 하고 나온 편은 대상이 아니다
+  if (int(df, 'absFor') === last && int(df, 'absRel')) rel = int(df, 'absRel');   // 부재가 시작될 때의 사이로 잰다
+  const days = Math.floor((now - last) / DAY_MS);
+  const steps = (ABS_LADDER[Math.max(1, Math.min(5, rel))] || []).filter(x => x[1] <= days);
+  const step = steps.length ? steps[steps.length - 1][0] : 0;
+  const sent = int(df, 'absPushFor') === last ? int(df, 'absPushStep') : 0;
+  return { id, rel, days, last, step, sent, a };
+}
 
 // ───────── 본체 ─────────
 // 71일차: 확인 전용 창구(push-run.js)에서도 쓸 수 있게 본체를 함수로 뺀다.
@@ -183,30 +228,56 @@ async function run(opts) {
 
         // 가장 오래 멈춰 있는 진행 중 인연을 찾는다
         const list = await fsGet('/players/' + uid + '/storyStates', tok);
-        let 후보 = null;
+        const A = await absData();
+        let 후보 = null, 비운 = null, 비운편있음 = false, 최근 = 0;
         (list && list.documents || []).forEach(d => {
           const df = d.fields || {};
           if (df.archived && df.archived.booleanValue) return;
           if (str(df, 'collectionStatus') && str(df, 'collectionStatus') !== 'active') return;
           const last = int(df, 'lastTurnAt');
+          if (last > 최근) 최근 = last;
+          const sid = d.name.split('/').pop();
+          const ab = absNow(sid, df, now, A);
+          if (ab) {   // 12/3: 비운 사이 편 — 사흘째부터, 새로 넘어간 단계만, '정리'는 안 보냄. 가장 깊은 사이(같으면 최근 대화) 한 편
+            비운편있음 = true;
+            if (ab.days >= ABS_START_DAYS && ab.step >= 1 && ab.step <= 6 && ab.step > ab.sent
+                && (!비운 || ab.rel > 비운.rel || (ab.rel === 비운.rel && ab.last > 비운.last))) 비운 = ab;
+            return;
+          }
           if (!last || now - last < 멈춘시간) return;
           if (!후보 || last < 후보.last) 후보 = { last, id: d.name.split('/').pop() };
         });
-        if (!후보) { 결과.건너뜀++; continue; }
+        // 12/3: 비운 사이 편이 하나라도 있으면 48시간 안내는 보내지 않는다(새로 온 이용자에게만 남김)
+        if (비운편있음) 후보 = null;
+        if (!비운 && !후보) { 결과.건너뜀++; continue; }
+        // 12/3: 마지막 대화 뒤로 연달아 3번 보냈는데 반응이 없으면 멈춘다
+        const 조용 = int(f, 'pushQuietFrom') === 최근 ? int(f, 'pushQuiet') : 0;
+        if (조용 >= ABS_QUIET_MAX) { 결과.건너뜀++; continue; }
 
         const lang = str(f, 'pushLang') || 'ko';
         const m = MSG[lang] || MSG.ko;
         const 이름 = str(f, 'pushName') || '';   // 브라우저가 저장해 둔 "가장 최근 인물 이름"
-        const payload = JSON.stringify({
-          // 119일차: 이름 보이기를 고른 사람만 인물 이름을 띄운다
-          title: (str(f, 'pushPreview') === 'name' && 이름) ? m.title(이름) : 'LUNIQUE',
-          body: (str(f, 'pushPreview') === 'name') ? m.body : (MSG.hidden[lang] || MSG.hidden.ko),
-          storyId: 후보.id
-        });
+        const 보임 = str(f, 'pushPreview') === 'name';
+        const 숨김 = MSG.hidden[lang] || MSG.hidden.ko;
+        let payload;
+        if (비운) {   // 12/3: 비운 사이 — 지금 단계 한 줄만(지난 단계는 앱에 들어오면 한꺼번에)
+          const L = (비운.a.lines && (비운.a.lines[lang] || 비운.a.lines.ko)) || [];
+          const 말 = L[비운.step] || m.body;
+          const 누구 = (비운.a.name && (비운.a.name[lang] || 비운.a.name.ko)) || 'LUNIQUE';
+          payload = JSON.stringify({ title: 보임 ? 누구 : 'LUNIQUE', body: 보임 ? 말 : 숨김, storyId: 비운.id });
+        } else {
+          payload = JSON.stringify({
+            // 119일차: 이름 보이기를 고른 사람만 인물 이름을 띄운다
+            title: (보임 && 이름) ? m.title(이름) : 'LUNIQUE',
+            body: 보임 ? m.body : 숨김,
+            storyId: 후보.id
+          });
+        }
 
         if (미리보기) {
           // 실제 발송·기록 없이, 지금 조건이면 이 사람에게 갔을 것이라는 사실만 센다
           결과.보낼사람++;
+          if (비운) 결과.비운사이 = (결과.비운사이 || 0) + 1;
           if (!결과.예시) 결과.예시 = JSON.parse(payload).title;
           continue;
         }
@@ -218,9 +289,16 @@ async function run(opts) {
               body: JSON.stringify({ fields: { pushOn: { booleanValue: false } } }) });
           결과.정리++;
         } else if (status >= 200 && status < 300) {
-          await fetch(DOCS() + '/players/' + uid + '?updateMask.fieldPaths=pushLastAt',
+          await fetch(DOCS() + '/players/' + uid + '?updateMask.fieldPaths=pushLastAt&updateMask.fieldPaths=pushQuiet&updateMask.fieldPaths=pushQuietFrom',
             { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ fields: { pushLastAt: { integerValue: String(now) } } }) });
+              body: JSON.stringify({ fields: { pushLastAt: { integerValue: String(now) },
+                pushQuiet: { integerValue: String(조용 + 1) }, pushQuietFrom: { integerValue: String(최근) } } }) });
+          if (비운) {   // 12/3: 이 편은 이 단계까지 보냈다
+            await fetch(DOCS() + '/players/' + uid + '/storyStates/' + 비운.id + '?updateMask.fieldPaths=absPushStep&updateMask.fieldPaths=absPushFor',
+              { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fields: { absPushStep: { integerValue: String(비운.step) }, absPushFor: { integerValue: String(비운.last) } } }) });
+            결과.비운사이 = (결과.비운사이 || 0) + 1;
+          }
           결과.보냄++;
         } else {
           결과.실패++;
