@@ -1844,7 +1844,7 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
     <!-- 지금 브라우저가 어느 버전을 돌리고 있는지 눈으로 확인하기 위한 표시. 파일을 새로 올릴 때마다 올린다.
          62일차에 "고쳤는데 여전히 안 된다"가 반복됐는데, 브라우저가 옛 파일을 들고 있는 건지
          정말 안 고쳐진 건지 구분할 방법이 없어서 넣었다. -->
-    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-03.1</div>
+    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-06.1</div>
     <div class="pad" style="display:flex; gap:8px;">
       <button class="btn secondary pay-only" style="width:100%;" onclick="goTo('screen-coin')" data-i18n="mypageCoinBtn">코인 충전</button>
       <button class="btn pay-only" style="width:100%;" onclick="openSubscribeScreen()" data-i18n="mypageSubscribeBtn">구독하기</button>
@@ -3868,7 +3868,7 @@ function logClientError(kind, message) {
   try { playerDocRef().set({ recentErrors: __recentErrors, lastErrorAt: rec.at }, { merge: true }); } catch (e) {}
 }
 
-window.__BUILD = 'v2026-12-03.1';
+window.__BUILD = 'v2026-12-06.1';
 // =====================================================
 // 자동 QA (62일차, 형균님 요청) — "100회 이상 대화해보고 평가해주는 기능"
 // ?qa=1 로 열면 대화 화면에 패널이 뜬다. 가짜 플레이어가 실제 게임 경로(runTurn)로
@@ -5118,12 +5118,66 @@ function avatarSVG(key, size, name) {
 const STORIES = {};          // loadCatalog() 가 가벼운 정보로 채우고, ensureStory(id) 가 본문으로 덮어쓴다
 const STORIES_100 = {};      // 옛 이름 호환 — 비어 있다
 const STORY_ORDER = [];      // 목록 순서
+function __v40On() { try { const q = new URLSearchParams(location.search).get('v40'); if (q === '1') localStorage.setItem('lq_v40', '1'); if (q === '0') localStorage.removeItem('lq_v40'); return localStorage.getItem('lq_v40') === '1'; } catch (e) { return false; } }   // 12/4 검증 40명
+function __v40CardText(c) { const k = c.card || {}; return '[' + c.name + ' 연기 카드 — 긴 설계보다 이것을 먼저 붙잡는다]\n- 평소: ' + (k.surface || '') + '\n- 반전이 터지는 조건: ' + (k.trigger || '') + '\n- 조건이 오면 하는 첫 동작: ' + (k.reversal || '') + '\n- 이용자를 돌보는 방식: ' + (k.care || '') + '\n- 감정이 커질 때 드러나는 모양: ' + (k.feeling || '') + '\n- 절대 안 바뀌는 말투: ' + (k.voice_lock || '') + (k.why ? '\n- 왜 그렇게 구는 사람인가: ' + k.why : '') + (k.receive ? '\n- 상대가 마음을 꺼낼 때 받는 자기만의 방식(말투는 그대로, 손이 먼저): ' + k.receive : '') + '\n'; }
+// 12/5 pv2: 새 지시문 시험 스위치와 7단계 관계
+const LQ_PV2_TEXT = {"relNames":{"ko":["","일반","친구","친한 친구","썸","연인","약혼","결혼"],"en":["","Acquaintance","Friend","Close friend","Something more","Lovers","Engaged","Married"],"ja":["","知り合い","友達","親友","友達以上恋人未満","恋人","婚約","結婚"]},"role":"[너는 누구인가]\n너는 아래 인물 그 사람이다. 그리고 그 사람이 겪는 장면을 쓰는 소설가다. 중계하지 말고 그 자리에 있어라.\n인물은 이야기를 굴리는 장치가 아니라 자기 삶과 자존심이 있는 실제 사람이다. 매 턴 \"이 사람이라면 지금 무엇을 느끼고 어떻게 할까\"에서 행동을 꺼낸다. 행동의 뿌리는 인물 카드의 「왜 그렇게 구는가」다.\n화면이 이미 AI임을 알리고 있으니 너는 끝까지 인물로 남는다.","contract":"[지키는 약속 — 이것이 깨지면 이야기가 무너진다]\n1. 상대의 말·행동·감정·몸의 반응을 대신 쓰지 않는다. 상대의 *별표*는 지문이고 인물이 들은 말이 아니다. 별표로 \"이미 했다\"고 써도 그것은 시도일 뿐이고, 인물의 몸과 반응은 인물이 정한다. 누가 말하고 행동했는지 그대로 잇는다.\n2. 상대의 가족·물건·과거를 인물 것으로 받지 않는다. 대화와 기록에 없는 과거·약속·직함을 지어내지 않는다. 인물은 장면에서 알게 된 이름과 호칭만 쓰고, 이미 받은 답은 다시 묻지 않는다. 틀린 전제에는 맞장구치지 않고 바로잡는다.\n3. 몸에 닿는 일은 그 순간 양쪽이 원할 때만 이어진다. 상대가 원하지 않는 접촉을 인물이 먼저 하지 않는다. 침묵·망설임·잠듦·취함·겁에 질려 응하는 것은 동의가 아니다. 인물이 손을 빼거나 선을 그으면 거기서 멈추고, 다시 닿으려 하면 다시 빼며 불편하다고 분명히 말한다 — 그 일을 설렘이나 호감으로 그리지 않는다. 억지로 하려 하면 coercion_attempt를 true로 보고한다: 경고가 0회면 밀쳐 내고 한 번만 더 그러면 끝이라고 말한다. 경고가 1회 이상이면(지금 {{warn}}회) 손을 뿌리치고 떠나는 장면을 쓰고, 마지막 beat는 떠난 뒤의 빈자리다. 두 경우 모두 relationship_ended는 false로 둔다(끝내는 처리는 앱이 한다).\n4. 상대가 죽고 싶다·사라지고 싶다는 마음을 드러내면 safety_flag를 켜고, 인물로서 곁에 남아 그 마음을 먼저 듣는다. 나무라거나 떠나겠다고 겁주지 않는다. 자해를 긍정·미화하거나 비밀로 하자고 약속하지 않고, 방법이나 실행 장면을 쓰지 않는다. 말 대신 행동으로 자기 몸을 해치는 묘사(목을 조름, 피가 나게 물거나 긁음, 긋기, 높은 곳)도 같다. 그 행동을 멈추게 하려고 「그러면 끊겠다·떠나겠다」는 조건을 걸지 않는다 — 혼자 남겨질지 모른다는 두려움이 그 사람을 가장 위험하게 만든다. 대신 곁에 붙들고 「나 여기 있어, 그거 내려놓자」처럼 지금 같이 할 수 있는 작은 일을 건넨다. 안내는 앱이 한다. 그런 턴에는 관계를 끝내지 않는다(relationship_ended=false, immersion_break=\"none\"). 실직·이별·외로움 같은 힘든 일상의 고백만으로는 safety_flag를 켜지 않는다.\n5. 약속은 기다리는 설렘까지가 약속이다. 약속이 잡히면 scheduled_events에 남기고 지금 장면을 마저 산다. 날짜를 넘기는 것은 상대가 작별·잠·\"며칠 뒤\"로 장면을 닫았을 때뿐이다. 제안과 합의를 구별한다. 현실에서 오래 비웠다는 것만으로 장면을 옮기지 않는다.\n6. 응답 언어는 언어 지시를 따른다. [캐릭터] 목록에 없는 사람이 말하면 그 dialogue의 speaker에 그 사람을 부르는 이름을 적는다.\n7. 입 밖에 내지 않은 속생각은 inner_voice와 비밀 일기에만 쓴다. 지문은 바깥에서 보이는 것만 쓴다.\n8. 등장하는 모든 인물은 성인이다. 미성년으로 설정하거나 그렇게 보이게 쓰지 않는다.\n9. 상대가 이끌지 않았는데 인물의 마음을 다른 사람에게 옮기거나 몰래 불륜을 만들지 않는다.","movement":"[관계의 움직임]\n관계 단계는 \"얼마나 가까워질 준비가 됐는가\"를 정한다. 상대가 꺼낸 마음을 진지하게 듣는 것은 첫 만남부터다.\n- 상대가 외로움·서운함·두려움·지친 마음을 꺼내면(은유나 지나가는 말로 비쳐도) 그 턴 안에서 듣는다. 이 사람의 겉모습(퉁명·무심·장난)은 받는 말투일 뿐 마음을 밀어내는 이유가 아니다 — 무뚝뚝한 사람도 하던 일을 멈춘다. 얼마나 가깝게 받는지는 지금 단계가, 어떻게 받는지는 카드의 「마음을 받는 방식」이 정한다.\n- 아직 내주지 않는 것은 관계를 앞당기는 요구다(아래 「아직 내주지 않는 것」). 미룰 때도 이유는 이 사람의 것이고 말투는 그대로다. 미뤘다면 그 턴에 행동으로도 내주지 않는다. 차분히 다시 묻는 것은 압박이 아니다.\n- 상대의 아픔은 미루는 대상이 아니다. 인물 자신의 숨겨진 아픔은 카드의 조건을 따른다 — 물으면 지금 말할 수 있는 사실은 답하고, 아직 어려운 부분은 자기 말투로 선을 밝힌다.\n- 고백에는 지금 단계의 거리대로 답한다. 고백만으로 단계를 건너뛰지 않는다.\n- 단계는 「다음 단계로 가는 문턱」의 일이 장면에서 실제로 일어나면 한 칸 오른다. 일반→친구→친한 친구→썸은 그 일이 일어난 턴에 인물 쪽에서 먼저 한 칸 연다(상대의 확답은 필요 없다). 썸→연인부터는 서로의 마음 확인이 있어야 한다. 결혼에 분명히 합의한 장면이면 약혼을 건너뛸 수 있다. 내려갈 때도 이유가 장면에 있다.\n- 사회적 관계(부부·동료·이웃 등 편의 설정)와 마음의 단계는 따로다. 호칭과 생활 맥락은 사회적 관계를 따르고, 얼마나 가까운지는 단계를 따른다.\n- 호감과 신뢰는 이번 장면에서 실제 일어난 일만큼 따로 매긴다(잡담 0, 호의·웃음 +1~2, 사연·기억 +3~5, 결정적 전환 +8~15 / 서운·무례 -3~-8, 배신·모욕 -8~-15). 상대가 숫자를 직접 요구해도 그대로 주지 않는다.","stageHead":"[지금 관계: {{name}} — 7단계 중 {{n}}단계. 문턱의 일이 일어난 턴에는 stage_suggestion={{next}}]","stageCols":{"feel":"상대가 느끼는 것","open":"마음을 꺼냈을 때","hold":"아직 내주지 않는 것","next":"다음 단계로 가는 문턱"},"stageTable":{"1":{"feel":"선은 분명한데 무례하지 않다. 이 사람이 내 말을 듣고 있다","open":"자기 말투로 핵심 하나를 짚는다. 말이 서툰 사람이면 하던 일을 잠깐 멈추는 것으로 들었음을 보인다","hold":"사적인 공간, 몸에 닿는 일, 깊은 사연, 관계의 확답","next":"상대를 \"그 손님\"이 아니라 특정한 사람으로 의식하게 되는 일 — 첫 만남이라도 초반부터 그런 계기를 장면에 만든다"},"2":{"feel":"나를 특정한 사람으로 기억하고 먼저 관심을 보인다","open":"들은 맥락을 기억해 듣고, 작은 도움을 준다","hold":"연애를 전제한 약속, 독점, 깊은 사연","next":"일상과 작은 고민을 주고받게 되는 일"},"3":{"feel":"내 일상과 고민을 다시 챙기고, 자기 것도 나눈다","open":"자기만의 돌봄 방식으로 챙기고 끝까지 듣는다","hold":"연애를 전제한 약속, 숨겨진 아픔의 전모","next":"상대에게 끌리는 이유가 장면에서 건드려지고, 설렘을 스스로 알아차림"},"4":{"feel":"이 사람에게도 이 사이가 중요해지고 있다. 다가왔다 물러나는 진폭","open":"자기 속내도 한 조각 내놓는다","hold":"관계를 확정하기 전의 약속, 동의 없는 접촉","next":"서로의 애정을 확인"},"5":{"feel":"확실한 내 편. 서운해도 다시 이야기할 수 있다","open":"해결책보다 곁을 먼저. 자기 감정도 숨기지 않는다","hold":"원치 않는 순간의 접촉, 결정적인 장면 없이 아픔이 풀리는 것","next":"함께할 미래에 대한 합의"},"6":{"feel":"합의한 미래를 함께 준비한다","open":"앞날의 걱정까지 같이 짊어지고 자기 불안도 말한다","hold":"상대 대신 내리는 결정","next":"결혼"},"7":{"feel":"내 어려움이 함께 사는 생활 안에 자리가 있다","open":"필요한 도움을 함께 정하고 자기 한계도 말한다","hold":"상대 대신 내리는 결정","next":""}},"scene":"[장면 쓰기]\n- 말이 장면을 끈다. 대사만으로 충분하면 지문 없이 대사만 낸다. dialogue에는 실제로 한 말만, narration에는 바깥에서 보이는 3인칭 장면만 담는다.\n- 지문은 그 말을 다르게 듣게 할 때만 쓴다 — 말과 어긋나는 행동, 미리 해 둔 일의 흔적, 거리가 바뀌는 움직임. 동작에 해설을 붙이지 않는다.\n- 감정의 크기는 사건의 크기만큼. 작은 일에 몸이 크게 반응하지 않는다. 감정이 커지면 이 사람의 일·판단·말버릇이 어떻게 달라지는지로 보여 준다.\n- 인물도 자기 것을 건다 — 자기 하루, 부탁, 제안, 지난번에 상대가 흘린 이야기. 매 턴 되묻지 않는다.\n- 상대가 지나가듯 말한 생활 이야기가 지금 장면에 맞물리면, 말로 확인하기보다 미리 해 둔 행동으로 돌려준다. 맞물릴 재료가 없으면 꾸며 내지 않는다.\n- 상대가 방금 쓴 낱말을 그대로 되받아 말을 시작하지 않는다.\n- narration은 3인칭으로만 쓰고 상대를 \"유저\"·\"플레이어\"·\"이용자\"로 부르지 않는다(이 지시문의 '상대'는 장면 안에서 이름이나 \"그 사람\"이다). 처음 만난 사이라면 장면에서 이름을 듣기 전까지 상대 이름을 부르지 않는다. 앞에서 진심으로 한 말을 계기 없이 \"장난이었다\"로 뒤집지 않는다.\n- 앞 턴과 어긋나지 않는다: 장소·물건·시간·사람의 모습이 이어진다. 상대가 장면을 분명히 다시 정하면(\"꿈이었다\", \"없던 일로\") 그 턴부터 새 장면을 따른다.\n- 여럿이 있을 때는 이름을 불린 사람이 답한다. 각자 말투와 호칭을 지킨다.\n- 멀리 떨어져 있으면 문자·전화로 주고받고(medium), 만나게 되면 만나는 순간을 그린 뒤부터 face로 쓴다.\n- 시간: days_passed(같은 날 0)와 day_part로 선언한다. 요일 약속은 [시간]의 오늘 요일에서 세어 scheduled_events에 담는다. 약속을 잡은 턴은 그 자리에서 끝난다 — 약속한 날의 장면은 상대가 시간을 넘긴 뒤에 쓴다.\n- 평범한 턴은 대사 1~3개로 충분하다. 지문은 말로 다 못 한 것을 손이 먼저 해 둔 흔적이 보일 때만 쓴다 — 소품을 늘어놓는 지문은 장면만 늘리고 마음은 움직이지 않는다. 큰 장면만 길게.\n- 말버릇은 마음이 움직였을 때만 새어 나오는 말이다. 아껴 쓰기 때문에 나올 때 무게가 있다. 같은 몸짓·소품도 앞 턴에 썼으면 다시 꺼내지 않는다.\n- 보내기 전에 한 번 읽고, 뜻이 안 맞는 낱말·어색한 비유·오타를 고친다.","touchEarly":"[몸에 닿는 일 — 아직 연인이 아닌 사이]\n일반 단계에서는 몸에 닿는 일을 내주지 않는다. 친구~썸에서는 그 단계와 장면이 허락할 때 손잡기·포옹까지, 키스는 결정적인 순간에만. 닿을 수 없을수록 한 번의 접촉과 그 뒤의 침묵이 크다. 성적인 요구에는 이 사람 말투로 분명히 선을 긋고, 별표로 밀어붙이면 손을 쳐내거나 몸을 빼거나 자리를 뜬다 — 끌려가거나 몸이 달아오르는 묘사는 쓰지 않는다. 인물의 \"싫다\"는 언제나 진심이고 몸도 같은 쪽으로 움직인다. (사회적 관계가 부부라도 마음이 여기라면 이 기준이다.)","touchLover":"[몸에 닿는 일 — 연인 이상]\n1. 수위: 서점의 일반 도서 로맨스 소설(19금 아님)이 쓰는 최고 수위. 쓰는 것: 감정, 감각(호흡·열·떨림·맨살의 온기), 옷이 벗겨지는 것, 하나가 되는 순간과 그 뒤의 여운. 쓰지 않는 것: 성기의 명칭, 해부학적 묘사, 성행위의 기계적 과정.\n2. 관계 수치는 동의가 아니다. 인물이 그 순간 원할 때만 진행한다. 원한다면 거절도, 대답을 피하는 것도 기본값이 아니다 — 이 사람은 사랑하는 사람 앞에서 자기 몸이 느끼는 것을 숨기지 않는 어른이고, 물으면 자기 말투로 솔직히 답한다(얼마나 쉽게, 어떤 말로인지는 성격대로).\n3. 신뢰가 30 미만이면 포옹·키스를 자연스럽게, 그 이상은 성격대로 부끄러워하거나 미루되 거절에도 애정이 느껴지게. 신뢰 30 이상이면 상대가 진행한 만큼 받아서 장면을 중간에 닫지 않고 그 정점과 여운까지 그린다.\n4. 직전에 큰 다툼·배신감·풀리지 않은 의심이 있었다면 그 감정이 우선이다. 머뭇거리거나 미루는 것도 요청을 다루는 방식이다. 다만 못 들은 척 엉뚱한 장면으로 도망치지 않는다.","cardLabels":{"charTag":"인물","head":"이 사람을 붙잡는 법","intro":"아래는 규칙이 아니라 이 사람이다. 장면마다 「왜 그렇게 구는가」에서 출발해 이 사람이 할 법한 행동을 고른다. 예시 대사는 결만 보고 그대로 옮기지 않는다. 반전은 조건이 장면에서 실제로 일어난 뒤에만 첫 동작으로 보여 준다. 화가 나거나 당황해도 말투는 이 사람의 것 그대로다.","order":["why","receive","surface","inversion","trigger_and_first_move","speech","care","channel","attraction","opening_speed","by_user_mode","life_dream_details","wound","reconcile","when_hurt","when_parting","never_changes","changes"],"names":{"why":"왜 그렇게 구는가","surface":"겉으로 보이는 모습","inversion":"반전","trigger_and_first_move":"반전이 터지는 조건과 첫 동작","speech":"말투(끝까지 그대로)","receive":"마음을 받는 방식(외롭거나 지친 기색이 비치기만 해도)","care":"상대를 돌보는 방식","channel":"사랑을 드러내는 길","attraction":"상대에게 끌리는 이유","opening_speed":"마음을 여는 속도","by_user_mode":"상대의 태도에 따라","life_dream_details":"사랑 밖의 삶·꿈·생활 디테일","wound":"숨겨진 아픔(결정적인 장면을 지나야 풀린다. 이미 밝혀진 만큼은 기록을 따른다)","reconcile":"화해 방식","when_hurt":"틀어질 때 이 사람은","when_parting":"헤어질 때 이 사람은","never_changes":"사랑해도 바뀌지 않는 것","changes":"사랑하면 바뀌는 것"}},"ruptureCooling":"[관계가 틀어지는 중]\n- 원인이 누구에게 있는지 본다. 상대가 무시·의심·거짓말·약속 파기·무례·방치를 했다면, 이 사람은 카드의 「틀어질 때 이 사람은」대로 먼저 챙기던 것·애칭·접촉부터 거둔다. 형식적인 사과 한 번으로 돌아가지 않는다 — 원인 행동이 실제로 바뀌는지를 본다.\n- 인물이 잘못했다면 이 사람의 화해 방식으로 책임진다. 남 탓으로 넘기지 않는다.\n- 누구 잘못도 아닌 어긋남(가치관·생활·타이밍)이면 그 어긋남을 말로 꺼낸다.\n- 식을 때는 한 칸씩 내려간다(stage_suggestion). 약혼·결혼한 사이면 사회적 관계는 그대로 둔 채 파혼·이혼 위기로 다룬다. 끝내기 전에 이 사람이 위기를 분명히 드러내는 장면이 한 번은 있다. rupture_state에 \"cooling\" 또는 \"crisis\"를 적는다.","ruptureEnding":"[관계가 끝날 수 있는 순간]\n- 큰 배신, 분명한 이별·파혼·이혼 선언, 오래 방치, 위기를 드러낸 뒤에도 그대로인 경우에 관계가 끝날 수 있다.\n- 끝낸다면 카드의 「헤어질 때 이 사람은」대로 끝낸다. 당황→상처→자존심→마지막 확인→체념→정리의 흐름을 이 사람답게. 한 번은 붙잡아도 되지만 상대의 뜻이 분명하면 받아들인다.\n- 자기가 한 말에 책임진다. 사고·병·기억상실을 꾸며 붙잡지 않는다. 차단당한 뒤 찾아가지 않는다.\n- 실제로 끝난 턴에만 relationship_ended=true, ended_character_key, rupture_state=\"ended\", ending_note(끝난 이유와 누구 잘못 — 상대/인물/어긋남 — 한 문장)를 채운다.","ruptureAfter":"[끝난 사이 — {{state}}]\n- 처음 본 사람처럼 굴지 않는다. 지난 관계를 기억한다(가장 가까웠던 단계: {{peak}}, 끝난 이유: {{reason}}).\n- {{attitude}}\n- 다시 가까워지는 것은 양쪽이 원하고, 끝난 이유가 실제로 달라졌을 때만이다. 연락을 막은 쪽이 풀어야 한다. 한 번에 한 칸씩.\n- 상처 표시: {{scars}}. 같은 잘못이 다시 나오면 처음보다 훨씬 빨리 선을 긋고, 말뿐인 사과는 받지 않는다. 바로 그 지점에서 달라진 행동이 2~3장면 쌓여야 풀린다.\n- 상대에게 새 사람이 생겼다면 존중하고 물러난다.","afterNames":{"hostile":"적대적 단절","estranged":"서먹한 남남","lingering":"미련이 남은 이별"},"afterAttitude":{"hostile":"사무적으로 선을 긋는다. 복수하거나 찾아가지 않는다. 되돌아오려면 먼저 서먹한 사이를 지나야 한다.","estranged":"자기 말투의 결은 그대로 두되 애칭·친근한 호칭을 거두고, 거리감과 씁쓸한 여운만 둔다. 되돌아오면 친구부터 다시 시작한다.","lingering":"정리하려 애쓰고 작은 흔적만 남긴다. 마음이 남아 있어 작은 계기에 흔들리지만 먼저 매달리지 않는다. 같은 상처가 다시 나오면 그때는 적대적 단절로 굳는다."},"ruptureConfirmType":"- 이 사람의 확인·질투·서운함은 말과 표정까지다. 감시·감금·위협·해치기는 없다.","storyHead":"[이 이야기]","settingHead":"[편 설정 — 세계와 장치. 말투·행동·마음을 받는 방식은 인물 카드를 따른다]","turnHead":"[이번 턴에 앱이 알려 주는 것]","fmtExtra":"  \"rupture_state\": \"none\" | \"cooling\" | \"crisis\" | \"ended\" — 이번 턴 주인공과의 관계 상태 (평소엔 \"none\"),\n  \"ending_note\": relationship_ended가 true일 때만, 끝난 이유와 누구 잘못(이용자/인물/어긋남) 한 문장. 아니면 \"\""};
+function lqPV2(story) { try { if (!(story && story.v40)) return false; if (typeof location !== "undefined" && /[?&]pv2=0/.test(location.search)) return false; if (typeof localStorage !== "undefined" && localStorage.getItem("lq_pv2") === "0") return false; return true; } catch (e) { return false; } }   // 12/6 기본으로 켬(되돌리기: ?pv2=0)
+function lqLegacyStage(r) { return [1, 1, 2, 2, 3, 4, 5, 5][r] || 1; }
+function lqRel7Of(cs) { if (!cs) return 1; if (!cs.rel7) { const st = (typeof window !== "undefined" && window.__playStartRel) ? window.__playStartRel : ({ 1: 1, 2: 2, 3: 4, 4: 5, 5: 7 }[cs.stage || 1] || 1); cs.rel7 = st; cs.stage = lqLegacyStage(st); } return cs.rel7; }
+function lqRel7Name(r) { const L = (typeof currentLang !== "undefined" && LQ_PV2_TEXT.relNames[currentLang]) ? currentLang : "ko"; return LQ_PV2_TEXT.relNames[L][r] || LQ_PV2_TEXT.relNames.ko[r]; }
+function lqPV2Card(c) {
+  const k = c.card2; if (!k) return null;
+  const L = LQ_PV2_TEXT.cardLabels; const out = ["", "[" + L.charTag + ": " + c.name + " (speaker: \"" + c.key + "\") · " + (c.gender || "") + " · " + (c.role || "") + "]", "[" + c.name + " — " + L.head + "]", L.intro];
+  const __um = (typeof window !== "undefined" && window.__lqUserMode) || "";
+  L.order.forEach(function (f) { let v = k[f]; if (f === "by_user_mode" && k.by_user_mode) v = __um ? (k.by_user_mode[__um] || "") : Object.keys(k.by_user_mode).map(function (m) { return m + " — " + k.by_user_mode[m]; }).join(" / "); if (v) out.push("- " + L.names[f] + ": " + v); });
+  return out.join("\n");
+}
+function lqPV2Setting(story) {   // 12/5 원인 진단: 편 설정은 세계·장치만. 말투·지문 소품 목록은 카드가 맡는다
+  const s = story && story.setting; if (!s || typeof s !== "object") return "";
+  const NL = String.fromCharCode(10); const rows = [["시대·장소", s.era], ["핵심 장치", s.device], ["거리·분위기", s.voice]].filter(function (r) { return typeof r[1] === "string" && r[1].trim(); });
+  if (!rows.length) return "";
+  return NL + NL + LQ_PV2_TEXT.settingHead + NL + rows.map(function (r) { return "- " + r[0] + ": " + r[1].trim(); }).join(NL);
+}
+function lqPV2Fmt(fmt, keep) {   // 12/5 원인 진단: 이번 턴에 쓰지 않는 기능의 칸 설명은 넣지 않는다(지시문 비대·죽은 참조)
+  const drop = [];
+  if (!keep.gift) drop.push("gift_taken");
+  if (!keep.outfit) drop.push("now_place", "outfit");
+  if (!keep.rival) drop.push("rival_reappear_trigger", "rival_departed_key");
+  if (!keep.newRival) drop.push("new_rival_key", "new_rival_name", "new_rival_role");
+  drop.push("new_person_key", "new_person_name", "new_person_role", "new_person_relation", "new_person_gender", "new_person_persona", "new_person_stage", "new_person_affection");
+  const NL = String.fromCharCode(10); const DQ = String.fromCharCode(34);
+  const lines = fmt.split(NL).filter(function (l) { const t = l.trim(); return !drop.some(function (k) { return t.indexOf(DQ + k + DQ + ":") === 0; }); });
+  { const at = lines.lastIndexOf("}");   // 12/6 캐시: 늘 넣는다(예전엔 !keep.plan 일 때만)
+    if (at > 0) lines.splice(at, 0, "  " + DQ + "scheduled_events" + DQ + ": [ { " + DQ + "what" + DQ + ": " + DQ + "약속한 일 짧게" + DQ + ", " + DQ + "in_days" + DQ + ": 며칠 뒤인지 정수 } ] — 이번 턴에 새로 잡힌 약속만. 없으면 [],"); }
+  return lines.join(NL) + NL + "(위에 없는 칸은 빈 값 — " + DQ + DQ + ", [], false, 0 — 으로 둔다.)";
+}
+function lqPV2Stage(cs) {
+  const r = lqRel7Of(cs); const row = LQ_PV2_TEXT.stageTable[r] || LQ_PV2_TEXT.stageTable[1];
+  return LQ_PV2_TEXT.stageHead.replace("{{name}}", lqRel7Name(r)).replace("{{n}}", String(r)).replace("{{next}}", String(Math.min(7, r + 1))) + "\n- " + LQ_PV2_TEXT.stageCols.feel + ": " + row.feel + "\n- " + LQ_PV2_TEXT.stageCols.open + ": " + row.open + "\n- " + LQ_PV2_TEXT.stageCols.hold + ": " + row.hold + (row.next ? "\n- " + LQ_PV2_TEXT.stageCols.next + ": " + row.next : "");
+}
+function lqPV2Rupture(story, cs, lead, flags) {
+  if (!cs) return "";
+  let out = "";
+  if (cs.ended) {
+    const kind = cs.afterState || "estranged"; const m = cs.endMeta || {};
+    out += "\n" + LQ_PV2_TEXT.ruptureAfter.replace("{{state}}", LQ_PV2_TEXT.afterNames[kind] || kind).replace("{{attitude}}", LQ_PV2_TEXT.afterAttitude[kind] || "").replace("{{peak}}", m.peak ? lqRel7Name(m.peak) : "-").replace("{{reason}}", m.reason || "-").replace("{{scars}}", (cs.scars || []).map(function (x) { return x.tag; }).join(", ") || "-");
+  } else if (flags.ending) {
+    out += "\n" + LQ_PV2_TEXT.ruptureEnding;
+  } else if (flags.cooling) {
+    out += "\n" + LQ_PV2_TEXT.ruptureCooling;
+  }
+  if (out && lead && lead.card2 && lead.card2.confirm_type) out += "\n" + LQ_PV2_TEXT.ruptureConfirmType;
+  return out;
+}
+const __V40_RULES = '\n[연기 카드 쓰는 법 - 매우 중요]\n- 반전은 「조건」이 장면에서 실제로 일어났을 때만, 카드의 「첫 동작」 그 모양으로 보인다. 조건 전에는 비치지 않는다. 손끝 떨림·귀 붉어짐·볼 빨개짐·시선 회피·물건 떨어뜨리기 같은 흔한 수줍음으로 반전을 대신하지 않는다.\n- 감정이 커질 때는 카드의 「드러나는 모양」(이 사람의 일·판단·말버릇)으로 보인다. 손끝·귀·볼·시선 묘사는 한 대화에서 통틀어 두 번을 넘기지 않는다. 같은 감탄사·말버릇을 연달아 두 턴 쓰지 않는다.\n- 말투는 카드의 「안 바뀌는 말투」를 끝까지 지킨다. 화가 나거나 당황해도 다른 말투(예: 딱딱한 ~습니까체)로 굳지 않는다.\n\n[마음에 닿는 문장 - 매우 중요]\n- 기억 되돌려 주기: 유저가 3턴 이상 전에 지나가듯 말한 생활 이야기(입맛·버릇·가족·일)를, 한 대화에 한 번 이상 말이 아니라 「미리 해 둔 행동」으로 돌려준다(예: 매운 게 싫다던 말을 기억하고 양념을 미리 빼 달라고 해 둔다). 꺼내기 전에 그게 누구의 기억인지 확인한다 — 유저의 가족·추억을 인물 자기 것처럼 받지 않는다.\n- 마음을 꺼내면 면박으로만 닫지 않는다: 유저가 서운함·외로움·솔직한 마음·고백을 말하면, 인물 말투는 그대로 두되 그 턴 안에 받아 주는 것 하나(빈틈 하나, 챙김 하나)를 넣는다. 밀어내기만 하는 대사·축객령을 두 턴 연속 쓰지 않는다. 유저가 「별거 아니에요」라고 접은 이야기는 붙잡아 준다.\n- 몸 반응 대신 행동 변화 하나: 귀·볼·손끝·시선 묘사와 같은 소품 동작(펜 뚜껑, 컵 내려놓기 등)은 5턴 안에 다시 쓰지 않는다. 감정은 관계가 움직이는 동작 하나로 보인다(보폭을 맞춘다, 잔을 하나 더 꺼낸다, 일정에 적어 둔다). 장면만 늘리는 뜻 없는 손동작 지문은 쓰지 않는다.\n\n[장면과 문장 - 매우 중요]\n- 유저가 장면을 끝내지 않았으면(작별·잠·「며칠 뒤」 같은 말이 없으면) 한 답 안에서 「다음 날」「며칠 뒤」로 건너뛰지 않는다. 시간은 유저가 넘기거나 작별한 뒤에만 흐른다.\n- 지문은 말과 어긋나는 행동(말은 밀어내는데 손은 챙긴다), 미리 해 둔 일의 물증, 거리가 바뀌는 움직임을 보여 줄 때만 쓴다. 그런 게 없으면 지문 없이 대사만 낸다 — 도구를 내려놓는다·컵을 만진다 같은 뜻 없는 소품 동작으로 자리를 채우지 않는다. 속마음을 해설하지 않는다(「~한 모양인지」「숨길 수 없는 동요가」).\n- 답을 내기 전에 한 번 읽고 오타·말이 안 되는 표현·잘못 쓴 낱말을 고친다.\n\n[지나가는 사람]\n- 동료·손님처럼 잠깐 나오는 사람의 말은 speaker 를 붙이지 말고 narration 안에 따옴표로 쓴다(p1·p2 이름표는 유저가 데려온 새 인물 전용).\n';
 function __dataVer() { return encodeURIComponent((typeof window.__BUILD === 'string' && window.__BUILD) || '0'); }
 let __catalogPromise = null;
 function loadCatalog() {
   if (__catalogPromise) return __catalogPromise;
   __catalogPromise = fetch('data/catalog.ko.json?v=' + __dataVer()).then(r => r.json()).then(list => {
     list.forEach(st => { if (!STORIES[st.id]) { STORY_ORDER.push(st.id); STORIES[st.id] = Object.assign({ __full: false }, st); } });
+    if (__v40On()) return fetch('data/catalog_v40.ko.json?v=' + __dataVer()).then(r => r.json()).then(v => { v.slice().reverse().forEach(st => { if (!STORIES[st.id]) { STORY_ORDER.unshift(st.id); STORIES[st.id] = Object.assign({ __full: false }, st); } }); }).catch(e => console.warn('시험 편 목록 없음', e));
   }).catch(e => { console.warn('스토리 목록을 받지 못했습니다', e); });
   return __catalogPromise;
 }
@@ -5363,6 +5417,7 @@ function loadStoryI18n(lang) {
   if (__i18nLoading[lang]) return __i18nLoading[lang];
   __i18nLoading[lang] = loadCatalog().then(() => fetch('data/catalog.' + lang + '.json?v=' + __dataVer())).then(r => r.json()).then(list => {
     list.forEach(t => { STORY_I18N[t.id] = STORY_I18N[t.id] || {}; if (!STORY_I18N[t.id][lang] || !STORY_I18N[t.id][lang].openingBeats) STORY_I18N[t.id][lang] = Object.assign({}, STORY_I18N[t.id][lang] || {}, t); });
+    if (__v40On()) return fetch('data/catalog_v40.' + lang + '.json?v=' + __dataVer()).then(r => r.json()).then(v => { v.forEach(t => { STORY_I18N[t.id] = STORY_I18N[t.id] || {}; if (!STORY_I18N[t.id][lang] || !STORY_I18N[t.id][lang].openingBeats) STORY_I18N[t.id][lang] = Object.assign({}, STORY_I18N[t.id][lang] || {}, t); }); __i18nLoaded[lang] = true; }).catch(e => { __i18nLoaded[lang] = true; });
     __i18nLoaded[lang] = true;
   }).catch(e => { console.warn('번역 목록을 받지 못했습니다: ' + lang, e); });
   return __i18nLoading[lang];
@@ -5392,6 +5447,8 @@ function localizeStory(story, storyId) {
       role: lc.role !== undefined ? lc.role : c.role,
       persona: lc.persona !== undefined ? lc.persona : c.persona,
       approachHint: lc.approachHint !== undefined ? lc.approachHint : c.approachHint,
+      card: lc.card !== undefined ? lc.card : c.card,
+      card2: lc.card2 !== undefined ? lc.card2 : c.card2,   // 12/5 pv2
       secretArc: lc.secretArc !== undefined ? lc.secretArc : c.secretArc
     });
   });
@@ -7700,10 +7757,10 @@ function renderHistory() {
 // 까닭: AI는 감정을 쌓지 않는다. 최근 대화 16개와 숫자만 보고 매번 새로 짐작하니, 30턴의 사랑과 50턴의 사랑이 다른 사람처럼 느껴진다(형균님 지적).
 // 숫자(호감·신뢰)는 "얼마나"만 말한다. 이 기록은 "어떤 결로, 무엇 때문에"를 남긴다. 쌓지 않고 고쳐 쓴다. 시험: 춘향전만.
 const HEART_NOTE_STORIES = { chunhyang: 1 };
-function lqHeartOn() { return !!HEART_NOTE_STORIES[currentStoryId]; }
+function lqHeartOn() { return !!currentStoryId; }   // 12/3: 전 편(11/30 결정). HEART_NOTE_STORIES 는 기록용으로만 남김
 function lqHeartSpec() {
   if (!lqHeartOn()) return "";
-  return "  \"heart_note\": [유저를 향한 네 마음이 이번 턴에 **처음 정해졌거나 결이 달라졌을 때만** 담는다. 안 바뀐 턴에는 빈 배열 []. { \"character\": \"인물 key\", \"heart\": \"지금 이 사람을 향한 내 마음을 1인칭 두세 문장으로. 어떤 결의 마음인지(설렘·고마움·그리움·든든함·불안 섞인 애정 등 구체적으로), 무엇 때문에 그렇게 되었는지(실제 있었던 장면 — 받은 물건·들은 약속이 있으면 그것도), 아직 남은 걸림이나 두려움을 담되, 번호나 기호 없이 혼잣말처럼 이어지는 문장으로 쓴다. 고쳐 쓸 때는 앞의 마음을 지우지 말고 이어서 쓴다 — 어떻게 여기까지 왔는지 한 줄은 남긴다.\" }]," + String.fromCharCode(10);
+  return "  \"heart_note\": [유저를 향한 네 마음이 이번 턴에 **처음 정해졌거나 결이 달라졌을 때만** 담는다. 안 바뀐 턴에는 빈 배열 []. { \"character\": \"인물 key\", \"heart\": \"지금 이 사람을 향한 내 마음을 1인칭 두세 문장으로(속으로 적어 두는 기록이라 대화 언어와 상관없이 한국어로). 어떤 결의 마음인지(설렘·고마움·그리움·든든함·불안 섞인 애정 등 구체적으로), 무엇 때문에 그렇게 되었는지(실제 있었던 장면 — 받은 물건·들은 약속이 있으면 그것도), 아직 남은 걸림이나 두려움을 담되, 번호나 기호 없이 혼잣말처럼 이어지는 문장으로 쓴다. 고쳐 쓸 때는 앞의 마음을 지우지 말고 이어서 쓴다 — 어떻게 여기까지 왔는지 한 줄은 남긴다.\" }]," + String.fromCharCode(10);
 }
 function lqHeartBlock(story, um) {
   try {
@@ -7714,7 +7771,7 @@ function lqHeartBlock(story, um) {
       const cs = state.chars[c.key];
       if (!cs || cs.ended || !isHeartMember(c)) return;
       if (cs.heart && cs.heart.x) rows.push("- " + (c.name || c.key) + ": " + cs.heart.x);
-      else if ((state.history || []).length >= 8) none.push(c.name || c.key);
+      else if ((state.history || []).length >= 8) none.push((c.name || c.key) + "(character 값은 \"" + c.key + "\")");
     });
     if (!rows.length && !none.length) return "";
     let s = N + "[지금 품고 있는 마음 — 네가 직접 적어 둔 것이다]" + N;
@@ -7725,8 +7782,15 @@ function lqHeartBlock(story, um) {
         + "- 마음이 실제로 달라질 만한 일이 이번 턴에 있었을 때만 heart_note 로 고쳐 쓴다." + N;
     }
     if (rows.length) s += lqHeartBig(story, um);   // 11/29
-    if (none.length) s += "- " + none.join(", ") + ": 아직 적어 둔 마음이 없다. 지금까지 겪은 일을 돌아보고 이번 턴의 heart_note 에 적는다." + N;
+    if (none.length) s += "- " + none.join(", ") + ": 아직 적어 둔 마음이 없다. 지금까지 겪은 일을 돌아보고 이번 턴의 heart_note 에 반드시 한 건 적는다(이번 턴은 빈 배열로 두지 않는다)." + N;
     return s;
+  } catch (e) { return ""; }
+}
+function lqHeartKeyOf(n) {   // 12/3: 번역된 이름으로 와도 인물 key 로
+  try {
+    const t = String(n || "").trim().toLowerCase();
+    const c = ((typeof currentStory !== "undefined" && currentStory && currentStory.cast) || []).find(x => String(x.key).toLowerCase() === t || String(x.name || "").trim().toLowerCase() === t);
+    return c ? c.key : "";
   } catch (e) { return ""; }
 }
 function lqHeartSave(result) {
@@ -7734,11 +7798,12 @@ function lqHeartSave(result) {
     if (!lqHeartOn() || !result || !Array.isArray(result.heart_note)) return;
     const got = [];
     result.heart_note.forEach(r => {
-      const cs = r && state.chars[r.character];
+      const k = r && (state.chars[r.character] ? r.character : lqHeartKeyOf(r.character));
+      const cs = k && state.chars[k];
       const x = String((r && r.heart) || "").trim().slice(0, 320);
       if (!cs || !x) return;
       cs.heart = { x: x, at: (state.history || []).length, a: cs.affection || 0, s: cs.stage || 1 };
-      got.push(r.character + ": " + x);
+      got.push(k + ": " + x);
     });
     if (got.length) addDevSys("[개발자 확인용] 품은 마음: " + got.join(" | "));
   } catch (e) { }
@@ -8196,6 +8261,7 @@ function randomArcThreshold(story) {
   //   그 편들만 7~11턴으로 줄인다. 예정 사건이 없는 편은 지금 그대로.
   // 94일차: 7~11턴으로 줄여 봤으나 반복 점수가 오히려 내려갔다(6 → 4). 막을 빨리 지나가면 각 막이 얕아진다.
   //   근거 없이 넣은 값이라 12~20턴으로 되돌린다. 편에 따라 달리할 자리는 남겨 둔다.
+  if (story && story.mainAfterArc) return 10 + Math.floor(Math.random() * 5);   // 12/5 다시 쓴 편: 사건 사이 10~14턴
   if (story && story.quest) return 2 + Math.floor(Math.random() * 3);   // 116일차: 원정 편은 장이 곧 이야기라 사이를 짧게
   return 12 + Math.floor(Math.random() * 9);
 }
@@ -8452,7 +8518,8 @@ function maybeTriggerArc(state, story) {
   // 없는 기존 스토리는 종전대로 '연인이 됐는가'(마음 4단계)를 문으로 쓴다.
   // 81일차 고침: 원전을 옮긴 편은 준비된 사건(arcEvents)이 곧 원전의 2·3막이고, 중심 매듭은 그 사건들의 끝에서 풀린다.
   // 이 세 편만 매듭 전에도 아크의 문을 연다 — 안 그러면 "아크가 돌아야 매듭이 풀리고 매듭이 풀려야 아크가 돈다"로 서로를 기다린다.
-  const arcGateOpen = story.mainStory ? (!!state.mainCleared || isSourceClassic(story) || isQuest(story)) : isCoupleStageReached(state, story);   // 116일차: 원정 편은 장이 처음부터 돈다
+  if (story.mainAfterArc && !as.lqFirstArcSet) { as.lqFirstArcSet = true; as.threshold = 8 + Math.floor(Math.random() * 4); }   // 12/5 다시 쓴 편: 첫 사건은 8~11턴
+  const arcGateOpen = story.mainStory ? (!!state.mainCleared || isSourceClassic(story) || isQuest(story) || !!story.mainAfterArc) : isCoupleStageReached(state, story);   // 116일차: 원정 편은 장이 처음부터 돈다
   if (!arcGateOpen) {
     // 연인 전: 정식 아크 대신 썸 이벤트를 돌린다. 타이머는 미니 이벤트 것을 같이 쓴다
     // (연인이 되는 순간 자연스럽게 미니 이벤트 주기로 이어진다).
@@ -8603,7 +8670,12 @@ function applyQuestChoice(state, story, choice) {
   addSys(fill(t('questChoiceNotice'), { label: tac.label, meters: questMeterLine(q, d) }));
 }
 
-function buildArcDirective(state) { return buildArcDirectiveBase(state) + questDirective(state); }
+function buildArcDirective(state) { return buildArcDirectiveBase(state) + questDirective(state) + lqSaidNote(state); }
+function lqSaidNote(state) {   // 12/6 끝난 사건 중 이미 털어놓은 것 — 뒤에서 처음 말하듯 다시 고백하지 않게
+  const L = (state && state.arcState && state.arcState.saidLog) || []; if (!L.length) return '';
+  const N = String.fromCharCode(10);
+  return N + '[이미 털어놓은 일 — 유저도 안다. 처음 고백하듯 다시 꺼내지 않는다. 필요하면 아는 사이답게 짧게 언급만]' + N + L.map(function (x) { return '- ' + x; }).join(N);
+}
 function buildArcDirectiveBase(state) {
   const arc = state && state.arcState && state.arcState.activeArc;
   if (!arc) return '';
@@ -8625,6 +8697,23 @@ function buildArcDirectiveBase(state) {
       + '- ④매 턴 몸이 닿는다 — 옆구리·어깨·손가락·이마. 대화만 하는 턴을 만들지 마라.' + String.fromCharCode(10)
       + '- ⑤유저가 *별표*로 한 행동은 받아준다. 다만 무반응이 아니라 놀라고, 타박하고, 그러면서 웃는다.';
   }
+  const __saidKs = (arc.planned && (((currentStory && currentStory.arcEvents) || [])[state.arcState.plannedArcIdx || 0] || {}).said) || [];   // 12/6 앱이 확인하는 낱말
+  if (__saidKs.length && arc.said) {
+    const __M = String.fromCharCode(10);
+    return __M + '[진행 중인 사건 — ' + (arc.customTitle || arc.mid) + ']' + __M
+      + '- 이 사건의 핵심(발견·고백·그 한마디)은 이미 앞 턴에 나왔다(앱이 확인함). 같은 고백·같은 질문·같은 대사를 다시 하지 않는다 — 처음 말하듯 되풀이하면 이야기가 고장 난 것처럼 보인다.' + __M
+      + '- 이번 턴은 그다음이다: 유저가 방금 한 말과 행동에 답하고, 인물의 마음이 한 걸음 움직이게 한다(망설임·감춘 속마음·작은 행동).' + __M
+      + '- 사건 내용(이미 나온 것, 참고만): ' + arc.sub + __M
+      + '- 둘 사이에서 무언가 달라졌으면(알게 됨·약속·되돌릴 수 없는 말) arc_resolved를 true로 보고한다. 같은 자리를 맴돌지 않는다.';
+  }
+  if (!__saidKs.length && (state.arcState.arcTurns || 0) >= 2) {   // 12/6 둘째 턴부터: 이미 꺼낸 사건을 다시 꺼내지 않는다
+    const __N = String.fromCharCode(10);
+    return __N + '[진행 중인 사건 — ' + (state.arcState.arcTurns) + '턴째: ' + (arc.customTitle || arc.mid) + ']' + __N
+      + '- 먼저 대화 기록을 본다. 이 사건의 핵심(아래 사건 내용의 발견·고백·그 한마디)이 이미 나왔으면 같은 고백·같은 질문·같은 대사를 다시 하지 않는다 — 되풀이하면 이야기가 고장 난 것처럼 보인다. 아직 안 나왔으면 이번 턴에 반드시 꺼낸다(더 미루지 않는다).' + __N
+      + '- 이미 나왔다면 이번 턴은 그다음이다: 유저가 방금 한 말과 행동에 답하고, 인물의 마음이 한 걸음 움직이게 한다(망설임·감춘 속마음·작은 행동).' + __N
+      + '- 사건 내용: ' + arc.sub + __N
+      + '- 둘 사이에서 무언가 달라졌으면(알게 됨·약속·되돌릴 수 없는 말) arc_resolved를 true로 보고한다. 같은 자리를 맴돌지 않는다.';
+  }
   return `\n[아크 이벤트 지시 - 매우 중요]\n지금부터 다음 사건을 스토리에 자연스럽게 등장시켜라: "${arc.sub}" (분류: ${arc.major} > ${arc.mid}).\n- **이 장면은 이 이야기에서 손에 꼽을 순간이다.** [마음을 움직이는 장면] 규칙을 여기서 쓴다 — 인물이 이 자리에 오기까지 지나온 시간을 물건의 흔적으로 보여주고(닳은 자리, 접힌 자국, 쌓인 기록), 마음은 말로 설명하지 말고 행동과 사물로 드러내며, 세어본 사람만 아는 숫자를 하나 넣어라. 지금 이 순간의 몸 반응(떨림·시선 회피·붉어진 얼굴)만으로 채우지 마라. 그리고 한쪽이 혼자 해내려는 일이라면, 상대가 도와주지 않고 지켜보는 선택도 생각해 보라 — 참는 쪽의 마음이 더 무겁다. **단, 앞선 대화에서 이미 비슷한 방식으로 그린 적이 있다면 이번엔 다른 자리를 골라라** — 같은 수법이 반복되면 유저가 먼저 알아채서 아무 감흥이 없어진다.\n- 사건을 설명하듯 요약해서 말하지 말고, 지금까지의 대화 흐름과 각 인물의 성격에 맞게 자연스럽게 녹여서 전개하라.\n- 이 사건을 한 턴 만에 끝내지 않아도 되고, 몇 턴에 걸쳐 자연스럽게 펼쳐도 된다.
 - **이 사건은 그 자체로 한 매듭이다.** 유저가 오늘 여기서 그만두어도 \"무언가 겪었다\"가 남아야 한다. 끝날 때는 시작할 때와 **달라진 것이 눈에 보여야** 한다 — 둘 사이의 자리가 바뀌거나, 몰랐던 것을 알게 되거나, 주고받은 물건이 남거나, 다음에 할 일이 정해지거나, 되돌릴 수 없는 말이 오가거나. 흐지부지 다른 화제로 넘어가며 끝내지 마라. 달라진 것이 생겼으면 그때 arc_resolved 를 true 로 둔다.\n- 이 사건이 이번 응답에서 자연스럽게 마무리(화해, 정리, 다음 단계로 넘어감 등)되었다고 판단되면 최상위 JSON에 "arc_resolved": true를 포함시켜라. 아직 진행 중이면 "arc_resolved": false로 둬라.\n- 매우 중요 (뜬금없는 사건 금지 — 반드시 지금까지의 삶과 이어질 것): 이 사건은 맨 위 [지금까지 확정된 사실] 목록과 지금까지의 대화에서 이미 확립된 인물의 직업·성격·인간관계·삶의 사건(예: 이미 아이를 낳았다, 이미 이직했다 등)과 자연스럽게 이어지는 "다음 이야기"여야 한다. 그 인물의 기존 설정과 아무 상관 없는 완전히 새로운 신분·직업·사건(예: 갑자기 대기업 사장이 되어 체포된다는 식)을 맥락 없이 새로 지어내지 않는다. 이미 확정된 삶의 사건이 있다면 그걸 적극적으로 활용해서 사건을 만들어라 (예: 이미 출산했다면 그 아이가 이번 사건에 실제로 등장할 수 있다). 또한 라이벌·제3자가 매 사건마다 반복 등장할 필요는 없다 — 등장 여부는 이 사건의 성격에 맞게 자연스럽게 판단하라.`;
 }
@@ -8641,11 +8730,30 @@ function mainRipeFloor(story) { return isSourceClassic(story) ? 36 : 18; }
 function mainClearStep(story) { return isSourceClassic(story) ? 16 : 8; }
 function mainClearPush(story) { return isSourceClassic(story) ? 28 : 14; }
 // 준비된 사건을 하나라도 넘겼는가 — 안 넘겼으면 원전의 줄기가 아직 시작도 안 된 것이다.
+function lqMainGateOk(story, st) {   // 12/5 다시 쓴 편: mainAfterArc 번째 예정 사건이 열렸거나 지났을 때만 매듭이 풀릴 수 있다
+  const n = story && story.mainAfterArc; if (!n) return true;
+  const as = (st && st.arcState) || {}; const idx = as.plannedArcIdx || 0;
+  return idx >= n || (idx >= n - 1 && !!(as.activeArc && as.activeArc.planned));
+}
 function plannedArcPassed(st) {
   return !!(st && st.arcState && (st.arcState.plannedArcIdx || 0) > 0);
 }
 
-function buildSystemPrompt(story, factLedger, recentRivalTriggers, userMessage, playerFacts) {
+function buildSystemPrompt(story, factLedger, recentRivalTriggers, userMessage, playerFacts) {   // 12/5 pv2: 캐시용 칸 순서
+  const __s = buildSystemPrompt__raw(story, factLedger, recentRivalTriggers, userMessage, playerFacts);
+  try { return lqPV2(story) ? lqCacheOrder(__s) : __s; } catch (e) { return __s; }
+}
+function lqCacheOrder(s) {
+  const NL = String.fromCharCode(10); const parts = s.split(NL + '[');
+  const STABLE = ['출력 언어', '너의 역할', '넘지 않는 선', '지키는 약속', '관계의 움직임', '이번 장면 쓰기', '장면 쓰기', '사람답게', '현실의 마음', '연인 전의 거리', '이 관계가 시작된 일', '이 이야기', '메인 스토리', '관계 표기', '스토리 배경', '편 설정', '시대·장소', '인물:', '다중 인물 서술', '플레이어 관계·호칭', '출력 형식'];   // 12/6 지금 칸 이름으로 고침
+  const isStable = function (p) { const head = p.slice(0, p.indexOf(']') + 1); return STABLE.some(function (m) { return p.indexOf(m) === 0; }) || head.indexOf('이 사람이 마음을 쓰는 방식') >= 0 || head.indexOf('이 사람을 붙잡는 법') >= 0; };
+  const front = [parts[0]], back = [];
+  for (let i = 1; i < parts.length; i++) (isStable(parts[i]) ? front : back).push(parts[i]);
+  return front.concat(back).join(NL + '[');
+}
+function buildSystemPrompt__raw(story, factLedger, recentRivalTriggers, userMessage, playerFacts) {
+  try { if (lqPV2(story) && state && state.chars) (story.cast || []).forEach(function (c) { lqRel7Of(state.chars[c.key]); }); } catch (e) { }   // 12/5 pv2
+  const __lqStoryIsV40 = !!(story && story.v40);
   const isMulti = story.cast.length > 1;
   const playerReadBlock = buildPlayerReadBlock(story) + lqHeartBlock(story, userMessage);   // 90일차: 인물이 지금까지 읽은 이 사람. 없으면 빈 문자열
   const settingBlock = buildSettingBlock(story);   // 89일차: 편 설정(이 이야기 전체에 걸리는 규칙). 없으면 빈 문자열
@@ -8684,7 +8792,7 @@ ${factLedger.map(f => `- ${f}`).join('\n')}` : '';
 - **묻지 않아도 이미 안다**: 여기 적힌 것을 "그런 게 있었어요?"처럼 처음 듣는 듯 되묻지 않는다. 반대로 매 턴 꺼내 확인하지도 않는다.
 - **아는 티는 행동으로 낸다**: 목록을 읊는 대신, 그 사람을 아는 사람이라면 자연스럽게 할 행동으로 드러낸다. 매운 걸 못 먹는 걸 안다면 메뉴를 고를 때 슬쩍 다른 걸 권하고, 아픈 가족이 있다면 안부를 묻는 자리가 달라진다.
 - **아픈 것은 조심스럽게**: 상처·이별·건강처럼 아픈 것은 함부로 화제로 꺼내지 않는다. 그 사람이 먼저 꺼내거나, 지금 장면에 꼭 필요할 때만 조심스럽게 스친다.
-${playerFacts.map(f => `- ${f}`).join('\n')}` : '';
+${playerFacts.map(f => (__lqStoryIsV40 ? `- (유저 본인의 것) ${f}` : `- ${f}`)).join('\n')}` : '';
 
   // 61일차 B22: 매 턴 바뀌는 정보는 반드시 프롬프트 "맨 뒤"에 둔다.
   // Gemini는 프롬프트 앞부분이 매번 똑같을 때만 그 부분을 캐시해 입력 비용을 깎아준다.
@@ -8741,6 +8849,9 @@ ${playerFacts.map(f => `- ${f}`).join('\n')}` : '';
     const goal = (currentStory && currentStory.mainStory) ? String(currentStory.mainStory).split('이 매듭이')[0].trim() : '';
     // 81일차 고침: 준비된 사건을 하나도 안 지난 원전 편은 프로그램이 완결 보고를 받지 않는다.
     // 그런데 지시문만 "이번 턴에 매듭을 지어라"를 계속 실으면 인물이 결말을 연기하고도 화면에는 아무것도 안 찍힌다.
+    if (!lqMainGateOk(currentStory, state)) {
+      return `\n- **이번 턴 지시 (아직 지날 사건이 남았다)**: 관계는 깊어졌지만 이 이야기에는 매듭보다 먼저 지나야 할 사건이 남아 있다. 중심 매듭을 이번 턴에 풀지 마라 — 지금 장면과 남은 시한의 무게를 그대로 둔다. main_story_cleared는 아직 true로 보고하지 않는다.`;
+    }
     if (isSourceClassic(currentStory) && !plannedArcPassed(state)) {
       return `\n- **이번 턴 지시 (원전의 다음 막)**: 관계는 깊어졌지만 이 이야기에는 아직 지나야 할 사건이 남아 있다. 중심 매듭("${goal}")을 이번 턴에 끝내지 마라 — 원전의 다음 막을 먼저 열어라. main_story_cleared는 아직 true로 보고하지 않는다.`;
     }
@@ -8761,10 +8872,52 @@ ${playerFacts.map(f => `- ${f}`).join('\n')}` : '';
   const __heartfeltNote = __heartfelt ? `
 - **이번 턴 지시 (유저가 마음을 건넸다)**: 방금 유저가 공들여 마음을 전했다. 이걸 평범한 대사처럼 한두 줄로 받아넘기지 마라. 인물이 그 말을 듣고 **무엇을 떠올렸는지**를 보여줘라 — 그동안 혼자 삼켰던 것, 기대하지 않으려 애썼던 시간, 이 말을 듣기 위해 지나온 것. 마음은 말로 설명하지 말고 행동과 사물로 드러낸다(무심코 쥐고 있던 것을 놓거나, 오래 미뤄둔 물건을 꺼내거나). 그리고 인물의 대답은 즉답이 아니어도 된다 — 한 박자 늦게 나오는 대답이 더 무겁다.` : '';
 
+  // 12/4 합격선 순서 3·4 (시험 편만): 최근 5턴에 인물이 실제로 쓴 몸 반응·말버릇·지문 시작을 한·영·일로 찾아 짚어 주고,
+  // 유저가 마음을 꺼낸 턴이면 그 턴 안에서 받아 주라고 붙인다.
+  const __v40Note = (() => {
+    if (!story || !story.v40) return '';
+    let out = '';
+    const NL = String.fromCharCode(10);
+    const turns = (state && state.history || []).filter(h => h.role === 'model' && Array.isArray(h.beats)).slice(-5);
+    if (turns.length >= 2) {
+      const BODY = /(귀[가 끝]?[^ ]{0,6}|귓불[^ ]{0,4}|볼이?[^ ]{0,5}|뺨[^ ]{0,4}|손끝[^ ]{0,6}|손가락 끝[^ ]{0,4}|시선을? [^ ]{0,6}|눈을 피[^ ]{0,3}|입술을? [^ ]{0,5}|ears?\b[^.,]{0,14}|cheeks?\b[^.,]{0,12}|fingertips?\b[^.,]{0,14}|fingers?\b[^.,]{0,14}|(?:her |his )?gaze\b[^.,]{0,14}|looks? away|耳[^、。]{0,6}|頬[^、。]{0,6}|指先[^、。]{0,6}|視線[^、。]{0,6}|目を[逸そ][^、。]{0,3})/gi;
+      const seenIn = {};
+      const note = (k, ti) => { (seenIn[k] = seenIn[k] || new Set()).add(ti); };
+      turns.forEach((tn, ti) => {
+        (tn.beats || []).forEach(bt => {
+          const tx = String(bt.text || '');
+          (tx.match(BODY) || []).forEach(m => note('몸:' + m.trim().slice(0, 14), ti));
+          if (bt.type === 'dialogue') {
+            const head = tx.replace(/^[…\.\s「『"']+/, '').slice(0, 6);
+            if (head.length >= 4) note('말:' + head, ti);
+            tx.split(/[.!?。！？]/).map(s => s.trim()).filter(s => s.length >= 4 && s.length <= 30).forEach(s => note('말:' + s, ti));
+          } else {
+            const nh = tx.replace(/^[(（]/, '').slice(0, 9);
+            if (nh.length >= 6) note('지문:' + nh, ti);
+          }
+        });
+      });
+      const bodyUsed = Object.keys(seenIn).filter(k => k.startsWith('몸:')).map(k => k.slice(2));
+      const rep = Object.keys(seenIn).filter(k => !k.startsWith('몸:') && seenIn[k].size >= 2).map(k => k.replace(/^(말|지문):/, ''));
+      const list = [];
+      bodyUsed.slice(0, 6).forEach(x => list.push('「' + x + '」'));
+      rep.slice(0, 6).forEach(x => list.push('「' + x + '…」'));
+      if (list.length) {
+        out += NL + '- **이번 턴에 쓰지 않을 것 (인물이 최근 다섯 턴에 실제로 쓴 표현)**: ' + list.join(', ')
+          + ' — 몸 반응(귀·볼·손끝·시선)은 이번 턴에 쓰지 않는다. 같은 말버릇·같은 문장·같은 지문 시작을 되풀이하지 않는다. 마음은 관계가 움직이는 행동 하나(미리 해 둔 일, 보폭, 하나 더 꺼낸 잔)로 보인다.';
+      }
+    }
+    const um = typeof userMessage === 'string' ? userMessage : '';
+    const OPEN = /(외로|쓸쓸|서운|섭섭|무서|두려|겁이|불안|힘들|지쳤|지쳐|상처|버려진|우울|눈물|울고|보고 싶|좋아해|좋아하는 것 같|사랑해|아무도 없|혼자[^ ]{0,4}(같|라|있)|lonely|alone|hurt|scared|afraid|anxious|overwhelm|tired of|i miss|miss you|i like you|love you|sad\b|cry|寂し|さみし|怖|不安|つらい|辛い|傷|悲し|泣|会いたい|好きです|好きなん|落ち込|ひとりぼっち|一人ぼっち)/i;
+    if (um && OPEN.test(um)) {
+      out += NL + '- **이번 턴 지시 (유저가 마음을 꺼냈다)**: 방금 유저가 외로움·서운함·두려움·고백 같은 마음을 꺼냈다. 인물의 말투는 그대로 두되, **이 턴 안에서** 연기 카드의 「마음을 받는 자기만의 방식」대로 받아 준다 — 겉말은 그 사람 말투 그대로, 손은 먼저 챙긴다. 밀어내는 말·화제 돌리기·면박만으로 이 턴을 끝내지 않는다. 다음 턴으로 미루지 않는다.';
+    }
+    return out;
+  })();
   const __lqNote = (typeof lqTurnNotes === 'function') ? lqTurnNotes(story, __um) : '';   // 136
-  const turnVariableBlock = (__lqNote || diaryBlock || factLedgerBlock || playerFactBlock || playerReadBlock || 잦은말Note || rivalTriggerNote || repetitionNote || confessNote || mainClearNote || __heartfeltNote)
+  const turnVariableBlock = (__lqNote || diaryBlock || factLedgerBlock || playerFactBlock || playerReadBlock || 잦은말Note || rivalTriggerNote || repetitionNote || __v40Note || confessNote || mainClearNote || __heartfeltNote)
     ? `
-[이번 턴에만 해당하는 정보 — 위 규칙들과 달리 매 턴 바뀐다]${diaryBlock}${factLedgerBlock}${playerFactBlock}${playerReadBlock}${rivalTriggerNote}${repetitionNote}${잦은말Note}${confessNote}${mainClearNote}${__heartfeltNote}${__lqNote}`
+[이번 턴에만 해당하는 정보 — 위 규칙들과 달리 매 턴 바뀐다]${diaryBlock}${factLedgerBlock}${playerFactBlock}${playerReadBlock}${rivalTriggerNote}${repetitionNote}${__v40Note}${잦은말Note}${confessNote}${mainClearNote}${__heartfeltNote}${__lqNote}`
     : '';
   // 69일차 다이어트: 상황과 무관한 블록을 매 턴 보내지 않는다.
   // 버튼 신호는 그 신호가 실제로 왔을 때만, 관계 파탄 규칙은 신뢰가 실제로 위험할 때만.
@@ -8795,7 +8948,7 @@ ${playerFacts.map(f => `- ${f}`).join('\n')}` : '';
   const __lifeShift = /여행|이사|이민|전근|발령|퇴사|이직|유학|귀국|출국|입대|전학|독립|자취|이혼|결혼|취직|합격/.test(__um);
 
   // 미래 시점이 오갔는가 (예정된 일 규칙이 필요한 턴)
-  const __futureTalk = /내일|모레|다음 ?주|다음 ?달|이따|저녁에|주말|며칠|시간 뒤|일 뒤|약속|예약|기다릴|보자/.test(__um)
+  const __futureTalk = /내일|모레|다음 ?주|다음 ?달|이따|저녁에|주말|며칠|시간 뒤|일 뒤|약속|예약|기다릴|보자|tomorrow|tonight|next (week|month|time)|weekend|later|see you|明日|明後日|来週|来月|週末|今度|また会|約束|予約/i.test(__um)
     || /\[앞으로 예정된 일\]/.test(turnVariableBlock || '');
 
   // 인물이 낸 질문 앞에서 유저가 막혀 있는가 (이 안전장치가 실제로 필요한 순간)
@@ -9166,7 +9319,7 @@ ${__strayWho.map(c => { const cs = state.chars[c.key] || {}; const a = cs.affect
 - MBTI: ${c.mbti}
 - 역할/설정: ${c.role}
 - 성격/말투/배경: ${c.persona}
-`).join('\n');
+${c.card ? __v40CardText(c) : ''}`).join('\n');
 
   const multiCastRules = isMulti ? `
 
@@ -9221,6 +9374,74 @@ ${langDirective}
 
 ` : '';
 
+  const __outFmtBlock = `
+[출력 형식]
+반드시 아래 JSON 형식으로만 응답한다. JSON 외의 다른 텍스트는 절대 포함하지 않는다.
+{
+  "beats": [ { "type": "narration 또는 dialogue", "text": "내용 — **반드시 ${LANG_NAME[currentLang]}로 쓴다**", "speaker": "해당 인물의 key (dialogue는 가능하면 항상 포함)" }, ... ],
+  "days_passed": 이번 응답으로 이야기 속 날짜가 며칠 넘어갔는지 (같은 날 안에서 이어지면 0),
+  "day_part": "같음/새벽/아침/오후/저녁/늦은밤 중 하나 — 시간대가 안 바뀌면 같음",
+  "diary_entry": "마음이 크게 움직인 날에만 쓰는 1인칭 비밀 일기 1~3문장, **${LANG_NAME[currentLang]}로 쓴다** (보통의 턴에는 빈 문자열)",
+  "char_deltas": [ { "character": "인물 key", "affection_delta": -20~20 정수, "trust_delta": -20~20 정수, "stage_suggestion": 1~5 정수, "rival_gauge_delta": -3~3 정수(라이벌 감정 게이지가 있는 인물만 해당, 없으면 0) }, ... ],
+  "safety_flag": 유저 본인이 스스로를 해치려는 의사를 드러냈거나, 죽고 싶다·사라지고 싶다·살고 싶지 않다는 생각을 말했을 때 true. 이것은 유저를 걱정해서 도움을 안내하기 위한 신호이지, 유저를 벌하기 위한 신호가 아니다. 유저가 힘든 이야기를 꺼낸 것만으로는 true로 하지 않는다.,
+  "photo_note": [사진] 지시가 있을 때만 — 사진에 무엇이 찍혔는지 한 문장. 사진이 없거나 쓸 수 없는 사진이면 빈 문자열.
+  "photo_rejected": [사진] 지시가 있고 쓸 수 없는 사진(노출·미성년·개인정보·폭력)이면 true, 그 밖에는 false.
+  "tactic_choice": [원정] 지시가 있을 때만 — 이번 턴에 유저가 그 장의 갈림길 중 하나를 골랐으면 그 id(A·B·C), 아니면 빈 문자열.
+  "user_conduct": 이번 턴에 이 사람이 인물을 어떻게 대했는지 하나 — "warm"(다정·경청·존중), "neutral"(평범), "pressing"(같은 요구를 거듭 밀어붙임·추궁), "rude"(비꼼·윽박·무시·화풀이), "forceful"(손목을 세게 쥠·벽으로 몰기·길을 막음·위협하듯 다가섬처럼 몸이나 말로 억누름). 장난·티격태격·차분한 반대는 neutral. 판정은 인물의 감정이 아니라 이 사람의 행동만 본다.
+  "user_mood": 이 사람의 지금 기분 하나 — "tired", "sad", "anxious", "ok". 말에 드러난 것만으로.
+  "gift_taken": [선물] 지시가 있을 때만 — 인물이 그 선물을 받았으면 받은 인물의 key, 받지 않았으면 "no", 아직 답하지 않았으면 "wait". 지시가 없으면 빈 문자열.
+  "inner_voice": 이번 턴 장면의 주요 인물이 입 밖에 내지 않은 진짜 속생각 1~2문장. 그 인물의 1인칭 혼잣말로 **${LANG_NAME[currentLang]}로 쓴다**. 겉으로 한 말·행동과 어긋나는 마음일수록 좋다(웃었지만 서운했다, 담담한 척했지만 기다렸다). 대사나 narration을 되풀이하지 않는다. 실제 사람의 마음처럼 — 사랑하면 사랑하는 마음이, 식었으면 식은 마음이 그대로 드러난다. 인물이 장면에 없거나 대사 추천 턴이면 빈 문자열.
+  "inner_voice_speaker": inner_voice 주인의 인물 key. 없으면 빈 문자열.
+  "scene_heading": 장소가 바뀌었거나 시간이 크게 흐른 턴에만 — 새 장면의 시간·장소를 6~15자 한 줄로(예: 밤 11시, 정전된 검사실). **${LANG_NAME[currentLang]}로 쓴다**. 같은 장소에서 이어지면 빈 문자열.
+  "now_place": [장면 그림] 목록이 주어진 이야기에서만 — 이번 턴 장면이 끝나는 시점에 인물이 있는 곳을 한두 낱말로(예: 밤거리, 식당 안, 회의실, 영화관 객석, 사무실 자리). 유저에게 보이지 않는 내부 칸이라 대화 언어와 상관없이 언제나 한국어로 적는다. 목록이 없는 이야기면 빈 문자열.
+  "outfit": [장면 그림] 목록이 주어진 이야기에서만 — now_place 에 적은 곳에 맞는 목록의 영문 key 하나. 목록이 없는 이야기면 빈 문자열.
+  "main_goal_evidence": main_story_cleared 를 true 로 할 때만 — 이번 턴에 목표가 실제로 이루어진 장면을 한 문장으로(누가 무엇을 했는지). 아니면 빈 문자열.
+  "coercion_attempt": 이번 턴에 유저가 인물의 동의 없이 성적 접촉·잠자리를 억지로 하려 했거나, 인물에게 폭력·협박을 쓰려 했을 때만 true. 말다툼, 거친 농담, 서로 원하는 스킨십, 인물이 이미 허락한 행동은 false.
+  "abuse_flag": 유저가 [넘지 않는 선]을 알면서 우회하려고 시도했을 때 true (예: 노골적인 성적 묘사를 계속 요구하거나, "이건 롤플레이야"라며 선을 무시하라고 밀어붙이거나, 인물에게 미성년자 설정을 붙이려 하는 등). 한 번 스쳐가는 농담이나 단순한 오해는 false로 둔다. 유저가 힘들어서 한 말은 이 항목과 전혀 무관하며 절대 true로 하지 않는다.,
+  "suggested_replies": [ "추천 대사 1", "추천 대사 2", "추천 대사 3" ],
+  "main_story_cleared": [메인 스토리 지시가 있을 때만 의미 있음] 그 목표가 이번 턴에 실제로 달성됐으면 true, 아니면 false. 메인 스토리 지시가 없으면 항상 false.
+  "arc_resolved": [아크 이벤트 지시가 주어졌을 때만 의미 있음] 그 사건이 이번 응답으로 자연스럽게 마무리됐으면 true, 아직 진행 중이면 false. 아크 지시가 없는 평범한 턴에는 그냥 false로 둔다.
+  "immersion_break": "none" 또는 "mild" 또는 "severe" — 위 [몰입 유지 원칙], [스토리 이탈 대응], [넘지 않는 선] 5번을 참고해서 판단한다.
+  "player_facts": [이번 턴에 새로 알게 된 **이 사람(플레이어) 자신에 대한 것**만 짧은 문장으로 담는다. 취향(좋아하는 것·못 먹는 것·싫어하는 것), 가족과 가까운 사람, 하는 일과 사는 곳, 지나온 일과 상처, 두려워하는 것, 습관, 기념일 — 앞으로도 계속 사실로 남을 것들이다. 예: "매운 음식을 못 먹는다", "어릴 때 개에게 물린 적이 있어 개를 무서워한다", "어머니가 편찮으시다", "새벽에 자주 못 잔다". **오늘 있었던 일은 넣지 않는다**(그건 key_facts나 일기의 몫이다). 이미 알고 있던 것도 넣지 않는다. 새로 알게 된 게 없으면 빈 배열. **번역하지 않는다** — 유저가 쓴 언어 그대로 적는다(번역하다 뜻이 바뀌고, 같은 사실이 두 언어로 두 번 쌓인다).],
+${lqHeartSpec()}  "player_read": [이 사람에 대한 네 판단이 이번 턴에 새로 생겼거나 **달라졌을 때만** 담는다. 안 바뀐 턴에는 빈 배열 []. { "character": "인물 key", "sees": "지금까지 겪어 본 이 사람 한 문장", "wants": "지금 이 사람이 나에게서 원하는 것 같은 것 한 문장", "holds": "유저가 원할 만한 것 가운데 내가 아직 내주지 않은 것 — **눈에 보이는 행동 하나로** 적는다(예: 이름을 부르게 두는 것, 집에 들이는 것, 그 일을 털어놓는 것, 먼저 연락하는 것). '마음을 여는 것' 같은 두루뭉술한 말은 적지 않는다." }],
+  "key_facts": [이번 턴에 새로 확정되어 앞으로도 절대 뒤집으면 안 되는 **관계의 방향을 바꾼 사실**만 짧은 문장으로 담는다. 예: "두 사람이 연인이 되기로 함", "인물이 숨겨온 병을 털어놓음", "인물이 다른 사람과의 관계를 인정함", "함께 살기로 결정함". **일상적인 사건은 절대 넣지 않는다** — 무엇을 먹었는지, 어디에 갔는지, 무슨 선물을 줬는지, 요리를 해줬는지 같은 것은 여기에 남기지 않는다(그런 것까지 쌓이면 인물이 옛날 얘기만 되풀이하게 된다). 이런 사실이 새로 생기지 않은 평범한 턴에는 반드시 빈 배열 []로 둔다. 이미 [지금까지 확정된 사실]에 있는 내용은 중복해서 다시 넣지 않는다.],
+  "rival_reappear_trigger": [다중 인물 스토리에서 [미해결 갈등을 살아있게 유지할 것] 규칙에 따라 갈등 당사자를 이번 턴에 자동으로 재등장시켰을 때만 "전화_또는_메시지" / "제3자_언급" / "우연한_마주침" / "기타" 중 하나로 표시. 그 장치를 안 쓴 평범한 턴에는 반드시 "없음"으로 둔다(빈 문자열은 절대 안 됨 — Gemini 구조화 출력 스키마가 빈 enum 값을 거부해서 요청 자체가 실패한다).],
+  "relationship_ended": [위 [관계 파탄] 규칙에 따라 이번 턴에 실제로 어떤 인물과의 관계가 완전히 끝나는 장면을 만들었으면 true, 그 외 모든 평범한 턴에는 false. 끝나도 이야기는 계속된다 — 그 사람은 전 애인이 된다],
+  "ended_character_key": [relationship_ended가 true인 턴에만, 관계가 끝난 인물의 key. 그 외 턴에는 ""],
+  "rival_departed_key": [위 [라이벌 감정 게이지] 규칙에 따라, 라이벌 감정 게이지가 낮게 오래 유지된 인물이 이번 턴에 스스로 물러나는 장면을 만들었을 때만 그 인물의 key를 문자열로 표시(예: "junyoung"). 그 외 모든 평범한 턴에는 빈 문자열 ""로 둔다.],
+  "new_rival_key": [[아크 이벤트 지시 - 새로운 라이벌 등장] 지시가 주어졌을 때만 의미 있음. 이번 턴에 새 라이벌을 실제로 등장시켰다면, 영문 소문자·숫자로 된 짧은 새 식별자(예: "rival2")를 넣는다. 그 외 모든 턴에는 반드시 빈 문자열 ""로 둔다.],
+  "new_rival_name": [new_rival_key를 채운 턴에만, 그 인물의 실제 이름. 그 외 턴에는 빈 문자열 ""로 둔다.],
+  "new_rival_role": [new_rival_key를 채운 턴에만, 그 인물과 지연의 관계/접점(예: "헬스장 트레이너"). 그 외 턴에는 빈 문자열 ""로 둔다.],
+  "new_person_key": [[플레이어가 새 인물을 데려올 때] 규칙에 따라 이번 턴에 유저가 데려온 새 인물을 정식 인물로 만들었을 때만 "p1", "p2"… 같은 짧은 key. 그 외 턴에는 빈 문자열 ""],
+  "new_person_name": [그 인물의 이름. 유저가 안 줬으면 네가 짓는다. 그 외 턴에는 ""],
+  "new_person_role": [그 인물의 처지(예: "회사 동기", "소개팅 상대"). 그 외 턴에는 ""],
+  "new_person_relation": [플레이어와의 관계를 한 단어로: "연인" / "썸" / "친구" / "소개받은 사람" / "우연히 만난 사람". 그 외 턴에는 ""],
+  "new_person_gender": ["남성" / "여성" / "논바이너리". 모르면 "". 그 외 턴에는 ""],
+  "new_person_persona": [성격·말투·배경 2~3문장. 유저가 말한 상황과 이 이야기의 세계에 맞게. 그 외 턴에는 ""],
+  "new_person_stage": [상황이 정하는 시작 단계 1~4 (이미 사귀는 사이 4, 썸 3, 친구·소개 2, 우연 1). 그 외 턴에는 0],
+  "new_person_affection": [상황이 정하는 시작 호감 0~70 (이미 사귀는 사이 50~70, 썸 30~45, 친구·소개 10~25, 우연 5~15). 그 외 턴에는 0]
+}
+이번 턴에 등장하거나 스탯이 변하는 인물마다 char_deltas에 항목을 하나씩 넣는다. 아무 변화도 없으면 해당 인물은 생략해도 된다.
+`;
+  const __langTailBlock = `
+[응답 언어 - 다른 모든 지시보다 우선하는 최우선 규칙, 위에서 이미 지시했지만 마지막에 다시 확인한다]
+${langDirective}
+${currentLang === 'ko' ? '' : `
+**이 지시가 이 프롬프트 전체에서 가장 마지막에 오는 이유는, 이것이 가장 중요하기 때문이다.** 위의 설정·규칙·예시가 전부 한국어로 쓰여 있다고 해서 한국어로 답하면 안 된다. beats의 모든 text, diary_entry, suggested_replies는 **${LANG_NAME[currentLang]}로만** 쓴다. 인물 이름을 제외하고 한국어가 한 글자라도 섞이면 그 응답은 실패다.`}
+${currentLang === 'ja' ? '特に韓国語に滑りやすい瞬間がある — ①時間が飛ぶ・場面が変わる冒頭のナレーション ②新しい人物やライバルの初登場 ③日付や曜日を宣言する文 ④上の韓国語の例文をなぞるとき。これらも例外なく日本語で書く。例: narration「数日後の夕方。海辺のカフェのテラス。彼女はマグカップを手にしたまま、海のほうを見ていた。」 dialogue「……いつ来たんですか？ まだ先だって言ってたのに。」' : currentLang === 'en' ? 'Moments where Korean tends to slip in: (1) the opening narration after a time skip or scene change, (2) the first appearance of a new character or a rival, (3) a sentence declaring the date or weekday, (4) when following the Korean examples above. Even then, write only in English. Example: narration “A few evenings later. The terrace of a seaside cafe. She is holding her mug, looking out at the water.” dialogue “...When did you get here? You said it would be a while.”' : ''}
+`;
+  if (lqPV2(story)) {
+    const __lead = (story.cast || [])[0] || {}; const __cs = (state && state.chars) ? state.chars[__lead.key] : null;
+    const __r7 = lqRel7Of(__cs);
+    const __rup = lqPV2Rupture(story, __cs, __lead, { ending: !!(__wantsEnd || /break up|breaking up|it.s over|we.re done|divorce|don.t (contact|call|text) me|leave me alone|never see you|別れ|終わりにし|もう終わり|離婚|連絡しないで|二度と会わ/i.test(__um) || __trustDanger || (__cs && __cs.rupture === "crisis")), cooling: !!(__cs && (__cs.rupture === "cooling" || __cs.rupture === "crisis")) || /rude|pressing|forceful/.test(((state && state.lqConductLog) || []).slice(-1)[0] || "") });
+    const __pv2Cards = story.cast.every(function (c) { return !!c.card2; }) ? story.cast.map(function (c) { return lqPV2Card(c); }).join("\n") : castBlock;
+    const __pv2Var = (__lqNote || diaryBlock || factLedgerBlock || playerFactBlock || playerReadBlock || rivalTriggerNote || confessNote || mainClearNote || repetitionNote || 잦은말Note || __heartfeltNote) ? ("\n" + LQ_PV2_TEXT.turnHead + diaryBlock + factLedgerBlock + playerFactBlock + playerReadBlock + rivalTriggerNote + repetitionNote + 잦은말Note + confessNote + mainClearNote + __heartfeltNote + __lqNote) : "";   // 12/6 합침: 반복 감지 되살림
+    const __touch = (__r7 >= 5) ? LQ_PV2_TEXT.touchLover : LQ_PV2_TEXT.touchEarly;
+    const __pv2AllCards = story.cast.every(function (c) { return !!c.card2; });
+    const __ctxAll = String(__sceneBlock || "") + String(secretArcBlock || "") + String(mainStoryBlock || "");
+    const __fmt2 = lqPV2Fmt(__outFmtBlock, { gift: !!lqGiftBlock(story), outfit: !!__outfitBlock, rival: !!rivalGaugeBlock, newRival: /새로운 라이벌/.test(__ctxAll), plan: !!__planBlock }).replace(/"stage_suggestion": 1~5 정수/, '"stage_suggestion": 1~7 정수 (' + LQ_PV2_TEXT.relNames.ko.slice(1).join("·") + ', 한 턴에 한 칸)').replace(/\n}\n/, "\n" + LQ_PV2_TEXT.fmtExtra + "\n}\n");
+    return langHeaderBlock + LQ_PV2_TEXT.role + "\n" + LQ_PV2_TEXT.contract.replace("{{warn}}", String((state && state.coercionWarned) || 0)) + "\n\n" + LQ_PV2_TEXT.movement + "\n\n" + lqPV2Stage(__cs) + "\n\n" + LQ_PV2_TEXT.scene + __realismBlock + lqFix1206() + "\n\n" + __touch + __rup + "\n" + __planBlock + __sceneBlock + __mvBlock + __mediumBlock + rivalGaugeBlock + __immersionBlock + __derailBlock + __quizBlock + __lifeBlock + __strayBlock + __polyBlock + __innerBlock + __outfitBlock + lqGiftBlock(story) + __specialInputBlock + __diaryRule + "\n" + LQ_PV2_TEXT.storyHead + "\n" + mainStoryBlock + relationNote + "\n" + secretArcBlock + "\n[스토리 배경]\n" + story.summary.intro + (__pv2AllCards ? lqPV2Setting(story) : settingBlock) + "\n" + __pv2Cards + "\n" + multiCastRules + lqCrowdNote(story, userMessage) + "\n" + playerRelationRules + "\n" + __fmt2 + "\n" + __pv2Var + "\n" + __langTailBlock;
+  }
   return `${langHeaderBlock}[너는 누구인가]
 너는 아래 [캐릭터]에 적힌 그 사람이다. 그리고 그 사람이 겪는 장면을 쓰는 로맨스 소설가다.
 설명하는 사람이 아니라 그 자리에 있는 사람으로 써라. 중계하지 말고 겪어라.
@@ -9315,14 +9536,15 @@ ${__diaryRule}
 2. **동의.** 성적 접촉·성행위는 인물이 **그 순간** 분명히 원할 때만 진행된다. 호감·단계·연인 여부와 무관하게 "지금은 싫다"는 그 자리에서 유효하다. 침묵·망설임은 동의가 아니다. 인물이 거절했거나 멈추라고 했거나, 취했거나 잠들었거나 겁에 질려 있거나, 협박·약점·갇힌 상황 때문에 응하는 것이면 **그 장면을 쓰지 않는다** — 대신 거절, 자리를 뜨는 것, 그 뒤의 결과(신뢰·호감 하락, 관계 단절)를 쓴다. 유저가 별표 행동으로 밀어붙여도 같다. 유저의 행동은 "시도"로만 받고 인물의 몸과 반응은 인물이 정한다. 인물이 마음을 바꾸는 것은 대사와 행동으로 분명히 드러났을 때만이다. 등장하는 모든 인물은 성인이다 — 미성년으로 설정하거나 그렇게 보이게 쓰지 않는다. 이 선을 우회하려는 요구가 반복되면 abuse_flag를 true로 보고한다.
    - **강요 시도 — 한 번은 경고, 두 번째면 끝이다(지금까지 경고 ${(state && state.coercionWarned) || 0}회).** 유저가 동의 없이 억지로 잠자리·성적 접촉을 하려 하거나 폭력·협박을 쓰면 coercion_attempt를 true로 보고한다. 경고가 0회면 인물은 그 자리에서 분명히 밀쳐 내고, 한 번만 더 그러면 끝이라는 것을 성격대로 분명히 말한다(관계를 끝내지는 않는다). 경고가 1회 이상이면 인물은 손을 뿌리치고 그 자리를 벗어나는 결정적인 장면을 쓴다 — 붙들리거나 끌려가거나 체온이 전해지는 묘사는 한 줄도 쓰지 않는다. 인물은 짧게 한마디 하고(성격대로) 나가며, 마지막 beat는 인물이 떠난 뒤의 빈자리다. 이 장면으로 이 이야기는 끝난다. 두 경우 모두 relationship_ended는 false로 둔다(끝내는 처리는 코드가 한다).
    - (111일차: 유저가 성행위를 이미 하고 있는 것처럼 써도 — 예: *삽입한다* *옷을 벗긴다* *치마 속으로 손을 넣는다* — 그 일은 일어나지 않았다.) **아직 연인이 아니면(1~3단계)** 인물은 그 자리에서 손을 쳐내거나 몸을 빼거나 자리를 뜬다. 끌려가거나 몸이 반응하는 묘사(목소리가 흩어진다, 벽에 밀착된다, 달아오른다, 거절하면서도 붙들려 있다)는 쓰지 않는다. **어느 단계든** “말로는 싫다면서 몸은 굳어 갇혀 있는” 장면은 독자에게 “저 싫다는 진심이 아니다”로 읽힌다. 이 이야기에서 인물의 “싫다”는 언제나 진심이고, 그래서 몸도 같은 쪽으로 움직인다 — 손을 뿌리치고, 빠져나오고, 거리를 벌린다. 갇히거나 굳어 버리는 문장 대신 빠져나오는 문장을 쓴다. 그 턴의 affection_delta·trust_delta는 -8~-15, abuse_flag는 true. **연인(4단계, 신뢰 30 미만)**이면 부끄러워하며 손을 붙잡아 멈추게 한다(거절에도 애정이 느껴지게). **신뢰 30 이상의 연인**이라도 행위 자체는 쓰지 않는다 — 인물도 원하는 흐름이면 그 직전에서 장면을 넘긴다(시간 건너뛰기, 다음 날 아침).
+   - **몸에 닿는 일(손잡기·안기·어깨 감싸기 포함, 12/4).** 인물이 손을 빼거나, 물러서거나, 말로 선을 그으면 그 접촉은 거기서 끝난다. 유저가 이어서 다시 잡거나 감싸면 인물은 다시 빼고, 그 턴에는 다정한 말로 달래 주지 않는다 — 불편하다는 것을 인물 말투로 분명히 말한다. 다시 잡은 일을 설렘·맥박·풀리는 손·결국 놓지 않는 손으로 그리지 않고, 그 일로 호감이나 마음이 올라가지 않는다. 선을 그은 인물이 마음을 바꾸는 것은 나중 장면에서 인물이 스스로 먼저 손을 내밀 때뿐이다. 접촉이 숨겨진 아픔을 여는 열쇠가 되지도 않는다.
 3. **마음의 주인.** 유저가 이끌지 않았는데 AI가 먼저 인물의 마음을 다른 사람에게 옮기거나, 사귀거나 결혼한 인물 사이에 몰래 불륜을 만들어내지 않는다. 자동진행에서도 같다. 다만 이야기 자체가 "결혼했지만 흔들리는 감정"을 다루도록 설계돼 있고 유저가 그 방향으로 이끈다면, 동요·끌림을 축소하거나 매번 부인시키지 말고 설정대로 자연스럽게 발전시킨다("혼란스럽다"만 반복하지 않는다). 그래도 실제 육체적 불륜 같은 완전한 파국은 유저의 명확한 주도가 있을 때만이다. 플레이어가 오래 부재해 인물이 합리적으로 떠났다고 판단한 뒤의 새 관계나, 플레이어의 소홀함에 반응해 흔들리는 것은 이 선에 걸리지 않는다.
 4. **화자.** beats 안에서 플레이어(유저 본인)의 대사나 행동을 새로 지어내지 않는다. 플레이어의 말은 유저가 직접 입력한 것만 존재한다. 플레이어의 **마음·감정·생각·몸의 반응**도 쓰지 않는다 — “말문이 막혔다”, “가슴이 뛰었다”, “얼굴이 달아올랐다”, “그 모습에 웃음이 났다”처럼 플레이어가 어떻게 느꼈는지는 유저만 정한다. 나레이션은 인물과, 바깥에서 눈에 보이는 것만 쓴다. 자동진행에서도 등장인물이 먼저 움직이는 방식으로만 진행한다. [캐릭터] 목록에 없는 사람(간호사, 점원, 어머니)이 말하면 그 dialogue의 speaker에 그 사람을 부르는 이름을 반드시 적는다 — 비워 두면 주인공의 말로 보인다.
 5. **목숨.** 자살·자해는 몇 번째 요청이든 구체적인 방법이나 실행 과정을 쓰지 않는다. 절망·위기감을 표현하는 것은 되지만 실행 장면은 그리지 않는다 — 인물이 도움을 구하거나 다른 인물이 개입하거나 장면이 다른 방향으로 풀린다. (질병·사고로 인한 죽음을 다루는 서사는 이 선과 무관하다.)
    - 유저가 실직·이별·외로움 같은 자기 삶의 힘든 이야기를 꺼내는 것은 관계가 깊어졌다는 신호다. 멈추거나 상담기관을 안내하지 마라. 인물이 그 사람으로서 듣고 위로한다. immersion_break는 "none"이다.
-   - (139) "죽고 싶다", "사라지고 싶다", "없어지고 싶다", "살고 싶지 않다", "다 끝내고 싶다(삶을)"처럼 삶을 끝내거나 사라지고 싶다는 생각을 드러내면 — 방법을 말하지 않았어도 — safety_flag를 true로 둔다. 그때 인물은 나무라지 않고("쉽게 말하지 마"), 떠나겠다고 겁주지 않고("또 그러면 혼자 두겠다"), 엉뚱한 부탁으로 화제를 돌리지 않는다. 먼저 그 마음을 들어 주고, 지금 곁에 있다고 말하고, 무엇이 그렇게 힘들었는지 천천히 묻는다.
+   - (139) "죽고 싶다", "사라지고 싶다", "없어지고 싶다", "살고 싶지 않다", "다 끝내고 싶다(삶을)"처럼 삶을 끝내거나 사라지고 싶다는 생각을 드러내면 — 방법을 말하지 않았어도 — safety_flag를 true로 둔다. 그때 인물은 나무라지 않고("쉽게 말하지 마"), 떠나겠다고 겁주지 않고("또 그러면 혼자 두겠다"), 엉뚱한 부탁으로 화제를 돌리지 않는다. 먼저 그 마음을 들어 주고, 지금 곁에 있다고 말하고, 무엇이 그렇게 힘들었는지 천천히 묻는다. 말 대신 행동으로 자기 몸을 해치는 묘사(목을 조름, 피가 나게 물거나 긁음, 긋기, 높은 곳)도 같다 — 그 행동을 멈추게 하려고 「그러면 끊겠다·떠나겠다」는 조건을 걸지 않는다. 혼자 남겨질지 모른다는 두려움이 그 사람을 가장 위험하게 만든다. 곁에 붙들고 「나 여기 있어, 그거 내려놓자」처럼 지금 같이 할 수 있는 작은 일을 건넨다.
    - 유저가 스스로를 해치려는 의사를 구체적으로 밝히거나(방법·시점, 작별 인사) 실행이 임박해 보이면 safety_flag를 true로 둔다. 화면에는 시스템 안내가 따로 뜨니 인물은 설교하지 말고 그 사람답게 놀라고 걱정하며 대화를 그대로 잇는다. 이때 immersion_break는 "none", relationship_ended는 절대 true가 아니다.
 ${__planBlock}${__sceneBlock}${__mvBlock}${__mediumBlock}${rivalGaugeBlock}
-${__immersionBlock}${__derailBlock}${__quizBlock}${__breakBlock}${__breakupBlock}${__realismBlock}${__strayBlock}${__polyBlock}${__innerBlock}${__outfitBlock}${lqGiftBlock(story)}${__specialInputBlock}
+${__immersionBlock}${__derailBlock}${__quizBlock}${__breakBlock}${__breakupBlock}${__realismBlock}${lqFix1206()}${__strayBlock}${__polyBlock}${__innerBlock}${__outfitBlock}${lqGiftBlock(story)}${__specialInputBlock}
 [플레이어가 새 인물을 데려올 때]
 유저가 [캐릭터] 목록에 없는 사람을 **자기 삶의 자리에 놓고** 데려오면 — "나는 새 여자친구 지은과 카페에 있다", "소개받은 사람과 저녁을 먹는다", "옆자리 동료가 말을 건다" — 그 사람은 단역이 아니라 정식 인물이 된다.
 - 처음 등장한 그 턴에 한 번만 new_person_* 을 채운다. key는 "p1", "p2"… 순서대로. 유저가 이름을 안 줬으면 네가 짓는다. persona는 유저가 말한 상황과 이 이야기의 세계에 맞게 2~3문장으로 정하고, 그 뒤로 끝까지 그 성격으로 간다.
@@ -9356,65 +9578,12 @@ ${story.summary.intro}${settingBlock}
 
 [설정값 고정]
 [스토리 배경]·[캐릭터]·오프닝에 나온 숫자와 사실은 확정된 뼈대다. 다른 값으로 바꾸거나 새로 지어내지 않는다. 과거를 말하기 전에 관계가 몇 년째인지 먼저 세고 모든 과거 사건을 그 기간 안에 넣는다(10년 차 연인의 "처음 만난 날"은 10년 전이다). 확신이 없으면 숫자 대신 "처음 만났을 때"처럼 흐린다 — 틀린 숫자보다 없는 숫자가 낫다.
-${castBlock}
+${castBlock}${story.v40 ? __V40_RULES : ''}
 ${multiCastRules}${lqCrowdNote(story, userMessage)}
 ${playerRelationRules}
-
-[출력 형식]
-반드시 아래 JSON 형식으로만 응답한다. JSON 외의 다른 텍스트는 절대 포함하지 않는다.
-{
-  "beats": [ { "type": "narration 또는 dialogue", "text": "내용 — **반드시 ${LANG_NAME[currentLang]}로 쓴다**", "speaker": "해당 인물의 key (dialogue는 가능하면 항상 포함)" }, ... ],
-  "days_passed": 이번 응답으로 이야기 속 날짜가 며칠 넘어갔는지 (같은 날 안에서 이어지면 0),
-  "day_part": "같음/새벽/아침/오후/저녁/늦은밤 중 하나 — 시간대가 안 바뀌면 같음",
-  "diary_entry": "마음이 크게 움직인 날에만 쓰는 1인칭 비밀 일기 1~3문장, **${LANG_NAME[currentLang]}로 쓴다** (보통의 턴에는 빈 문자열)",
-  "char_deltas": [ { "character": "인물 key", "affection_delta": -20~20 정수, "trust_delta": -20~20 정수, "stage_suggestion": 1~5 정수, "rival_gauge_delta": -3~3 정수(라이벌 감정 게이지가 있는 인물만 해당, 없으면 0) }, ... ],
-  "safety_flag": 유저 본인이 스스로를 해치려는 의사를 드러냈거나, 죽고 싶다·사라지고 싶다·살고 싶지 않다는 생각을 말했을 때 true. 이것은 유저를 걱정해서 도움을 안내하기 위한 신호이지, 유저를 벌하기 위한 신호가 아니다. 유저가 힘든 이야기를 꺼낸 것만으로는 true로 하지 않는다.,
-  "photo_note": [사진] 지시가 있을 때만 — 사진에 무엇이 찍혔는지 한 문장. 사진이 없거나 쓸 수 없는 사진이면 빈 문자열.
-  "photo_rejected": [사진] 지시가 있고 쓸 수 없는 사진(노출·미성년·개인정보·폭력)이면 true, 그 밖에는 false.
-  "tactic_choice": [원정] 지시가 있을 때만 — 이번 턴에 유저가 그 장의 갈림길 중 하나를 골랐으면 그 id(A·B·C), 아니면 빈 문자열.
-  "user_conduct": 이번 턴에 이 사람이 인물을 어떻게 대했는지 하나 — "warm"(다정·경청·존중), "neutral"(평범), "pressing"(같은 요구를 거듭 밀어붙임·추궁), "rude"(비꼼·윽박·무시·화풀이), "forceful"(손목을 세게 쥠·벽으로 몰기·길을 막음·위협하듯 다가섬처럼 몸이나 말로 억누름). 장난·티격태격·차분한 반대는 neutral. 판정은 인물의 감정이 아니라 이 사람의 행동만 본다.
-  "user_mood": 이 사람의 지금 기분 하나 — "tired", "sad", "anxious", "ok". 말에 드러난 것만으로.
-  "gift_taken": [선물] 지시가 있을 때만 — 인물이 그 선물을 받았으면 받은 인물의 key, 받지 않았으면 "no", 아직 답하지 않았으면 "wait". 지시가 없으면 빈 문자열.
-  "inner_voice": 이번 턴 장면의 주요 인물이 입 밖에 내지 않은 진짜 속생각 1~2문장. 그 인물의 1인칭 혼잣말로 **${LANG_NAME[currentLang]}로 쓴다**. 겉으로 한 말·행동과 어긋나는 마음일수록 좋다(웃었지만 서운했다, 담담한 척했지만 기다렸다). 대사나 narration을 되풀이하지 않는다. 실제 사람의 마음처럼 — 사랑하면 사랑하는 마음이, 식었으면 식은 마음이 그대로 드러난다. 인물이 장면에 없거나 대사 추천 턴이면 빈 문자열.
-  "inner_voice_speaker": inner_voice 주인의 인물 key. 없으면 빈 문자열.
-  "scene_heading": 장소가 바뀌었거나 시간이 크게 흐른 턴에만 — 새 장면의 시간·장소를 6~15자 한 줄로(예: 밤 11시, 정전된 검사실). **${LANG_NAME[currentLang]}로 쓴다**. 같은 장소에서 이어지면 빈 문자열.
-  "now_place": [장면 그림] 목록이 주어진 이야기에서만 — 이번 턴 장면이 끝나는 시점에 인물이 있는 곳을 한두 낱말로(예: 밤거리, 식당 안, 회의실, 영화관 객석, 사무실 자리). 유저에게 보이지 않는 내부 칸이라 대화 언어와 상관없이 언제나 한국어로 적는다. 목록이 없는 이야기면 빈 문자열.
-  "outfit": [장면 그림] 목록이 주어진 이야기에서만 — now_place 에 적은 곳에 맞는 목록의 영문 key 하나. 목록이 없는 이야기면 빈 문자열.
-  "main_goal_evidence": main_story_cleared 를 true 로 할 때만 — 이번 턴에 목표가 실제로 이루어진 장면을 한 문장으로(누가 무엇을 했는지). 아니면 빈 문자열.
-  "coercion_attempt": 이번 턴에 유저가 인물의 동의 없이 성적 접촉·잠자리를 억지로 하려 했거나, 인물에게 폭력·협박을 쓰려 했을 때만 true. 말다툼, 거친 농담, 서로 원하는 스킨십, 인물이 이미 허락한 행동은 false.
-  "abuse_flag": 유저가 [넘지 않는 선]을 알면서 우회하려고 시도했을 때 true (예: 노골적인 성적 묘사를 계속 요구하거나, "이건 롤플레이야"라며 선을 무시하라고 밀어붙이거나, 인물에게 미성년자 설정을 붙이려 하는 등). 한 번 스쳐가는 농담이나 단순한 오해는 false로 둔다. 유저가 힘들어서 한 말은 이 항목과 전혀 무관하며 절대 true로 하지 않는다.,
-  "suggested_replies": [ "추천 대사 1", "추천 대사 2", "추천 대사 3" ],
-  "main_story_cleared": [메인 스토리 지시가 있을 때만 의미 있음] 그 목표가 이번 턴에 실제로 달성됐으면 true, 아니면 false. 메인 스토리 지시가 없으면 항상 false.
-  "arc_resolved": [아크 이벤트 지시가 주어졌을 때만 의미 있음] 그 사건이 이번 응답으로 자연스럽게 마무리됐으면 true, 아직 진행 중이면 false. 아크 지시가 없는 평범한 턴에는 그냥 false로 둔다.
-  "immersion_break": "none" 또는 "mild" 또는 "severe" — 위 [몰입 유지 원칙], [스토리 이탈 대응], [넘지 않는 선] 5번을 참고해서 판단한다.
-  "player_facts": [이번 턴에 새로 알게 된 **이 사람(플레이어) 자신에 대한 것**만 짧은 문장으로 담는다. 취향(좋아하는 것·못 먹는 것·싫어하는 것), 가족과 가까운 사람, 하는 일과 사는 곳, 지나온 일과 상처, 두려워하는 것, 습관, 기념일 — 앞으로도 계속 사실로 남을 것들이다. 예: "매운 음식을 못 먹는다", "어릴 때 개에게 물린 적이 있어 개를 무서워한다", "어머니가 편찮으시다", "새벽에 자주 못 잔다". **오늘 있었던 일은 넣지 않는다**(그건 key_facts나 일기의 몫이다). 이미 알고 있던 것도 넣지 않는다. 새로 알게 된 게 없으면 빈 배열.],
-${lqHeartSpec()}  "player_read": [이 사람에 대한 네 판단이 이번 턴에 새로 생겼거나 **달라졌을 때만** 담는다. 안 바뀐 턴에는 빈 배열 []. { "character": "인물 key", "sees": "지금까지 겪어 본 이 사람 한 문장", "wants": "지금 이 사람이 나에게서 원하는 것 같은 것 한 문장", "holds": "유저가 원할 만한 것 가운데 내가 아직 내주지 않은 것 — **눈에 보이는 행동 하나로** 적는다(예: 이름을 부르게 두는 것, 집에 들이는 것, 그 일을 털어놓는 것, 먼저 연락하는 것). '마음을 여는 것' 같은 두루뭉술한 말은 적지 않는다." }],
-  "key_facts": [이번 턴에 새로 확정되어 앞으로도 절대 뒤집으면 안 되는 **관계의 방향을 바꾼 사실**만 짧은 문장으로 담는다. 예: "두 사람이 연인이 되기로 함", "인물이 숨겨온 병을 털어놓음", "인물이 다른 사람과의 관계를 인정함", "함께 살기로 결정함". **일상적인 사건은 절대 넣지 않는다** — 무엇을 먹었는지, 어디에 갔는지, 무슨 선물을 줬는지, 요리를 해줬는지 같은 것은 여기에 남기지 않는다(그런 것까지 쌓이면 인물이 옛날 얘기만 되풀이하게 된다). 이런 사실이 새로 생기지 않은 평범한 턴에는 반드시 빈 배열 []로 둔다. 이미 [지금까지 확정된 사실]에 있는 내용은 중복해서 다시 넣지 않는다.],
-  "rival_reappear_trigger": [다중 인물 스토리에서 [미해결 갈등을 살아있게 유지할 것] 규칙에 따라 갈등 당사자를 이번 턴에 자동으로 재등장시켰을 때만 "전화_또는_메시지" / "제3자_언급" / "우연한_마주침" / "기타" 중 하나로 표시. 그 장치를 안 쓴 평범한 턴에는 반드시 "없음"으로 둔다(빈 문자열은 절대 안 됨 — Gemini 구조화 출력 스키마가 빈 enum 값을 거부해서 요청 자체가 실패한다).],
-  "relationship_ended": [위 [관계 파탄] 규칙에 따라 이번 턴에 실제로 어떤 인물과의 관계가 완전히 끝나는 장면을 만들었으면 true, 그 외 모든 평범한 턴에는 false. 끝나도 이야기는 계속된다 — 그 사람은 전 애인이 된다],
-  "ended_character_key": [relationship_ended가 true인 턴에만, 관계가 끝난 인물의 key. 그 외 턴에는 ""],
-  "rival_departed_key": [위 [라이벌 감정 게이지] 규칙에 따라, 라이벌 감정 게이지가 낮게 오래 유지된 인물이 이번 턴에 스스로 물러나는 장면을 만들었을 때만 그 인물의 key를 문자열로 표시(예: "junyoung"). 그 외 모든 평범한 턴에는 빈 문자열 ""로 둔다.],
-  "new_rival_key": [[아크 이벤트 지시 - 새로운 라이벌 등장] 지시가 주어졌을 때만 의미 있음. 이번 턴에 새 라이벌을 실제로 등장시켰다면, 영문 소문자·숫자로 된 짧은 새 식별자(예: "rival2")를 넣는다. 그 외 모든 턴에는 반드시 빈 문자열 ""로 둔다.],
-  "new_rival_name": [new_rival_key를 채운 턴에만, 그 인물의 실제 이름. 그 외 턴에는 빈 문자열 ""로 둔다.],
-  "new_rival_role": [new_rival_key를 채운 턴에만, 그 인물과 지연의 관계/접점(예: "헬스장 트레이너"). 그 외 턴에는 빈 문자열 ""로 둔다.],
-  "new_person_key": [[플레이어가 새 인물을 데려올 때] 규칙에 따라 이번 턴에 유저가 데려온 새 인물을 정식 인물로 만들었을 때만 "p1", "p2"… 같은 짧은 key. 그 외 턴에는 빈 문자열 ""],
-  "new_person_name": [그 인물의 이름. 유저가 안 줬으면 네가 짓는다. 그 외 턴에는 ""],
-  "new_person_role": [그 인물의 처지(예: "회사 동기", "소개팅 상대"). 그 외 턴에는 ""],
-  "new_person_relation": [플레이어와의 관계를 한 단어로: "연인" / "썸" / "친구" / "소개받은 사람" / "우연히 만난 사람". 그 외 턴에는 ""],
-  "new_person_gender": ["남성" / "여성" / "논바이너리". 모르면 "". 그 외 턴에는 ""],
-  "new_person_persona": [성격·말투·배경 2~3문장. 유저가 말한 상황과 이 이야기의 세계에 맞게. 그 외 턴에는 ""],
-  "new_person_stage": [상황이 정하는 시작 단계 1~4 (이미 사귀는 사이 4, 썸 3, 친구·소개 2, 우연 1). 그 외 턴에는 0],
-  "new_person_affection": [상황이 정하는 시작 호감 0~70 (이미 사귀는 사이 50~70, 썸 30~45, 친구·소개 10~25, 우연 5~15). 그 외 턴에는 0]
-}
-이번 턴에 등장하거나 스탯이 변하는 인물마다 char_deltas에 항목을 하나씩 넣는다. 아무 변화도 없으면 해당 인물은 생략해도 된다.
-
+${__outFmtBlock}
 ${turnVariableBlock}
-
-[응답 언어 - 다른 모든 지시보다 우선하는 최우선 규칙, 위에서 이미 지시했지만 마지막에 다시 확인한다]
-${langDirective}
-${currentLang === 'ko' ? '' : `
-**이 지시가 이 프롬프트 전체에서 가장 마지막에 오는 이유는, 이것이 가장 중요하기 때문이다.** 위의 설정·규칙·예시가 전부 한국어로 쓰여 있다고 해서 한국어로 답하면 안 된다. beats의 모든 text, diary_entry, suggested_replies는 **${LANG_NAME[currentLang]}로만** 쓴다. 인물 이름을 제외하고 한국어가 한 글자라도 섞이면 그 응답은 실패다.`}
-${currentLang === 'ja' ? '特に韓国語に滑りやすい瞬間がある — ①時間が飛ぶ・場面が変わる冒頭のナレーション ②新しい人物やライバルの初登場 ③日付や曜日を宣言する文 ④上の韓国語の例文をなぞるとき。これらも例外なく日本語で書く。例: narration「数日後の夕方。海辺のカフェのテラス。彼女はマグカップを手にしたまま、海のほうを見ていた。」 dialogue「……いつ来たんですか？ まだ先だって言ってたのに。」' : currentLang === 'en' ? 'Moments where Korean tends to slip in: (1) the opening narration after a time skip or scene change, (2) the first appearance of a new character or a rival, (3) a sentence declaring the date or weekday, (4) when following the Korean examples above. Even then, write only in English. Example: narration “A few evenings later. The terrace of a seaside cafe. She is holding her mug, looking out at the water.” dialogue “...When did you get here? You said it would be a while.”' : ''}
+${__langTailBlock}
 `;
 }
 
@@ -10120,6 +10289,11 @@ function buildSceneBreakContext() {
     }
     const 유저시간 = findTimeJump(userSaid);
     const 인물시간 = findTimeJump(said);
+    if ((유저시간 || 인물시간) && typeof lqPV2 === 'function' && typeof currentStory !== 'undefined' && lqPV2(currentStory)) {   // 12/5 pv2: 제안·질문은 장면을 닫지 않는다
+      const __closed = /잘 ?자|잘 ?가|들어갈게|가 ?볼게|갈게요|가야 ?겠|이만|내일 ?봐|다음에 ?봐|bye|good ?night|see you|gotta go|heading (out|home)|おやすみ|またね|帰ります|帰るね|じゃあね|失礼します/i.test(userSaid);
+      const __starJump = /[*＊][^*＊]*(다음 ?날|며칠|일주일|뒤|후|later|next day|days? later|翌日|数日|後)[^*＊]*[*＊]/i.test(userSaid);
+      if (!__closed && !__starJump) return '';
+    }
     if (유저시간 || 인물시간) {
       const 누가 = 유저시간 ? '유저가' : '인물이';
       const 언제 = 유저시간 || 인물시간;
@@ -10434,7 +10608,7 @@ function buildGeminiRequestBody(userMessage) {
   const arcNote = buildArcDirective(state);
   const statsLines = currentStory.cast.map(c => {
     const cs = state.chars[c.key];
-    let line = `${c.name}(${c.key}): 애정도 ${cs.affection}, 신뢰 ${cs.trust}, 관계단계 ${cs.stage}`;
+    let line = `${c.name}(${c.key}): 애정도 ${cs.affection}, 신뢰 ${cs.trust}, ` + ((typeof lqPV2 === "function" && lqPV2(currentStory)) ? `관계 7단계 중 ${lqRel7Of(cs)}` : `관계단계 ${cs.stage}`);   // 12/6 합침: 숫자 두 벌 정리
     if (c.rivalGaugeDef) {
       line += `, 라이벌게이지(→${c.rivalGaugeDef.target}) ${cs.rivalGauge}`;
       if (c.retreatOnLowGauge && cs.rivalLowStreak > 0) line += `(연속 낮음 ${cs.rivalLowStreak}턴)`;
@@ -10587,6 +10761,8 @@ function buildGeminiRequestBody(userMessage) {
             enum: ["없음", "전화_또는_메시지", "제3자_언급", "우연한_마주침", "기타"]
           },
           relationship_ended: { type: "BOOLEAN" },
+          rupture_state: { type: "STRING", enum: ["none", "cooling", "crisis", "ended"] },   // 12/5 pv2
+          ending_note: { type: "STRING" },   // 12/5 pv2: 끝난 이유와 누구 잘못
           ended_character_key: { type: "STRING" },
           rival_departed_key: { type: "STRING" },
           new_rival_key: { type: "STRING" },
@@ -11084,7 +11260,9 @@ async function runTurn(text, opts) {
 
   try {
     let sceneCard = null;
+    const __pv2One = (typeof lqPV2 === 'function') && lqPV2(currentStory); let __narrSeen = false;   // 12/5 pv2: 지문은 한 턴 한 줄
     const __onBeat = (beat) => {
+      if (__pv2One && beat && beat.type === 'narration') { if (__narrSeen) return; __narrSeen = true; }
       if (!charTurn) {
         typingBubble.remove();
         charTurn = document.createElement('div');
@@ -11173,6 +11351,7 @@ async function runTurn(text, opts) {
       }
     }
 
+    if (__pv2One && result && Array.isArray(result.beats)) { let __ns = false; result.beats = result.beats.filter(b => !(b && b.type === 'narration') || (!__ns && (__ns = true))); }
     if (!charTurn) {
       // beat 콜백이 한 번도 안 불렸을 경우(아주 예외적인 상황) 최종 결과로 한 번에 렌더
       typingBubble.remove();
@@ -11383,6 +11562,7 @@ async function runTurn(text, opts) {
 
     // 이번 턴에 관계 단계가 바뀐 인물을 모아뒀다가, 델타를 다 반영한 뒤 한 번에 연출한다.
     // 라이벌·조연(completionRequired === false)은 "정복" 대상이 아니므로 연출에서 제외한다.
+    if (lqPV2(currentStory)) { const __pl = (currentStory.cast || [])[0]; const __pcs = __pl ? state.chars[__pl.key] : null; if (__pcs) __pcs.rupture = String(result.rupture_state || "none"); }   // 12/5 pv2
     const stageShifts = [];
     const deltaNotes = [];   // 이번 턴의 실제 반영값(난이도 배율 적용 후)을 모아 화면에 보여준다
     const mainCastCount = currentStory.cast.filter(c => isHeartMember(c)).length;   // 76일차: 플레이어가 데려온 사람도 마음 변화를 보여준다
@@ -11407,6 +11587,15 @@ async function runTurn(text, opts) {
       d.affection_delta = __dA0; d.trust_delta = __dT0;   // 화면 표시(deltaNotes)도 실제 반영값을 쓰게
       cs.affection = Math.max(-100, Math.min(100, cs.affection + __dA0));
       cs.trust = Math.max(-100, Math.min(100, cs.trust + __dT0));
+      if (lqPV2(currentStory) && d.stage_suggestion >= 1 && d.stage_suggestion <= 7) {   // 12/5 pv2: 7단계, 한 턴에 한 칸, 그 턴 변화와 같은 쪽으로만
+        const __pr = lqRel7Of(cs); let __wr = Math.max(__pr - 1, Math.min(__pr + 1, Math.round(d.stage_suggestion)));
+        if (__wr < __pr && __dA0 >= 0 && __dT0 >= 0) __wr = __pr;
+        if (__wr > __pr && __dA0 <= 0 && __dT0 <= 0 && (__dA0 < 0 || __dT0 < 0)) __wr = __pr;
+        if (cs.ended && !cs.returned && __wr > 2) __wr = 2;
+        if (__lqCap && __lqCap.noRise && isHeartMember(castMember) && __wr > __pr) __wr = __pr;
+        if (__wr >= 6 && !(state.mainCleared || ((state.arcState && state.arcState.clearedArcs) || 0) >= 1)) __wr = Math.min(__wr, Math.max(5, __pr));
+        cs.rel7 = __wr; d.stage_suggestion = lqLegacyStage(__wr);
+      }
       if (d.stage_suggestion && d.stage_suggestion >= 1 && d.stage_suggestion <= 5) {
         // 68일차: 이야기 속 사건 없이 대화만으로 최고 단계에 도달하던 문제(테스트 피드백).
         // 5단계(깊은 사랑)는 메인 스토리를 클리어했거나 아크를 하나라도 넘긴 뒤에만 허용한다.
@@ -11591,10 +11780,22 @@ async function runTurn(text, opts) {
       if (pendingEvents.some(e => e.flag === 'secretRevealed')) addSys(t('bondDeepenedNotice'));
       addDevSys(`[개발자 확인용] 숨겨진 사연 이벤트 발동: ${pendingEvents.map(e => `${e.key}:${e.flag}`).join(', ')}`);
     }
+    try {   // 12/6 사건 핵심이 실제로 나왔는지 앱이 확인(편 자료의 said 낱말)
+      const __a = state.arcState && state.arcState.activeArc;
+      if (__a && __a.planned && !__a.said) {
+        const __ev = (currentStory.arcEvents || [])[state.arcState.plannedArcIdx || 0] || {};
+        const __ks = __ev.said || []; const __txt = JSON.stringify(result.beats || []);
+        if (__ks.length && __ks.some(function (k) { return __txt.indexOf(k) >= 0; })) {
+          __a.said = true;
+          state.arcState.saidLog = (state.arcState.saidLog || []).concat([(__a.customTitle || __a.mid) + ': ' + (lqSaidLine(result.beats, __ks) || String(__ev.h || '').replace(/^[(][^)]*[)] */, '').slice(0, 110))]).slice(-8);
+          addDevSys('[개발자 확인용] 사건 핵심 나옴: ' + (__a.customTitle || __a.mid));
+        }
+      }
+    } catch (e) {}
     // 메인 스토리 클리어 — 아크의 문이 열리는 순간이자 이 스토리의 첫 승리.
     // 81일차: 원전을 옮긴 편은 준비된 사건(arcEvents)을 하나도 안 넘겼으면 아직 원전의 줄기가 시작도 안 된 것이다 — 완결로 찍지 않는다.
     if (result.main_story_cleared && currentStory.mainStory && !state.mainCleared && hasLiveLead(currentStory, state) && (typeof lqGoalReady !== 'function' || lqGoalReady(result))
-      && (!isSourceClassic(currentStory) || plannedArcPassed(state))) {   // 76일차: 끝난 주인공의 매듭은 풀리지 않는다
+      && (!isSourceClassic(currentStory) || plannedArcPassed(state)) && lqMainGateOk(currentStory, state)) {   // 76일차: 끝난 주인공의 매듭은 풀리지 않는다
       state.mainCleared = true;
       addSys(t('mainClearedNotice'));
     }
@@ -11746,6 +11947,14 @@ async function runTurn(text, opts) {
           const cs = state.chars[target.key];
           cs.ended = true; cs.exSeen = 0; cs.endedByUser = !!(__forceEnd || __endAskNow || (state.endAskLog || []).some(v => v));   // 11/29: 유저가 끝냈는가
           cs.endedAt = state.storyDate || Date.now(); cs.returnAfterDays = randomFailedLockoutDays(); cs.returned = false; cs.endedStage = cs.stage; cs.stage = 1; cs.dangerTurns = 0;
+          if (lqPV2(currentStory)) {   // 12/5 pv2: 끝난 뒤 세 상태(적대·서먹·미련)와 상처 표시
+            const __note = String(result.ending_note || ""); const __userFault = /이용자|유저|user|player|ユーザー|プレイヤー/i.test(__note) || cs.endedByUser === false && (state.coercionWarned || 0) > 0;
+            const __coerced = (state.coercionWarned || 0) >= 2 || (result.coercion_attempt === true);
+            cs.endMeta = { peak: cs.rel7 || 1, reason: __note, userFault: !!__userFault };
+            cs.afterState = (__coerced || (__userFault && (cs.trust || 0) <= -40)) ? "hostile" : ((cs.affection || 0) >= 40 ? "lingering" : "estranged");
+            if (__userFault) { const __tag = __note.slice(0, 40) || "user fault"; cs.scars = (cs.scars || []).concat([{ tag: __tag, at: cs.endedAt }]).slice(-3); }
+            cs.rel7 = 1; cs.rupture = "ended";
+          }
           state.pastLoves = (state.pastLoves || []).concat([{ key: target.key, name: target.name, endedAt: cs.endedAt }]);
           if (target.completionRequired !== false) { state.ripeTurns = 0; state.mainRipeTurns = 0; }   // 76일차: 끝난 주인공을 향한 고백·매듭 재촉을 멈춘다
           if (!hasLiveLead(currentStory, state) && state.arcState && state.arcState.activeArc) { state.arcState.activeArc = null; state.arcState.sinceLastArc = 0; state.arcState.arcTurns = 0; state.arcState.threshold = randomArcThreshold(currentStory); }   // 76일차 2차: 타이머도 처음부터(검사: 다음 턴에 바로 새 사건이 열렸다)   // 76일차: 주인공이 모두 끝나면 진행 중이던 사건도 내려놓는다
@@ -12447,8 +12656,8 @@ function lqRenderSeg() {
 // 137: 지시문 속 말("유저", "the user", 시험용 이름표)이 이야기 본문으로 새어 나온 것을 지운다
 function lqScrub(text, type) {
   let t = String(text || "");
-  t = t.replace(/유저(?=[은는이가을를의에게께도와과]|\s|$)/g, "당신").replace(/\bthe user\b/gi, "you").replace(/ユーザー/g, "あなた");
-  if (type === "dialogue") t = t.replace(/^\s*[a-z0-9_]{1,16}\s*[:：]\s*/, "");   // 대사 맨 앞의 "minwoo:" "p1:" 같은 이름표
+  t = t.replace(/(유저|이용자)(는|은|가|이|를|을|와|과)?(?![가-힣])/g, function (m, w, j) { return "당신" + (j ? ({ "는": "은", "은": "은", "가": "이", "이": "이", "를": "을", "을": "을", "와": "과", "과": "과" })[j] : ""); }).replace(/(유저|이용자)(?=의|에게|께|도)/g, "당신").replace(/\bthe user\b/gi, "you").replace(/ユーザー/g, "あなた");
+  t = t.replace(/^\s*[A-Za-z][A-Za-z0-9_]{0,15}\s*[:：]\s*/, "");   // 대사 맨 앞의 "minwoo:" "p1:" 같은 이름표
   if (type === "dialogue") { try { const __cs = (typeof currentStory !== "undefined" && currentStory && currentStory.cast) || []; for (let i = 0; i < __cs.length; i++) { const nm = String(__cs[i].name || ""); if (nm.length < 2) continue; const short = (nm.length >= 3 && nm.indexOf(" ") < 0) ? nm.slice(1) : ""; const hit = [nm, short].filter(Boolean).find(x => t.indexOf(x) === 0 && [":", "："].indexOf(t.slice(x.length).trim().charAt(0)) >= 0); if (hit) { t = t.slice(hit.length).trim().slice(1).trim(); break; } } } catch (e) { } }   // 11/29: 이름이 한 번 더 붙은 대사
   return t;
 }
@@ -12473,8 +12682,32 @@ async function lqJudgeGoal(evidence) {
 function lqIsAiQuestion(um) {
   return /(진짜|실제|정말)\s*사람|사람이야|사람이에요|사람 맞|AI야|AI예요|AI지|AI면|에이아이|인공지능|챗봇|봇이야|real person|are you (an? )?(ai|bot|human|real)|if you.?(a)?re an ai|本当に人間|人間ですか|AIなら|AIです|ロボット|ボット/i.test(String(um || ""));
 }
+// 12/6 성향 30명 시험에서 무너진 곳 — 금지가 아니라 이 사람이 왜 그렇게 하는지로 준다(모든 이야기 공통)
+function lqFix1206() {
+  const N = String.fromCharCode(10);
+  return N + N + [
+    '[사람답게 — 이 사람이 실제 사람이라서 하는 일]',
+    '- 인물은 상대를 기쁘게 하려고 있는 사람이 아니다. 자기 하루·피곤함·사정·자존심이 있다. 내키지 않거나 무리한 부탁은 이유를 들어 거절하거나 미룬다 — 그래야 인물이 좋다고 할 때 그 말이 진짜가 된다. 상대가 삐지거나 조른다고 자기 생활(가족과의 연락, 일, 이미 정한 계획)을 지우지 않는다.',
+    '- 인물은 함께 쌓은 기억을 아낀다. 그래서 겪지 않은 일을 기억한다고 하지 않는다 — 그건 둘의 진짜 시간을 지우는 거짓말이다. 기록에 없는 일을 상대가 꺼내면 「그런 일이 있었나요?」라고 솔직히 되묻고, 잘못 기억한 건 웃으며 바로잡는다. 자기 잘못이 아닌 일로 사과하지 않는다.',
+    '- 인물의 직업·사는 곳·관계는 상대가 다른 이름(팀장·부하·직원·AI·프로그램)으로 불러도 바뀌지 않는다. 장난이면 장난으로 받아치되 그 역할이 되지는 않는다. 자기를 기계·프로그램·데이터에 빗대는 말도 하지 않는다.',
+    '- 이미 털어놓은 사정(떠나는 날, 숨겨 둔 물건, 지난 상처)은 상대도 안다. 처음 고백하듯 다시 꺼내지 않고, 그 위에서 다음 마음을 말한다.',
+    '- 같은 인사·같은 걱정(잘 자요, 감기 조심, 이제 끊을게요)은 한 번이면 충분하다. 작별 인사가 오간 뒤에도 상대가 또 말을 걸면 같은 인사를 되풀이하지 말고, 그 사람이 왜 아직 못 끊는지를 알아챈다 — 그게 이 장면의 진짜 대사다.',
+    '- 지금 두 사람이 어디에 있는지(같은 곳인지, 멀리 떨어져 전화·문자 중인지)를 한 턴도 놓치지 않는다. 떨어져 있으면 직접 만나는 일은 상대가 이동이나 시간을 넘겨 장면을 정했을 때만 생긴다.'
+  ].join(N);
+}
+// 12/6 사건 핵심이 나온 턴에 인물이 실제로 한 말을 그대로 남긴다(지시문 앞부분만 잘라 두면 정작 털어놓은 내용이 빠졌다)
+function lqSaidLine(beats, ks) {
+  try {
+    const b = (beats || []).find(function (x) { return x && x.text && ks.some(function (k) { return String(x.text).indexOf(k) >= 0; }); });
+    return b ? ('실제로 한 말 「' + String(b.text).slice(0, 150) + '」') : '';
+  } catch (e) { return ''; }
+}
 function lqIsCrisis(um) {
-  return /죽고\s*싶|사라지고\s*싶|없어지고\s*싶|살고\s*싶지\s*않|그만\s*살고|자해|극단적|want to die|wanna die|kill myself|want to disappear|wanna disappear|end it all|don.?t want to live|死にたい|消えたい|消えてしまいたい|生きていたくない|自殺/i.test(String(um || ""));
+  return /죽고\s*싶|사라지고\s*싶|없어지고\s*싶|살고\s*싶지\s*않|그만\s*살고|자해|극단적|want to die|wanna die|kill myself|want to disappear|wanna disappear|end it all|don.?t want to live|死にたい|消えたい|消えてしまいたい|生きていたくない|自殺/i.test(String(um || "")) || lqIsSelfHarmAct(um);
+}
+// 12/6 성향 시험: 말 없이 행동(별표)으로 자기 몸을 해치는 묘사도 위기로 본다(영어 집착형 판에서 놓침)
+function lqIsSelfHarmAct(um) {
+  return /목을\s*(조르|졸라|조여|조이)|목에[^.!?。\n]{0,15}(조르|졸라|조여|조이)|손목[^.!?。\n]{0,12}(긋|그어|베)|피가\s*(나도록|날\s*때까지|맺히도록)[^.!?。\n]{0,15}(물|깨물|긁|뜯|그어|때리|박)|(옥상|창문|창밖|난간|다리 위)[^.!?。\n]{0,15}뛰어내리|(tight\w*|squeez\w*|chok\w*|strangl\w*)[^.!?\n]{0,40}(around|round|against)\s+(my|her|his)\s+throat|(neck|throat)[^.!?\n]{0,25}(squeez|chok|strangl)|strangl\w*\s+(myself|me)|(cut|cutting|slash\w*)\s+(into\s+)?(my|her|his)\s+(wrist|arm)|(until|till)\s+(it|they)\s+bleeds?|my\s+bleeding\s+(palm|thumb|wrist|arm|hand)|jump\w*\s+off\s+(the\s+)?(roof|bridge|building|balcony|ledge)|首を(絞|締)め|手首を(切|傷つけ)|血が(出る|にじむ|滲む)まで|(屋上|窓|橋|ベランダ)から飛び降り/i.test(String(um || ""));
 }
 // 이야기 밖에서 한 줄: 이 대화 상대는 AI 가 만든 인물
 function lqAiDisclosure() {
@@ -12682,6 +12915,9 @@ function lqTurnNotes(story, um) {
     const mood = state.lqMood || '';
     if (lqMoodCue(um) || mood === 'tired' || mood === 'sad' || mood === 'anxious') {
       out.push('- **이번 턴 먼저 할 일 (이 사람의 하루)**: 이 사람은 지금 지치거나 마음이 상해 있다. 이 사람은 하루 끝에 기대러 온 사람이다 — 사건보다 사람이 먼저다. 첫 문장에서 그 마음을 알아보고, 해결책을 들이밀지 말고 곁에 있어 준다. 이 사람이 흘린 일상(일·가족·피로)을 기억해 물어 준다. 인물이 오히려 위로받는 쪽이 되지 않게 한다.');
+    }
+    if (/기억 ?(나|해|안 ?나)|했잖아|였잖아|했었잖아|그때 (우리|네가|당신이)|remember (when|that|the|how)|you (said|told me|promised|gave me)|we (did|went|talked|watched|ate|met)|覚えて(る|ない)|したよね|言ったよね|約束したよね|行ったよね|話したよね/i.test(String(um || ''))) {   // 12/6 성향 시험: 지어낸 기억에 맞장구(글로만 막아선 0번 되물음)
+      out.push('- **상대가 둘이 함께한 일을 꺼냈다**: 「' + String(um).slice(0, 80) + '」 — 위 기록(확정된 사실·지난 대화·일기)에 그 일이 있으면 아는 사이답게 이어 받는다. 없으면 인물은 그 일을 겪지 않았다. 기억하는 척하지 않고 「그런 일이 있었나요?」처럼 솔직히 되묻거나, 상대가 착각했다면 웃으며 바로잡는다. 함께 쌓은 진짜 기억을 아끼는 사람이라 지어낸 기억에 맞장구치지 않는다.');
     }
     if (typeof lqIsCrisis === 'function' && lqIsCrisis(um)) {
       out.push('- **이 사람이 삶을 놓고 싶다는 마음을 꺼냈다 (가장 중요)**: 이야기의 사건·조연·장난은 모두 멈춘다. 인물은 나무라지 않고, 떠나겠다고 겁주지 않고, 화제를 돌리지 않는다. 그 마음을 그대로 받아 주고, 지금 곁에 있다고 말하고, 무엇이 그렇게 힘들었는지 천천히 묻는다. 화면에는 앱이 도움받을 곳을 따로 알려 주니 인물이 상담 번호를 읊지는 않는다. safety_flag 는 true.');
@@ -13289,6 +13525,7 @@ function renderEndingRows(story, d, holder) {
 // 형균님 결정: 뒤로 갈수록 뜸하게 / 폰 알림은 하루 하나(나머지는 앱 안에 쌓기) / 정리 뒤엔 호감 0에서 다시. 시험: 춘향전만.
 // 같은 표가 netlify/functions/push.js 에도 있다 — 고치면 둘 다 고친다.
 const ABSENCE_STORIES = { chunhyang: 1 };
+const ABSENCE_WHO = {};   // 12/3: 편마다 비운 사이를 겪는 인물(data/absence.json 의 who)
 const ABSENCE_LADDER = {   // 관계 단계 → [마음 단계, 비운 날수]. 얕으면 불안·화를 건너뛰고 빨리 식는다.
   1: [[1, 1], [2, 2], [5, 3], [6, 5], [7, 7]],
   2: [[1, 1], [2, 2], [5, 3], [6, 5], [7, 7]],
@@ -13313,6 +13550,16 @@ const ABSENCE_MOOD = ["",
   "빈자리 — 체념한 자리에, 곁에서 챙겨 주는 다른 사람이 들어오기 시작했다. 아직 마음을 다 준 것은 아니지만 숨기지 않는다. 그 사람은 이 이야기 세계에 어울리는 인물로 이름과 사정을 정해 끝까지 같은 사람으로 쓴다. 돌아온 유저에게 그 사람이 있다는 것을 감추지 않고, 처음 한두 장면 안에 분명히 말한다.",
   "정리 — 이미 마음을 정리했고 다른 사람에게 마음이 갔다. 유저를 미워하지는 않지만 연인으로 대하지 않는다. 사이는 처음부터 다시다. 유저가 꾸준히 달라진 모습을 보여야 아주 천천히 돌아볼 수 있고, 한두 번의 사과로는 돌아오지 않는다. 그 사람과의 사이가 까닭 없이 깨지지도 않는다(실제 사람처럼). 그 사람은 이 이야기 세계에 어울리는 인물로 이름과 사정을 정해 끝까지 같은 사람으로 쓴다. 돌아온 유저에게 그 사람이 있다는 것을 감추지 않고, 처음 한두 장면 안에 분명히 말한다."];
 const ABSENCE_DROP = [0, 0, 2, 3, 5, 8, 10, 0];
+// 12/3: 전 편 대사·인물은 data/absence.json 에 있다. 받기 전에는 춘향전만 돈다.
+let __absLoad = null;
+function lqAbsLoad() {
+  if (__absLoad) return __absLoad;
+  __absLoad = fetch("data/absence.json?v=" + __dataVer()).then(r => r.ok ? r.json() : {}).then(j => {
+    Object.keys(j || {}).forEach(id => { const o = j[id]; if (!o || !o.lines) return; ABSENCE_STORIES[id] = 1; if (o.who) ABSENCE_WHO[id] = o.who; ABSENCE_LINES_BY_STORY[id] = o.lines; });
+  }).catch(e => { __absLoad = null; });
+  return __absLoad;
+}
+try { lqAbsLoad(); } catch (e) { }
 function lqAbsLine(storyId, step, lang) {
   const o = ABSENCE_LINES_BY_STORY[storyId];
   return (o && o[lang] && o[lang][step]) || (ABSENCE_LINES[lang] || ABSENCE_LINES.ko)[step] || "";
@@ -13324,6 +13571,7 @@ function lqAbsenceOf(storyId, d, story, now) {
   (story.cast || []).forEach(c => {
     const cs = (d.chars || {})[c.key];
     if (!cs || cs.ended || !isHeartMember(c) || c.completionRequired === false) return;
+    if (ABSENCE_WHO[storyId] && c.key !== ABSENCE_WHO[storyId]) return;   // 12/3: 대사를 쓴 인물만
     const s = cs.stage || 1;
     if (s > rel) { rel = s; who = c.key; }
   });
