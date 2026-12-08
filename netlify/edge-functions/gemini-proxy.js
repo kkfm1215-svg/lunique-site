@@ -268,7 +268,7 @@ function localToSSE(j, 스키마있음) {
 
 // ---------- 지시문 앞부분 저장해 두고 다시 쓰기 (12/8) ----------
 // 앱은 지시문을 두 조각으로 보낸다: [0] 공통본+언어 묶음(턴마다 같음), [1] 스토리·캐릭터 설정·히스토리·안내문(바뀜).
-// [0] 을 구글에 저장해 두면(15분, 쓰는 동안 연장) 그 부분 입력값이 10분의 1 이 된다.
+// [0] 을 구글에 저장해 두면(5분, 쓰는 동안 연장 — 12/8b: [0] 에 스토리·캐릭터 설정까지, 이야기×언어마다 하나) 그 부분 입력값이 10분의 1 이 된다.
 // 저장 비용은 1시간에 언어당 약 17원 — 한 시간에 4턴만 넘으면 이득. 무엇이든 실패하면 원래 본문 그대로 보낸다.
 const 캐시표 = new Map();
 async function lqHash(t) { const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))); return Array.from(d.slice(0, 16)).map((x) => x.toString(16).padStart(2, "0")).join(""); }
@@ -284,14 +284,14 @@ async function lqCacheName(model, fixed, apiKey) {
       if (r.ok) { const j = await r.json(); for (const c of (j.cachedContents || [])) { const x = Date.parse(c.expireTime); if (c.displayName === id && c.model === "models/" + model && x - now > 60000) { e = { name: c.name, exp: x }; break; } } }
     } catch (err) { }
     if (!e) {
-      const r = await fetch(base + "cachedContents", { method: "POST", headers: H, body: JSON.stringify({ model: "models/" + model, displayName: id, systemInstruction: { parts: [{ text: fixed }] }, ttl: "900s" }) });
+      const r = await fetch(base + "cachedContents", { method: "POST", headers: H, body: JSON.stringify({ model: "models/" + model, displayName: id, systemInstruction: { parts: [{ text: fixed }] }, ttl: "300s" }) });
       if (!r.ok) { console.error("cache-create", r.status, (await r.text()).slice(0, 200)); return null; }
-      const c = await r.json(); e = { name: c.name, exp: Date.parse(c.expireTime) || now + 900000 };
+      const c = await r.json(); e = { name: c.name, exp: Date.parse(c.expireTime) || now + 300000 };
     }
     캐시표.set(id, e);
   }
-  if (e.exp - now < 300000) {   // 쓰는 동안은 연장
-    try { const r = await fetch(base + e.name + "?updateMask=ttl", { method: "PATCH", headers: H, body: JSON.stringify({ ttl: "900s" }) }); if (r.ok) { const c = await r.json(); e.exp = Date.parse(c.expireTime) || now + 900000; } } catch (err) { }
+  if (e.exp - now < 200000) {   // 쓰는 동안은 연장 (12/8b: 5분 저장)
+    try { const r = await fetch(base + e.name + "?updateMask=ttl", { method: "PATCH", headers: H, body: JSON.stringify({ ttl: "300s" }) }); if (r.ok) { const c = await r.json(); e.exp = Date.parse(c.expireTime) || now + 300000; } } catch (err) { }
   }
   return e.name;
 }
@@ -306,9 +306,11 @@ async function lqUseCache(bodyStr, model, apiKey) {
   delete b.system_instruction; delete b.systemInstruction;
   b.cachedContent = name;
   b.contents = b.contents || [];
-  const 앞 = { text: rest + "\n\n(위는 이번 턴의 스토리·캐릭터 설정·히스토리·안내문이다. 지시문과 같은 무게로 따른다. 아래부터 대화 기록.)" };
-  if (b.contents.length && b.contents[0].role === "user") b.contents[0].parts = [앞].concat(b.contents[0].parts || []);
-  else b.contents.unshift({ role: "user", parts: [앞] });
+  // 12/8c: 마지막 user 말 바로 앞에 — 기억·약속·안내문이 생성 직전에 읽히게 (지시문 칸에 있던 때와 같은 힘)
+  const 자료 = "[이번 턴 자료 — 지시문과 같은 무게로 따른다]\n" + rest + "\n\n[여기까지 자료. 아래는 이번 턴 입력]\n";
+  let 끝 = -1; for (let i = b.contents.length - 1; i >= 0; i--) { if (b.contents[i].role === "user") { 끝 = i; break; } }
+  if (끝 >= 0) { const ps = b.contents[끝].parts || []; if (ps.length && typeof ps[0].text === "string") ps[0].text = 자료 + ps[0].text; else ps.unshift({ text: 자료 }); b.contents[끝].parts = ps; }
+  else b.contents.push({ role: "user", parts: [{ text: 자료 }] });
   return JSON.stringify(b);
 }
 
