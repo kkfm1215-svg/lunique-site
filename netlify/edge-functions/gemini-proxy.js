@@ -266,6 +266,52 @@ function localToSSE(j, 스키마있음) {
   });
 }
 
+// ---------- 지시문 앞부분 저장해 두고 다시 쓰기 (12/8) ----------
+// 앱은 지시문을 두 조각으로 보낸다: [0] 공통본+언어 묶음(턴마다 같음), [1] 스토리·캐릭터 설정·히스토리·안내문(바뀜).
+// [0] 을 구글에 저장해 두면(15분, 쓰는 동안 연장) 그 부분 입력값이 10분의 1 이 된다.
+// 저장 비용은 1시간에 언어당 약 17원 — 한 시간에 4턴만 넘으면 이득. 무엇이든 실패하면 원래 본문 그대로 보낸다.
+const 캐시표 = new Map();
+async function lqHash(t) { const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))); return Array.from(d.slice(0, 16)).map((x) => x.toString(16).padStart(2, "0")).join(""); }
+async function lqCacheName(model, fixed, apiKey) {
+  const id = "lq-" + (await lqHash(model + "|" + fixed)); const now = Date.now();
+  const H = { "Content-Type": "application/json", "x-goog-api-key": apiKey };
+  const base = "https://generativelanguage.googleapis.com/v1beta/";
+  let e = 캐시표.get(id);
+  if (!e || e.exp - now < 60000) {
+    e = null;
+    try {
+      const r = await fetch(base + "cachedContents?pageSize=100", { headers: H });
+      if (r.ok) { const j = await r.json(); for (const c of (j.cachedContents || [])) { const x = Date.parse(c.expireTime); if (c.displayName === id && c.model === "models/" + model && x - now > 60000) { e = { name: c.name, exp: x }; break; } } }
+    } catch (err) { }
+    if (!e) {
+      const r = await fetch(base + "cachedContents", { method: "POST", headers: H, body: JSON.stringify({ model: "models/" + model, displayName: id, systemInstruction: { parts: [{ text: fixed }] }, ttl: "900s" }) });
+      if (!r.ok) { console.error("cache-create", r.status, (await r.text()).slice(0, 200)); return null; }
+      const c = await r.json(); e = { name: c.name, exp: Date.parse(c.expireTime) || now + 900000 };
+    }
+    캐시표.set(id, e);
+  }
+  if (e.exp - now < 300000) {   // 쓰는 동안은 연장
+    try { const r = await fetch(base + e.name + "?updateMask=ttl", { method: "PATCH", headers: H, body: JSON.stringify({ ttl: "900s" }) }); if (r.ok) { const c = await r.json(); e.exp = Date.parse(c.expireTime) || now + 900000; } } catch (err) { }
+  }
+  return e.name;
+}
+async function lqUseCache(bodyStr, model, apiKey) {
+  const b = JSON.parse(bodyStr);
+  const sys = b.system_instruction || b.systemInstruction;
+  if (!sys || !sys.parts || sys.parts.length !== 2 || b.tools || b.cachedContent) return null;
+  const fixed = String(sys.parts[0].text || ""), rest = String(sys.parts[1].text || "");
+  if (fixed.length < 8000) return null;
+  const name = await lqCacheName(model, fixed, apiKey);
+  if (!name) return null;
+  delete b.system_instruction; delete b.systemInstruction;
+  b.cachedContent = name;
+  b.contents = b.contents || [];
+  const 앞 = { text: rest + "\n\n(위는 이번 턴의 스토리·캐릭터 설정·히스토리·안내문이다. 지시문과 같은 무게로 따른다. 아래부터 대화 기록.)" };
+  if (b.contents.length && b.contents[0].role === "user") b.contents[0].parts = [앞].concat(b.contents[0].parts || []);
+  else b.contents.unshift({ role: "user", parts: [앞] });
+  return JSON.stringify(b);
+}
+
 // ---------- 본체 ----------
 export default async (request, context) => {
   const apiKey = Deno.env.get('GEMINI_API_KEY');
@@ -384,8 +430,12 @@ export default async (request, context) => {
     } catch (e) { /* 못 읽으면 그대로 */ }
   }
 
+  // ---- 지시문 앞부분 재사용 (12/8) ----
+  const 원래본문 = 보낼본문; let 캐시씀 = false;
+  if (!localBody) { try { const c = await lqUseCache(보낼본문, 쓸모델, apiKey); if (c) { 보낼본문 = c; 캐시씀 = true; } } catch (e) { console.error("cache", e && e.message); } }
+
   // ---- Gemini 중계 ----
-  const upstream = localBody ? { status: localStatus, body: localBody } : await fetch(
+  let upstream = localBody ? { status: localStatus, body: localBody } : await fetch(
     'https://generativelanguage.googleapis.com/v1beta/models/' + 쓸모델 + ':streamGenerateContent?alt=sse',
     {
       method: 'POST',
@@ -393,6 +443,11 @@ export default async (request, context) => {
       body: 보낼본문
     }
   );
+  // 저장본이 사라졌거나 거절되면 원래 본문으로 한 번 더 (12/8)
+  if (캐시씀 && upstream.status >= 400 && upstream.status < 500 && upstream.status !== 429) {
+    console.error("cache-fallback", upstream.status); 캐시표.clear();
+    upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + 쓸모델 + ":streamGenerateContent?alt=sse", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: 원래본문 });
+  }
 
   // Gemini가 시작조차 못 했으면(과부하·오류) 방금 차감을 되돌린다.
   if (upstream.status !== 200 && rollback) {
