@@ -22,11 +22,105 @@ const COST_PER_MESSAGE = 2;
 // ---------- 판정 (순수 함수 — 로컬에서 node로 단위 테스트한다) ----------
 // player: { coins, subCoins, subActive }
 // 반환: { mode: 'coin'|'blocked', fromSub?, fromOwn?, coinsAfter? }
-export function decideQuota(player, today) {
+// 12/8: cost 는 운영실에서 바꾼 대화 1번 값(config/coins.perMessage). 없거나 이상하면 COST_PER_MESSAGE.
+export function decideQuota(player, today, cost) {
+  const C = (Number.isInteger(cost) && cost >= 1 && cost <= 50) ? cost : COST_PER_MESSAGE;
   const sub = Math.max(0, player.subCoins || 0), own = Math.max(0, player.coins || 0);
-  if (sub + own < COST_PER_MESSAGE) return { mode: 'blocked' };
-  const fromSub = Math.min(sub, COST_PER_MESSAGE);
-  return { mode: 'coin', fromSub, fromOwn: COST_PER_MESSAGE - fromSub, coinsAfter: sub + own - COST_PER_MESSAGE };
+  if (sub + own < C) return { mode: 'blocked' };
+  const fromSub = Math.min(sub, C);
+  return { mode: 'coin', fromSub, fromOwn: C - fromSub, coinsAfter: sub + own - C, cost: C };
+}
+
+// ---------- 운영 장부 (12/8) — 순수 함수 부분 ----------
+// 대화 한 번마다 "어느 편·몇 번째 대화·언어·나라·관계 단계·사건·완결 여부·코인·원가"를 적는다. 대화 내용은 적지 않는다.
+// 앱이 X-LQ-Meta 머리말로 보낸다: {k:종류, s:편 id, t:몇 번째 대화, r:관계 단계(1~8), e:지난 사건 수, c:완결 1/0, l:언어}
+export const LEDGER_KINDS = ['chat', 'suggest', 'judge', 'diary', 'epilogue', 'refusal', 'langfix', 'qa', 'other'];
+export function parseMeta(raw) {
+  let m = {};
+  try { m = JSON.parse(decodeURIComponent(String(raw || ''))) || {}; } catch (e) { m = {}; }
+  if (typeof m !== 'object') m = {};
+  const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : 0; };
+  return {
+    k: LEDGER_KINDS.includes(m.k) ? m.k : 'other',
+    s: /^[A-Za-z0-9_-]{1,40}$/.test(String(m.s || '')) ? String(m.s) : '',
+    t: int(m.t, 0, 100000), r: int(m.r, 0, 8), e: int(m.e, 0, 99), c: m.c ? 1 : 0,
+    l: /^[a-z]{2}$/.test(String(m.l || '')) ? String(m.l) : ''
+  };
+}
+// 100만 토큰당 달러. 운영실에서 config/costs.prices 로 바꾼다(모델마다). cacheHour = 저장해 둔 지시문 100만 토큰을 1시간 두는 값.
+export const DEFAULT_PRICES = { models: { 'gemini-3.5-flash-lite': { in: 0.30, cached: 0.03, out: 2.50 } }, cacheHour: 1.00 };
+export function priceOf(model, prices) {
+  const P = (prices && prices.models) || DEFAULT_PRICES.models;
+  if (model === 'local') return { in: 0, cached: 0, out: 0 };
+  return P[model] || DEFAULT_PRICES.models[model] || P['gemini-3.5-flash-lite'] || DEFAULT_PRICES.models['gemini-3.5-flash-lite'];
+}
+// 원가(백만분의 1달러, 정수). 입력 토큰 중 저장본에서 읽은 몫(cached)은 싼 값, 나머지는 새 입력 값, 출력·생각 토큰은 출력 값.
+export function costMicro(model, u, prices) {
+  const p = priceOf(model, prices);
+  const prompt = Math.max(0, u.prompt || 0), cached = Math.min(prompt, Math.max(0, u.cached || 0));
+  const out = Math.max(0, u.out || 0) + Math.max(0, u.thoughts || 0);
+  return Math.round((prompt - cached) * p.in + cached * p.cached + out * p.out);
+}
+export function cacheMicro(tokSec, prices) {
+  const h = (prices && typeof prices.cacheHour === 'number') ? prices.cacheHour : DEFAULT_PRICES.cacheHour;
+  return Math.round(Math.max(0, tokSec || 0) / 3600 * h);
+}
+export const countryKey = (c) => { c = String(c || '').toUpperCase(); return /^[A-Z]{2}$/.test(c) ? c : 'XX'; };
+export const modelKey = (m) => (String(m || 'unknown').replace(/[^A-Za-z0-9]/g, '_').slice(0, 40) || 'unknown');
+export function flagsOf(text) {
+  const f = { safety: 0, coercion: 0, abuse: 0 };
+  try {
+    const j = JSON.parse(text);
+    const on = (v) => v === true || (typeof v === 'number' && v > 0) || (typeof v === 'string' && v.trim() !== '' && !/^(none|false|no|null|0|없음)$/i.test(v.trim()));
+    if (on(j.safety_flag)) f.safety = 1;
+    if (on(j.coercion_attempt)) f.coercion = 1;
+    if (on(j.abuse_flag)) f.abuse = 1;
+  } catch (e) { }
+  return f;
+}
+// 장부 쓰기 목록을 만든다(Firestore commit 의 writes). doc(path) → 문서 이름.
+// x = { uid, meta, country, model, usage, coins, ok, flags, cacheTokSec, prices, now, status }
+export function ledgerWrites(doc, x) {
+  const now = x.now || Date.now();
+  const day = new Date(now).toISOString().slice(0, 10);
+  const I = (n) => ({ integerValue: String(Math.round(n)) });
+  const S = (s) => ({ stringValue: String(s) });
+  const inc = (p, n) => ({ fieldPath: p, increment: I(n) });
+  const m = x.meta || parseMeta('');
+  const cc = countryKey(x.country), mk = modelKey(x.model), k = m.k;
+  if (x.status && x.status !== 200) {
+    return [{ transform: { document: doc('dailyStats/' + day), fieldTransforms: [inc('err.s' + x.status, 1), inc('k.' + k + '.err', 1)] } }];
+  }
+  const u = x.usage || {};
+  const cm = costMicro(x.model, u, x.prices);
+  const coins = Math.max(0, x.coins || 0);
+  const turn = k === 'chat' && x.ok;
+  const fl = x.flags || {};
+  const day_t = [inc('calls', 1), inc('cost', cm), inc('coins', coins),
+    inc('k.' + k + '.calls', 1), inc('k.' + k + '.cost', cm),
+    inc('m.' + mk + '.calls', 1), inc('m.' + mk + '.in', u.prompt || 0), inc('m.' + mk + '.cached', u.cached || 0), inc('m.' + mk + '.out', (u.out || 0) + (u.thoughts || 0)),
+    inc('c.' + cc + '.cost', cm), inc('c.' + cc + '.coins', coins)];
+  if (turn) day_t.push(inc('turns', 1), inc('c.' + cc + '.turns', 1));
+  if (!x.ok) day_t.push(inc('fail', 1), inc('k.' + k + '.fail', 1));
+  ['safety', 'coercion', 'abuse'].forEach((n) => { if (fl[n]) day_t.push(inc('flag.' + n, 1)); });
+  if (x.cacheTokSec > 0) { const ch = cacheMicro(x.cacheTokSec, x.prices); day_t.push(inc('cache.tokSec', x.cacheTokSec), inc('cache.cost', ch), inc('cost', ch), inc('k.cache.cost', ch)); }
+  const writes = [{ transform: { document: doc('dailyStats/' + day), fieldTransforms: day_t } }];
+  if (!x.uid) return writes;
+  const who = { uid: S(x.uid), country: S(cc) }; const mask = ['uid', 'country'];
+  if (m.l) { who.lang = S(m.l); mask.push('lang'); }
+  const uu = [inc('calls', 1), inc('costMicro', cm), inc('coins', coins),
+    { fieldPath: 'firstAt', minimum: I(now) }, { fieldPath: 'lastAt', maximum: I(now) },
+    { fieldPath: 'days', appendMissingElements: { values: [S(day)] } }];
+  if (turn) uu.push(inc('turns', 1));
+  writes.push({ update: { name: doc('userUsage/' + x.uid), fields: who }, updateMask: { fieldPaths: mask }, updateTransforms: uu });
+  if (m.s) {
+    const ts = [inc('coins', coins), inc('costMicro', cm), { fieldPath: 'firstAt', minimum: I(now) }, { fieldPath: 'lastAt', maximum: I(now) }];
+    if (turn) ts.push(inc('turnCount', 1), { fieldPath: 'maxTurn', maximum: I(m.t) }, { fieldPath: 'maxRel', maximum: I(m.r) }, { fieldPath: 'maxEvent', maximum: I(m.e) }, { fieldPath: 'done', maximum: I(m.c) });
+    ['safety', 'coercion', 'abuse'].forEach((n) => { if (fl[n]) ts.push(inc('flag_' + n, 1)); });
+    const sf = Object.assign({ storyId: S(m.s) }, who);
+    writes.push({ update: { name: doc('turnStats/' + x.uid + '__' + m.s), fields: sf }, updateMask: { fieldPaths: mask.concat(['storyId']) }, updateTransforms: ts });
+  }
+  return writes;
 }
 
 export function todayUTC() {
@@ -183,6 +277,48 @@ async function localAIConfig() {
   return c;
 }
 
+// 12/8: 운영실에서 바꾸는 숫자 두 문서 — config/coins(대화 1번 코인), config/costs(모델 단가). 1분 캐시.
+let ccCfg = null, ccAt = 0;
+async function coinConfig() {
+  if (ccCfg && Date.now() - ccAt < 60000) return ccCfg;
+  let c = { perMessage: COST_PER_MESSAGE };
+  try {
+    const f = ((await fsGet('config/coins')) || {}).fields || {};
+    const n = f.perMessage && parseInt(f.perMessage.integerValue, 10);
+    if (n >= 1 && n <= 50) c.perMessage = n;
+  } catch (e) { }
+  ccCfg = c; ccAt = Date.now();
+  return c;
+}
+let pcCfg = null, pcAt = 0;
+async function priceTable() {
+  if (pcCfg && Date.now() - pcAt < 60000) return pcCfg;
+  let p = DEFAULT_PRICES;
+  try {
+    const f = ((await fsGet('config/costs')) || {}).fields || {};
+    const num = (v) => v ? Number(v.doubleValue !== undefined ? v.doubleValue : v.integerValue) : NaN;
+    const models = {};
+    const mf = ((f.prices || {}).mapValue || {}).fields || {};
+    Object.keys(mf).forEach((name) => {
+      const x = (mf[name].mapValue || {}).fields || {};
+      const v = { in: num(x.in), cached: num(x.cached), out: num(x.out) };
+      if ([v.in, v.cached, v.out].every((n) => n >= 0 && n < 1000)) models[name] = v;
+    });
+    const ch = num(f.cacheHour);
+    p = { models: Object.assign({}, DEFAULT_PRICES.models, models), cacheHour: ch >= 0 && ch < 1000 ? ch : DEFAULT_PRICES.cacheHour };
+  } catch (e) { }
+  pcCfg = p; pcAt = Date.now();
+  return p;
+}
+let 캐시토큰초 = 0;   // 저장해 둔 지시문이 서 있던 양(토큰×초) — 다음 장부 한 줄에 실어 보낸다
+async function writeLedger(x) {
+  try {
+    x.prices = await priceTable();
+    x.cacheTokSec = 캐시토큰초; 캐시토큰초 = 0;
+    await fsCommit(ledgerWrites(fsDocName, x));
+  } catch (e) { console.error('ledger', e && e.message); }
+}
+
 // 제미나이 스키마(대문자 타입) → 표준 JSON 스키마(소문자)
 function toJsonSchema(s) {
   if (Array.isArray(s)) return s.map(toJsonSchema);
@@ -281,17 +417,18 @@ async function lqCacheName(model, fixed, apiKey) {
     e = null;
     try {
       const r = await fetch(base + "cachedContents?pageSize=100", { headers: H });
-      if (r.ok) { const j = await r.json(); for (const c of (j.cachedContents || [])) { const x = Date.parse(c.expireTime); if (c.displayName === id && c.model === "models/" + model && x - now > 60000) { e = { name: c.name, exp: x }; break; } } }
+      if (r.ok) { const j = await r.json(); for (const c of (j.cachedContents || [])) { const x = Date.parse(c.expireTime); if (c.displayName === id && c.model === "models/" + model && x - now > 60000) { e = { name: c.name, exp: x, tok: ((c.usageMetadata || {}).totalTokenCount) || 0 }; break; } } }
     } catch (err) { }
     if (!e) {
       const r = await fetch(base + "cachedContents", { method: "POST", headers: H, body: JSON.stringify({ model: "models/" + model, displayName: id, systemInstruction: { parts: [{ text: fixed }] }, ttl: "300s" }) });
       if (!r.ok) { console.error("cache-create", r.status, (await r.text()).slice(0, 200)); return null; }
-      const c = await r.json(); e = { name: c.name, exp: Date.parse(c.expireTime) || now + 300000 };
+      const c = await r.json(); e = { name: c.name, exp: Date.parse(c.expireTime) || now + 300000, tok: ((c.usageMetadata || {}).totalTokenCount) || Math.round(fixed.length / 2) };
+      캐시토큰초 += e.tok * Math.max(0, (e.exp - now) / 1000);   // 12/8 장부: 저장 요금
     }
     캐시표.set(id, e);
   }
   if (e.exp - now < 200000) {   // 쓰는 동안은 연장 (12/8b: 5분 저장)
-    try { const r = await fetch(base + e.name + "?updateMask=ttl", { method: "PATCH", headers: H, body: JSON.stringify({ ttl: "300s" }) }); if (r.ok) { const c = await r.json(); e.exp = Date.parse(c.expireTime) || now + 300000; } } catch (err) { }
+    try { const r = await fetch(base + e.name + "?updateMask=ttl", { method: "PATCH", headers: H, body: JSON.stringify({ ttl: "300s" }) }); if (r.ok) { const c = await r.json(); const old = e.exp; e.exp = Date.parse(c.expireTime) || now + 300000; 캐시토큰초 += (e.tok || Math.round(fixed.length / 2)) * Math.max(0, (e.exp - old) / 1000); } } catch (err) { }
   }
   return e.name;
 }
@@ -340,6 +477,10 @@ export default async (request, context) => {
   let quotaHeaders = {};
   let rollback = null;
   let userEmail = '';
+  let 장부uid = '', 낸코인 = 0;   // 12/8 운영 장부
+  const 장부meta = parseMeta(request.headers.get('x-lq-meta'));
+  let 나라 = '';
+  try { 나라 = (context && context.geo && context.geo.country && context.geo.country.code) || request.headers.get('x-country') || ''; } catch (e) { }
   if (!isSim) {
     const authHeader = request.headers.get('authorization') || '';
     const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
@@ -350,11 +491,12 @@ export default async (request, context) => {
       return new Response(JSON.stringify({ error: 'auth', message: '로그인이 필요해요.' }),
         { status: 401, headers: { 'Content-Type': 'application/json' } });
     }
+    장부uid = uid;
     let decision, player;
     try {
       const today = todayUTC();
       player = parsePlayerDoc(await fsGet('players/' + uid));
-      decision = decideQuota(player, today);
+      decision = decideQuota(player, today, (await coinConfig()).perMessage);
       // 113일차: 구글 심사용 계정 — 차감 없이 무제한. 화면에도 구독 중으로 보이게 처음 한 번 기록한다.
       if (userEmail && (await reviewerEmails()).includes(String(userEmail).toLowerCase())) {
         decision = { mode: 'subscription' };
@@ -367,6 +509,7 @@ export default async (request, context) => {
           { status: 402, headers: { 'Content-Type': 'application/json' } });
       }
       rollback = 무료요청 ? null : (await applyCharge(uid, decision, today)).rollback;
+      if (rollback && decision.mode === 'coin') 낸코인 = decision.cost || COST_PER_MESSAGE;
     } catch (e) {
       // 판정/차감 자체가 죽으면 유저를 막지 않는다 — 서버 장애로 게임까지 멈추는 게 더 나쁘다.
       // (이 경우 이번 한 턴은 차감 없이 나간다. Netlify 함수 로그에 남는다.)
@@ -456,27 +599,48 @@ export default async (request, context) => {
     try { await fsCommit(rollback); } catch (e) { console.error('rollback-error', e && e.message); }
     rollback = null;
   }
+  // 12/8 장부: 시작도 못 한 요청(429 지출 상한·과부하 등)은 날짜별 오류 수만 센다
+  const 장부쓰기 = (x) => {
+    const p = writeLedger(Object.assign({ uid: 장부uid, meta: 장부meta, country: 나라, model: localBody ? 'local' : 쓸모델 }, x));
+    try { if (context && typeof context.waitUntil === 'function') context.waitUntil(p); } catch (e) { }
+    return p;
+  };
+  if (upstream.status !== 200 && 장부uid) 장부쓰기({ status: upstream.status });
 
   // 72일차: 200을 받았어도 안전 필터에 막히면 **내용이 한 글자도 안 온다.**
   // 화면에서는 "이번 턴은 없던 것으로 한다"고 안내하는데 서버에서는 코인이 이미 빠진 뒤였다.
   // 그래서 흘려보내면서 본문이 왔는지 지켜보고, 끝까지 한 글자도 없으면 그때 되돌린다.
   // (중계는 그대로 통과시키므로 응답이 느려지지 않는다)
   let body = upstream.body;
-  if (upstream.status === 200 && rollback && body) {
+  // 12/8: 차감이 없던 요청(심사용 계정·막힌 장면 대사·대화 밖 호출)도 장부에 적으려고 흘려보내며 살핀다.
+  if (upstream.status === 200 && body && (rollback || 장부uid)) {
     const 되돌릴것 = rollback;
     rollback = null;
     let 글자옴 = false;
     let 모은본문 = '';          // 91일차: 대사가 실제로 있었는지 보려고 본문을 모아 둔다
     let 남은줄 = '';
     let 끝사유 = '';            // 112일차: 답이 왜 끝났나(STOP 이 아니면 안전장치 등으로 끊긴 것)
+    let 사용량 = null;          // 12/8 장부: 구글이 마지막 조각에 실어 주는 토큰 수
     const 디코더 = new TextDecoder();
     // 11/28: 답을 끝까지 못 받은 턴은 차감을 되돌린다(형균님 결정 — 끊긴 턴은 내지 않는다).
     //   ① 받는 쪽(이용자)이 도중에 끊김 ② 구글 쪽이 도중에 끊김 ③ 끝맺음 표시 없이 끝남 — 셋 다 되돌린다.
     //   앱은 이런 턴을 저장하지 않고 내 말도 지우므로, 되돌려 받아도 이야기는 한 줄도 나아가지 않는다(악용할 것이 없다).
-    let 정산함 = false;
+    let 정산함 = false, 장부함 = false;
+    const 장부한줄 = (ok) => {
+      if (장부함 || !장부uid) return null;
+      장부함 = true;
+      const um = 사용량 || {};
+      return 장부쓰기({
+        ok, coins: ok ? 낸코인 : 0,
+        usage: { prompt: um.promptTokenCount || 0, cached: um.cachedContentTokenCount || 0, out: um.candidatesTokenCount || 0, thoughts: um.thoughtsTokenCount || 0 },
+        flags: 장부meta.k === 'chat' ? flagsOf(모은본문) : null
+      });
+    };
     const 되돌리기 = async (왜) => {
       if (정산함) return;
       정산함 = true;
+      장부한줄(false);
+      if (!되돌릴것) return;
       try { await fsCommit(되돌릴것); console.log('rollback', 왜); } catch (e) { console.error('rollback-error', 왜, e && e.message); }
     };
     const 살핌 = (chunk) => {
@@ -498,6 +662,7 @@ export default async (request, context) => {
             for (const p of parts) if (typeof p.text === 'string') 모은본문 += p.text;
             const fr = ((j.candidates || [])[0] || {}).finishReason;
             if (fr) 끝사유 = fr;
+            if (j.usageMetadata) 사용량 = j.usageMetadata;
           }
         } catch (e) { /* 판정용일 뿐이다 — 여기서 터져도 중계는 이미 끝났다 */ }
     };
@@ -516,7 +681,7 @@ export default async (request, context) => {
         }
         if (!끝사유) 되돌릴까 = true;   // 11/28: 끝맺음 표시 없이 끝났다 — 도중에 끊긴 답
         if (되돌릴까) await 되돌리기('incomplete:' + (끝사유 || 'nofin'));
-        else 정산함 = true;
+        else { 정산함 = true; 장부한줄(true); }
     };
     const 리더 = body.getReader();
     body = new ReadableStream({
