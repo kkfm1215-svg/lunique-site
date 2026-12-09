@@ -164,9 +164,32 @@ function walletOf(doc) {
   const sub = f.subscription && f.subscription.mapValue && f.subscription.mapValue.fields;
   return { own: Math.max(0, numOf(f.coins)), sub: Math.max(0, numOf(sub && sub.coins)) };
 }
+// 12/8: 코인 숫자는 운영실에서 바꾼다(Firestore config/coins) — 다시 올리지 않아도 된다. 문서가 없거나 값이 이상하면 위 고정값.
+const SIGNUP_RULE_COINS = 50;    // 금고 규칙이 가입 때 허락하는 값(앱이 넣는다). 운영실 값과 다르면 첫 매일 코인 때 서버가 차이만큼 보탠다/뺀다
+const COIN_LIMITS = { daily: [0, 200], signup: [0, 1000], perMessage: [1, 50], subMonthly: [0, 10000], subCap: [0, 20000] };
+async function coinConfig() {
+  const c = { daily: DAILY_COINS, signup: SIGNUP_RULE_COINS, perMessage: 2, subMonthly: SUB_MONTHLY_COINS, subCap: SUB_COIN_CAP, signupFrom: 0 };
+  try {
+    const f = ((await fsGet('config/coins')) || {}).fields || {};
+    Object.keys(COIN_LIMITS).forEach((k) => { const v = f[k] ? numOf(f[k]) : NaN; if (f[k] && v >= COIN_LIMITS[k][0] && v <= COIN_LIMITS[k][1]) c[k] = v; });
+    if (c.subCap < c.subMonthly) c.subCap = c.subMonthly;
+    c.signupFrom = f.signupFrom ? numOf(f.signupFrom) : 0;
+  } catch (e) { }
+  return c;
+}
+const publicCfg = (c) => ({ daily: c.daily, signup: c.signup, perMessage: c.perMessage, subMonthly: c.subMonthly, subCap: c.subCap });
+// 가입 코인 맞추기: 운영실 값이 정해진 뒤(signupFrom 이후) 가입했고, 아직 맞춘 적 없고, 탈퇴했다 돌아온 사람이 아니면.
+function signupAdjust(fields, cfg, tombExists) {
+  if (!fields || fields.signupAdj || tombExists) return 0;
+  if (!fields.coins) return 0;                       // 가입 코인 없이 만들어진 문서(다시 가입한 사람 등)
+  const at = fields.consentAt ? numOf(fields.consentAt) : 0;
+  if (!cfg.signupFrom || at < cfg.signupFrom) return 0;
+  return cfg.signup - SIGNUP_RULE_COINS;
+}
 async function grantSubCoins(uid) {
+  const cfg = await coinConfig();
   const w = walletOf(await fsGet('players/' + uid));
-  const after = Math.min(SUB_COIN_CAP, w.sub + SUB_MONTHLY_COINS);
+  const after = Math.min(cfg.subCap, w.sub + cfg.subMonthly);
   const res = await fsCommit([{ update: { name: fsDoc('players/' + uid), fields: { subscription: { mapValue: { fields: { coins: fInt(after) } } } } }, updateMask: { fieldPaths: ['subscription.coins'] } }]);
   if (res.status !== 200) throw new Error('firestore-subcoins: ' + JSON.stringify(res.body).slice(0, 300));
   return after;
@@ -205,6 +228,17 @@ exports.handler = async (event) => {
         if (uid) await setSubscription(uid, false, subId);
       }
       return ok({ received: true });
+    }
+
+    // ===== 12/8: 로그인 없이 되는 두 가지 =====
+    // coin-config: 앱이 화면에 보여 줄 코인 숫자(매일·가입·대화 1번·구독). 운영실이 바꾼 값.
+    if (action === 'coin-config') return ok(publicCfg(await coinConfig()));
+    // visit: 앱을 연 기기 수(하루 한 번, 앱이 기억해 두고 보낸다). 나라별 방문 → 가입률 계산용. 사람 정보는 없다.
+    if (action === 'visit') {
+      const cc = String((event.headers && (event.headers['x-country'] || event.headers['X-Country'])) || '').slice(0, 2).toUpperCase().replace(/[^A-Z]/g, '') || 'XX';
+      const day = new Date().toISOString().slice(0, 10);
+      try { await fsCommit([{ transform: { document: fsDoc('dailyStats/' + day), fieldTransforms: [{ fieldPath: 'visit.all', increment: fInt(1) }, { fieldPath: 'visit.' + cc, increment: fInt(1) }] } }]); } catch (e) { }
+      return ok({ ok: true });
     }
 
     // ===== 이하 유저 요청 — Firebase 로그인 토큰 필수 =====
@@ -307,15 +341,35 @@ exports.handler = async (event) => {
       const last = (doc.fields.freeMsgDate && doc.fields.freeMsgDate.stringValue) || '';
       // 12/2: 접속한 나라(두 글자) — Netlify 가 붙여 주는 머리말. 숫자판의 나라별 표에만 쓴다.
       const country = String((event.headers && (event.headers['x-country'] || event.headers['X-Country'])) || '').slice(0, 2).toUpperCase().replace(/[^A-Z]/g, '');
-      if (last === today) return ok({ granted: 0, coins: w.own + w.sub, reason: 'already' });
+      const cfg = await coinConfig();   // 12/8: 운영실 값
+      if (last === today) return ok({ granted: 0, coins: w.own + w.sub, reason: 'already', cfg: publicCfg(cfg) });
+      // 12/8: 가입 코인 맞추기(한 번만). 빼는 쪽은 가진 코인 아래로 내려가지 않게.
+      let adj = 0;
+      if (!doc.fields.signupAdj && cfg.signupFrom) {
+        let tomb = false;
+        try { tomb = !!(await fsGet('deletedPlayers/' + uid)); } catch (e) { }
+        adj = signupAdjust(doc.fields, cfg, tomb);
+        if (adj < 0) adj = Math.max(adj, -w.own);
+      }
+      const fields = { freeMsgDate: fStr(today), country: fStr(country) };
+      const mask = country ? ['freeMsgDate', 'country'] : ['freeMsgDate'];
+      if (adj !== 0) { fields.signupAdj = fInt(adj); mask.push('signupAdj'); }
       const res = await fsCommit([{
-        update: { name: fsDoc('players/' + uid), fields: { freeMsgDate: fStr(today), country: fStr(country) } },
-        updateMask: { fieldPaths: country ? ['freeMsgDate', 'country'] : ['freeMsgDate'] },
-        updateTransforms: [{ fieldPath: 'coins', increment: fInt(DAILY_COINS) }],
+        update: { name: fsDoc('players/' + uid), fields },
+        updateMask: { fieldPaths: mask },
+        updateTransforms: [{ fieldPath: 'coins', increment: fInt(cfg.daily + adj) }],
         currentDocument: { updateTime: doc.updateTime }
       }]);
-      if (res.status !== 200) return ok({ granted: 0, coins: w.own + w.sub, reason: 'retry' });
-      return ok({ granted: DAILY_COINS, coins: w.own + w.sub + DAILY_COINS });
+      if (res.status !== 200) return ok({ granted: 0, coins: w.own + w.sub, reason: 'retry', cfg: publicCfg(cfg) });
+      // 12/8 장부(실패해도 코인과 무관): 이 사람이 온 날(세계 표준시) + 나라별 오늘 온 사람 수
+      try {
+        await fsCommit([
+          { update: { name: fsDoc('userUsage/' + uid), fields: { uid: fStr(uid), country: fStr(country || 'XX') } }, updateMask: { fieldPaths: ['uid', 'country'] },
+            updateTransforms: [{ fieldPath: 'days', appendMissingElements: { values: [fStr(today)] } }] },
+          { transform: { document: fsDoc('dailyStats/' + today), fieldTransforms: [{ fieldPath: 'active.all', increment: fInt(1) }, { fieldPath: 'active.' + (country || 'XX'), increment: fInt(1) }] } }
+        ]);
+      } catch (e) { }
+      return ok({ granted: cfg.daily, signupAdj: adj, coins: w.own + w.sub + cfg.daily + adj, cfg: publicCfg(cfg) });
     }
 
     // ===== 테스트용 코인 받기 (68일차, 형균님 요청 — 지인 테스트 기간 한정) =====
