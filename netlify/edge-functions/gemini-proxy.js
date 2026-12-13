@@ -14,10 +14,12 @@
 //   FIREBASE_SA_B64       (기존) Firebase 서비스 계정 JSON(base64) — Firestore 서버 권한
 //   SIM_KEY               (신규) 로컬 QA 시뮬레이터 전용 통행 키. 미설정이면 우회 자체가 꺼진다.
 //
-// index.html과 반드시 일치해야 하는 값: COST_PER_MESSAGE=2
+// index.html과 반드시 일치해야 하는 값: COST_PER_MESSAGE=2, COST_PER_SUGGEST=3(index.html COST_SUGGEST)
 // 12/2: 매일 무료 10번을 없앴다. 대화는 모두 코인으로 낸다(매일 코인은 /api/pay 의 daily-claim 이 준다).
 // 코인 주머니는 둘: subscription.coins(구독으로 받은 것, 먼저 쓴다) + coins(산 것·무료로 받은 것).
 const COST_PER_MESSAGE = 2;
+// 12/14: 대사 추천(세 갈래 코치) 한 번. 고른 문장을 보낼 때는 대화 값이 따로 든다. index.html COST_SUGGEST 와 같아야 한다.
+const COST_PER_SUGGEST = 3;
 
 // ---------- 판정 (순수 함수 — 로컬에서 node로 단위 테스트한다) ----------
 // player: { coins, subCoins, subActive }
@@ -35,6 +37,16 @@ export function decideQuota(player, today, cost) {
 // 대화 한 번마다 "어느 편·몇 번째 대화·언어·나라·관계 단계·사건·완결 여부·코인·원가"를 적는다. 대화 내용은 적지 않는다.
 // 앱이 X-LQ-Meta 머리말로 보낸다: {k:종류, s:편 id, t:몇 번째 대화, r:관계 단계(1~8), e:지난 사건 수, c:완결 1/0, l:언어}
 export const LEDGER_KINDS = ['chat', 'suggest', 'judge', 'diary', 'epilogue', 'refusal', 'langfix', 'qa', 'other'];
+// 12/14: 대사 추천 요청인가 — 마지막 이용자 칸이 "유저 입력: [[SUGGEST_ONLY]]" 로 시작하거나 머리말 종류가 suggest.
+export function isSuggestRequest(meta, bodyText) {
+  if (meta && meta.k === 'suggest') return true;
+  try {
+    const j = JSON.parse(String(bodyText || ''));
+    const c = Array.isArray(j.contents) ? j.contents : [];
+    const last = c[c.length - 1];
+    return !!(last && last.role === 'user' && Array.isArray(last.parts) && last.parts.some((p) => p && typeof p.text === 'string' && p.text.indexOf('유저 입력: [[SUGGEST_ONLY]]') >= 0));
+  } catch (e) { return false; }
+}
 export function parseMeta(raw) {
   let m = {};
   try { m = JSON.parse(decodeURIComponent(String(raw || ''))) || {}; } catch (e) { m = {}; }
@@ -281,11 +293,13 @@ async function localAIConfig() {
 let ccCfg = null, ccAt = 0;
 async function coinConfig() {
   if (ccCfg && Date.now() - ccAt < 60000) return ccCfg;
-  let c = { perMessage: COST_PER_MESSAGE };
+  let c = { perMessage: COST_PER_MESSAGE, perSuggest: COST_PER_SUGGEST };
   try {
     const f = ((await fsGet('config/coins')) || {}).fields || {};
     const n = f.perMessage && parseInt(f.perMessage.integerValue, 10);
     if (n >= 1 && n <= 50) c.perMessage = n;
+    const ns = f.perSuggest && parseInt(f.perSuggest.integerValue, 10);   // 12/14
+    if (ns >= 1 && ns <= 50) c.perSuggest = ns;
   } catch (e) { }
   ccCfg = c; ccAt = Date.now();
   return c;
@@ -496,7 +510,8 @@ export default async (request, context) => {
     try {
       const today = todayUTC();
       player = parsePlayerDoc(await fsGet('players/' + uid));
-      decision = decideQuota(player, today, (await coinConfig()).perMessage);
+      const __cc = await coinConfig();   // 12/14: 대사 추천은 perSuggest(3), 그 밖은 perMessage(2)
+      decision = decideQuota(player, today, isSuggestRequest(장부meta, requestBody) ? __cc.perSuggest : __cc.perMessage);
       // 113일차: 구글 심사용 계정 — 차감 없이 무제한. 화면에도 구독 중으로 보이게 처음 한 번 기록한다.
       if (userEmail && (await reviewerEmails()).includes(String(userEmail).toLowerCase())) {
         decision = { mode: 'subscription' };
