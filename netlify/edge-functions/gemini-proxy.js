@@ -1276,8 +1276,10 @@ export function diLangCheck(lang, text, names) {
   const hangul = dtCnt(t, DT_HANGUL), kana = dtCnt(t, DT_KANA), han = dtCnt(t, DT_HAN), latin = dtCnt(t, DT_LATIN);
   const letters = hangul + kana + han + latin;
   const r = (ok, why) => ({ ok, why: ok ? '' : why, n: letters, short: letters < 12 });
+  if (/main_story|_cleared|now_state|inner_voice|scene_heading|days_passed/.test(t) || (lang !== 'en' && lang !== 'de' && lang !== 'fr' && lang !== 'es' && /(^|[^A-Za-z])(true|false|null)([^A-Za-z]|$)/.test(t))) return r(false, 'meta');   // 12/17 응답 틀 낱말이 본문에
   if (lang === 'ko') {
     if (kana >= 3) return r(false, 'kana');
+    if (han >= 2) return r(false, 'han');   // 12/17 "그数字를" — 한국어 본문에 한자가 섞임
     if (letters >= 20 && hangul < letters * 0.4) return r(false, 'not-korean');
     return r(true);
   }
@@ -1415,6 +1417,39 @@ export function diLangHint(lang) {
 }
 export const DI_PARSE_HINT = '\n\n[형식 다시 쓰기 — 서버] 방금 답이 출력 형식(JSON)을 지키지 못했다. 같은 장면을 처음부터 다시 쓴다. 정해진 JSON 하나만 쓰고, beats 에 대사를 하나 이상 넣는다.';
 
+// ---- 12/17 부가 부탁(판정·연표 접기·요약 등) ----
+// 이야기 턴은 응답 틀에 beats 가 있다. 없으면 부가 부탁 — 스트림 아닌 한 번 부르기, JSON 이 필요하면 JSON 인지만 본다.
+export function diIsTurnReq(g) {
+  const s = ((g && g.generationConfig) || {}).responseSchema;
+  return !!(s && s.properties && s.properties.beats);
+}
+export function diSideText(t, needJson) {
+  let s = String(t || '').trim();
+  const f = s.match(/^```[a-zA-Z]*\s*([\s\S]*?)\s*```$/);
+  if (f) s = f[1].trim();
+  if (!needJson) return s ? s : null;
+  try { JSON.parse(s); return s; } catch (e) { }
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a >= 0 && b > a) { const m = s.slice(a, b + 1); try { JSON.parse(m); return m; } catch (e) { } }
+  return null;
+}
+export const DI_SIDE_HINT = '\n\n[형식 다시 쓰기 — 서버] 방금 답이 정해진 JSON 하나가 아니었다. 앞뒤 설명·코드 울타리 없이 정해진 JSON 하나만 쓴다.';
+export async function diSideCall(g, o, ev) {
+  if (!o.callOnce) return { status: 502, body: null, fallback: 'side' };
+  const gc = g.generationConfig || {};
+  const needJson = !!(gc.responseSchema || gc.responseMimeType === 'application/json');
+  // 제미나이 기준으로 잡은 짧은 글자 수(예: 판정 120)는 딥시크에선 한글이 잘린다 — 바닥을 1024 로
+  const gx = Object.assign({}, g, { generationConfig: Object.assign({}, gc, { maxOutputTokens: Math.max(gc.maxOutputTokens || 0, 1024) }) });
+  for (let n = 1; n <= 2; n++) {
+    const r = await o.callOnce(n === 1 ? gx : diWithHint(gx, DI_SIDE_HINT));
+    if (!r) return { status: 502, body: null, fallback: 'side-net' };
+    const s = diSideText(r.text, needJson);
+    if (s !== null) { ev({ kind: 'side', n }); return { status: 200, body: diTextToGemini(s, 'STOP', r.usage || null), side: true }; }
+    if (n === 1) ev({ kind: 'retry', why: 'side-parse' });
+  }
+  return { status: 502, body: null, fallback: 'side-parse' };
+}
+
 // ---- 한 턴 ----
 // o: { lang, castNames, safety(bool), mode, names(실존 인물 더하기), firstByteMs, primeMs, idleMs, fixKo(bool), langCheck(bool), suggest(bool),
 //      openStream: async (gx, { timeoutMs }) => ({ ok, status, body /*DeepInfra SSE*/ }),
@@ -1428,6 +1463,7 @@ export async function diTurn(g, o) {
   const cast = o.castNames || diNamesOf(g);
   const firstByteMs = o.firstByteMs || 20000;
   const schema = (g.generationConfig || {}).responseSchema || null;
+  if (!diIsTurnReq(g)) return diSideCall(g, o, ev);   // 12/17: 판정·요약 등 부가 부탁은 이야기 턴 검사(beats·언어·안전 둑)를 건너뛴다
   let g2 = g, c = null;
   const fb = (kind) => JSON.stringify(diFallbackReply(schema, { lang, kind, speaker: diSpeakerOf(g), coercion: !!(c && c.coercion) }));
   if (o.safety !== false) {
