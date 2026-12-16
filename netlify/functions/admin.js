@@ -103,6 +103,13 @@ const V = (f) => f === undefined ? undefined
   : f.doubleValue !== undefined ? f.doubleValue
   : f.stringValue !== undefined ? f.stringValue
   : f.booleanValue !== undefined ? f.booleanValue : undefined;
+// 12/15: 장부 하루치에서 딥시크·제미나이 몫 나누기. m.<모델>.calls/.cost(12/15부터), fb.n·fb.r.<이유>, ds.retry
+function aiSplit(f) {
+  const m = (f && f.m) || {}; let ds = 0, gm = 0, gmCost = 0, any = false;
+  Object.keys(m).forEach((k) => { const x = m[k] || {}; if (/^deepseek/i.test(k)) ds += x.calls || 0; else if (/^gemini/i.test(k)) { gm += x.calls || 0; if (x.cost !== undefined) { any = true; gmCost += x.cost || 0; } } else if (x.cost !== undefined) any = true; });
+  const fb = (f && f.fb) || {};
+  return { ds, gm, gmCost: any ? gmCost : ((f && f.cost) || 0), fb: fb.n || 0, fbR: fb.r || {}, dsRetry: ((f && f.ds) || {}).retry || 0 };
+}
 // 12/8: 안쪽 칸까지 통째로 읽기·쓰기
 function dec(f) {
   if (!f || typeof f !== 'object') return undefined;
@@ -150,8 +157,9 @@ async function writeLog(by, action, uid, detail) {
 }
 
 // ---------- 12/8 설정값 ----------
-const COIN_DEFAULTS = { daily: 10, signup: 50, perMessage: 2, subMonthly: 1400, subCap: 2800 };
-const COIN_LIMITS = { daily: [0, 200], signup: [0, 1000], perMessage: [1, 50], subMonthly: [0, 10000], subCap: [0, 20000] };
+const SIGNUP_GIFT_FROM = Date.UTC(2026, 11, 13, 15, 0, 0);   // 12/14 00:00 한국 시각 — 환영 선물 100 결정. 이 전 가입자·이 전에 저장된 운영실 가입 값은 옛 정책(소급 지급 없음)
+const COIN_DEFAULTS = { signup: 100, perMessage: 2, subMonthly: 1400, subCap: 2800 };
+const COIN_LIMITS = { signup: [0, 1000], perMessage: [1, 50], subMonthly: [0, 10000], subCap: [0, 20000] };
 const COST_DEFAULTS = {
   prices: { 'gemini-3.5-flash-lite': { in: 0.30, cached: 0.03, out: 2.50 } },   // 100만 토큰당 달러 — 대화 서버와 같은 기본값
   cacheHour: 1.00, krw: 1380, feeRate: 0.15, vatRate: 0.10, capKrw: 100000, deploys: {}
@@ -160,7 +168,9 @@ async function readConfig() {
   const c = Object.assign({}, COIN_DEFAULTS), k = JSON.parse(JSON.stringify(COST_DEFAULTS));
   const fc = dec({ mapValue: { fields: ((await fsGet('config/coins')) || {}).fields || {} } }) || {};
   Object.keys(COIN_LIMITS).forEach((n) => { if (typeof fc[n] === 'number') c[n] = fc[n]; });
-  c.signupFrom = fc.signupFrom || 0; c.updatedAt = fc.updatedAt || '';
+  c.updatedAt = fc.updatedAt || '';
+  if ((Date.parse(c.updatedAt) || 0) < SIGNUP_GIFT_FROM) { c.signup = COIN_DEFAULTS.signup; c.signupFrom = SIGNUP_GIFT_FROM; }   // 12/14 결정 전 저장분은 무시(서버 paypal.js 와 같게)
+  else c.signupFrom = Math.max(SIGNUP_GIFT_FROM, fc.signupFrom || 0);
   const fk = dec({ mapValue: { fields: ((await fsGet('config/costs')) || {}).fields || {} } }) || {};
   ['cacheHour', 'krw', 'feeRate', 'vatRate', 'capKrw'].forEach((n) => { if (typeof fk[n] === 'number') k[n] = fk[n]; });
   if (fk.prices && typeof fk.prices === 'object') Object.assign(k.prices, fk.prices);
@@ -390,6 +400,48 @@ exports.handler = async (event) => {
     if (!w.ok) return bad(502, '저장 실패: ' + (await w.text()).slice(0, 150));
     await writeLog(admin.email, on ? '무검열 스위치 켬' : '무검열 스위치 끔', '', on ? (everyone ? '모든 사용자' : emails.join(', ')) + (appToo ? ' · 앱 포함' : '') : '');   // 12/8 운영 기록
     return ok({ enabled: on, url: on ? url : '', emails, everyone: on && everyone, appToo: on && appToo });
+  }
+
+  // ===== 12/15: 대화 AI 스위치 — 대화 서버(gemini-proxy)가 config/chatAI 를 1분마다 읽는다(다시 배포 안 함) =====
+  // main: deepseek(기본)|gemini · fallback: gemini(기본)|none · model · emails(시험 계정만, 비우면 모두) · appToo · firstByteMs · safety·fixKo·langCheck on|off
+  if (req.action === 'getChatAI' || req.action === 'setChatAI') {
+    const base = 'https://firestore.googleapis.com/v1/projects/' + sa().project_id + '/databases/(default)/documents/config/chatAI';
+    const tok = await googleToken();
+    const H = { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
+    const read = (f) => {
+      const s = (v, d) => (v && typeof v.stringValue === 'string') ? v.stringValue : d;
+      const n = (v, d) => v && v.integerValue !== undefined ? parseInt(v.integerValue, 10) : d;
+      return { main: s(f.main, 'deepseek') === 'gemini' ? 'gemini' : 'deepseek', fallback: s(f.fallback, 'gemini') === 'none' ? 'none' : 'gemini',
+        model: s(f.model, ''), emails: (((f.emails || {}).arrayValue || {}).values || []).map((v) => v.stringValue || ''),
+        appToo: !(f.appToo && f.appToo.booleanValue === false), firstByteMs: n(f.firstByteMs, 20000),
+        safety: s(f.safety, 'on') === 'off' ? 'off' : 'on', fixKo: s(f.fixKo, 'on') === 'off' ? 'off' : 'on', langCheck: s(f.langCheck, 'on') === 'off' ? 'off' : 'on',
+        updatedAt: s(f.updatedAt, '') };
+    };
+    if (req.action === 'getChatAI') {
+      const r = await fetch(base, { headers: H });
+      if (r.status === 404) return ok(read({}));
+      if (!r.ok) return bad(502, '읽기 실패 ' + r.status);
+      return ok(read((await r.json()).fields || {}));
+    }
+    const main = req.main === 'gemini' ? 'gemini' : 'deepseek', fallback = req.fallback === 'none' ? 'none' : 'gemini';
+    const model = String(req.model || '').trim();
+    if (model && !/^[A-Za-z0-9._\/-]{3,80}$/.test(model)) return bad(400, '모델 이름이 이상합니다');
+    const fbm = parseInt(req.firstByteMs, 10);
+    const firstByteMs = fbm >= 5000 && fbm <= 60000 ? fbm : 20000;
+    const emails = (Array.isArray(req.emails) ? req.emails : []).map((x) => String(x).trim().toLowerCase()).filter((x) => x.indexOf('@') > 0).slice(0, 20);
+    const onoff = (x) => x === 'off' ? 'off' : 'on';
+    const v = { main, fallback, model, emails, appToo: req.appToo !== false, firstByteMs, safety: onoff(req.safety), fixKo: onoff(req.fixKo), langCheck: onoff(req.langCheck) };
+    const body = { fields: {
+      main: { stringValue: v.main }, fallback: { stringValue: v.fallback }, model: { stringValue: v.model },
+      emails: { arrayValue: { values: v.emails.map((e) => ({ stringValue: e })) } }, appToo: { booleanValue: v.appToo }, firstByteMs: { integerValue: String(v.firstByteMs) },
+      safety: { stringValue: v.safety }, fixKo: { stringValue: v.fixKo }, langCheck: { stringValue: v.langCheck },
+      updatedAt: { stringValue: new Date().toISOString() }
+    } };
+    const mask = Object.keys(body.fields).map((k) => 'updateMask.fieldPaths=' + k).join('&');   // safetyNames·guardModel 등 다른 칸은 그대로 둔다
+    const w = await fetch(base + '?' + mask, { method: 'PATCH', headers: H, body: JSON.stringify(body) });
+    if (!w.ok) return bad(502, '저장 실패: ' + (await w.text()).slice(0, 150));
+    await writeLog(admin.email, '대화 AI 설정 바꿈', '', '주 ' + v.main + ' · 보조 ' + v.fallback + (v.emails.length ? ' · 시험 계정 ' + v.emails.length + '개' : '') + (v.safety === 'off' ? ' · 안전 둑 끔' : ''));
+    return ok(Object.assign(v, { updatedAt: body.fields.updatedAt.stringValue }));
   }
 
   // ===== 113일차: 구글 심사용 계정 목록 — 대화 서버가 config/reviewers 를 보고 차감하지 않는다 =====
@@ -806,13 +858,14 @@ exports.handler = async (event) => {
     const cfgC = (await readConfig()).costs;
     const lDays = []; for (let i = 0; i < 8; i++) lDays.push(dayOf(now - i * 86400000));
     const lDocs = await fsBatchGet(lDays.map(x => 'dailyStats/' + x));
-    const ledgerDaily = lDays.map(day => { const f = dec({ mapValue: { fields: ((lDocs['dailyStats/' + day] || {}).fields) || {} } }) || {}; return { day, turns: f.turns || 0, calls: f.calls || 0, fail: f.fail || 0, costUsd: (f.cost || 0) / 1e6 }; });
+    const ledgerDaily = lDays.map(day => { const f = dec({ mapValue: { fields: ((lDocs['dailyStats/' + day] || {}).fields) || {} } }) || {}; const ai = aiSplit(f); return { day, turns: f.turns || 0, calls: f.calls || 0, fail: f.fail || 0, costUsd: (f.cost || 0) / 1e6, ds: ai.ds, gm: ai.gm, fb: ai.fb, fbR: ai.fbR, dsRetry: ai.dsRetry }; });
     const lw = ledgerDaily.slice(0, 7).reduce((a, d) => ({ turns: a.turns + d.turns, calls: a.calls + d.calls, costUsd: a.costUsd + d.costUsd }), { turns: 0, calls: 0, costUsd: 0 });
     const ledger = { daily: ledgerDaily.slice().reverse(), todayCostUsd: ledgerDaily[0].costUsd, todayTurns: ledgerDaily[0].turns, week7CostUsd: lw.costUsd, week7Turns: lw.turns, week7Calls: lw.calls, krw: cfgC.krw };
     // 12/8 C6: 이번 달(세계 표준시) 장부 원가가 지출 상한의 80%를 넘으면 요약 맨 위에 경고
     const month = dayOf(now).slice(0, 7), mDays = []; for (let i = 1; i <= 31; i++) { const dd = month + '-' + String(i).padStart(2, '0'); if (dd <= dayOf(now)) mDays.push(dd); }
     const mDocs = await fsBatchGet(mDays.map(x => 'dailyStats/' + x));
-    let mMicro = 0; Object.keys(mDocs).forEach(k => { mMicro += V((mDocs[k].fields || {}).cost) || 0; });
+    // 12/15: 딥시크로 바꾼 뒤엔 제미나이 몫만 센다(모델별 원가 m.<모델>.cost 가 있는 날). 그 전 날은 전체(그땐 전부 제미나이).
+    let mMicro = 0; Object.keys(mDocs).forEach(k => { const f = dec({ mapValue: { fields: mDocs[k].fields || {} } }) || {}; mMicro += aiSplit(f).gmCost; });
     const mKrw = mMicro / 1e6 * cfgC.krw;
     const cap = { month, costKrw: mKrw, capKrw: cfgC.capKrw, ratio: cfgC.capKrw ? mKrw / cfgC.capKrw : null, warn: !!(cfgC.capKrw && mKrw >= cfgC.capKrw * 0.8) };
     return ok({ at: now, totals: { players: totalPlayers, activeToday, newThisWeek, genders }, stories, funnel: F, groups, ledger, cap,
@@ -821,4 +874,4 @@ exports.handler = async (event) => {
     return bad(500, String(e && e.message || e).slice(0, 200));
   }
 };
-module.exports._test = { storyAgg, kpiAgg, stopBucket, maskUid, enc, dec };   // 12/8 시험용
+module.exports._test = { storyAgg, kpiAgg, stopBucket, maskUid, enc, dec, aiSplit };   // 12/8 시험용

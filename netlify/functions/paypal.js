@@ -51,7 +51,10 @@ async function pp(method, path, body) {
 }
 
 // ---------- Firebase: 로그인 토큰 → uid ----------
-async function verifyUser(idToken) {
+// 12/14: 운영자 — 운영실(admin.js)과 같은 목록. 테스트 코인·시험 구독 켜기는 이 계정만 쓴다(둘을 바꿀 때는 함께 바꾼다).
+const ADMIN_EMAILS = ['kkfm1215@gmail.com'];
+async function verifyUser(idToken) { const u = await verifyUserFull(idToken); return u ? u.uid : null; }
+async function verifyUserFull(idToken) {
   if (!idToken) return null;
   const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + process.env.FIREBASE_WEB_API_KEY, {
     method: 'POST',
@@ -60,7 +63,7 @@ async function verifyUser(idToken) {
   });
   const j = await r.json();
   const u = j.users && j.users[0];
-  return u ? u.localId : null;
+  return u ? { uid: u.localId, email: u.email || '' } : null;
 }
 
 // ---------- Firestore (서비스 계정으로 서버 전용 쓰기) ----------
@@ -154,7 +157,7 @@ async function setSubscription(uid, active, subId) {
 }
 
 // ---------- 12/2 코인 통일 ----------
-const DAILY_COINS = 10;          // 접속한 날 한 번(세계 표준시 기준). index.html 의 DAILY_COINS 와 같아야 한다
+// 12/14 매일 코인은 없앴다(형균님 결정: 처음 들어왔을 때 한 번만). 환영 선물은 아래 가입 코인 맞추기 길로만 준다.
 const SUB_MONTHLY_COINS = 1400;  // 구독 한 달 치
 const SUB_COIN_CAP = 2800;       // 구독 코인은 두 달 치까지만 쌓인다
 const SPEND_ALLOWED = [1, 2, 20, 30, 60, 80, 90, 120, 150, 200, 300];  // 되돌리기·속마음 1(12/2, 전 2) / 되살리기 30 / 일기책 200 / 선물 20~300
@@ -165,23 +168,28 @@ function walletOf(doc) {
   return { own: Math.max(0, numOf(f.coins)), sub: Math.max(0, numOf(sub && sub.coins)) };
 }
 // 12/8: 코인 숫자는 운영실에서 바꾼다(Firestore config/coins) — 다시 올리지 않아도 된다. 문서가 없거나 값이 이상하면 위 고정값.
-const SIGNUP_RULE_COINS = 50;    // 금고 규칙이 가입 때 허락하는 값(앱이 넣는다). 운영실 값과 다르면 첫 매일 코인 때 서버가 차이만큼 보탠다/뺀다
-const COIN_LIMITS = { daily: [0, 200], signup: [0, 1000], perMessage: [1, 50], subMonthly: [0, 10000], subCap: [0, 20000] };
+const SIGNUP_COINS_DEFAULT = 100; // 12/14 환영 선물 100코인(형균님 결정) — 운영실에서 값을 안 바꿔도 100
+const SIGNUP_GIFT_FROM = Date.UTC(2026, 11, 13, 15, 0, 0);   // 12/14 00:00 한국 시각 — 환영 선물 100 결정. 이 전 가입자·이 전에 저장된 운영실 가입 값은 옛 정책(소급 지급 없음)
+const SIGNUP_RULE_COINS = 50;    // 금고 규칙이 가입 때 허락하는 값(앱이 넣는다). 운영실 값과 다르면 첫 접속(visit-claim) 때 서버가 차이만큼 보탠다/뺀다(한 번만 — 환영 선물 통로)
+const COIN_LIMITS = { signup: [0, 1000], perMessage: [1, 50], subMonthly: [0, 10000], subCap: [0, 20000] };
 async function coinConfig() {
-  const c = { daily: DAILY_COINS, signup: SIGNUP_RULE_COINS, perMessage: 2, subMonthly: SUB_MONTHLY_COINS, subCap: SUB_COIN_CAP, signupFrom: 0 };
+  const c = { signup: SIGNUP_COINS_DEFAULT, perMessage: 2, subMonthly: SUB_MONTHLY_COINS, subCap: SUB_COIN_CAP, signupFrom: SIGNUP_GIFT_FROM };
   try {
     const f = ((await fsGet('config/coins')) || {}).fields || {};
     Object.keys(COIN_LIMITS).forEach((k) => { const v = f[k] ? numOf(f[k]) : NaN; if (f[k] && v >= COIN_LIMITS[k][0] && v <= COIN_LIMITS[k][1]) c[k] = v; });
     if (c.subCap < c.subMonthly) c.subCap = c.subMonthly;
-    c.signupFrom = f.signupFrom ? numOf(f.signupFrom) : 0;
+    const savedAt = Date.parse((f.updatedAt && f.updatedAt.stringValue) || '') || 0;
+    if (savedAt < SIGNUP_GIFT_FROM) { c.signup = SIGNUP_COINS_DEFAULT; c.signupFrom = SIGNUP_GIFT_FROM; }   // 12/14 결정 전에 저장된 운영실 가입 값은 무시
+    else c.signupFrom = Math.max(SIGNUP_GIFT_FROM, f.signupFrom ? numOf(f.signupFrom) : 0);
   } catch (e) { }
   return c;
 }
-const publicCfg = (c) => ({ daily: c.daily, signup: c.signup, perMessage: c.perMessage, subMonthly: c.subMonthly, subCap: c.subCap });
+const publicCfg = (c) => ({ signup: c.signup, perMessage: c.perMessage, subMonthly: c.subMonthly, subCap: c.subCap });
 // 가입 코인 맞추기: 운영실 값이 정해진 뒤(signupFrom 이후) 가입했고, 아직 맞춘 적 없고, 탈퇴했다 돌아온 사람이 아니면.
 function signupAdjust(fields, cfg, tombExists) {
   if (!fields || fields.signupAdj || tombExists) return 0;
   if (!fields.coins) return 0;                       // 가입 코인 없이 만들어진 문서(다시 가입한 사람 등)
+  if (fields.freeMsgDate && fields.freeMsgDate.stringValue) return 0;   // 12/14: 이미 접속한 적 있는 사람(첫 접속 아님) — 소급 지급 없음
   const at = fields.consentAt ? numOf(fields.consentAt) : 0;
   if (!cfg.signupFrom || at < cfg.signupFrom) return 0;
   return cfg.signup - SIGNUP_RULE_COINS;
@@ -231,7 +239,7 @@ exports.handler = async (event) => {
     }
 
     // ===== 12/8: 로그인 없이 되는 두 가지 =====
-    // coin-config: 앱이 화면에 보여 줄 코인 숫자(매일·가입·대화 1번·구독). 운영실이 바꾼 값.
+    // coin-config: 앱이 화면에 보여 줄 코인 숫자(가입·대화 1번·구독). 운영실이 바꾼 값.
     if (action === 'coin-config') return ok(publicCfg(await coinConfig()));
     // visit: 앱을 연 기기 수(하루 한 번, 앱이 기억해 두고 보낸다). 나라별 방문 → 가입률 계산용. 사람 정보는 없다.
     if (action === 'visit') {
@@ -243,8 +251,10 @@ exports.handler = async (event) => {
 
     // ===== 이하 유저 요청 — Firebase 로그인 토큰 필수 =====
     const idToken = (event.headers.authorization || '').replace(/^Bearer /, '');
-    const uid = await verifyUser(idToken);
+    const who = await verifyUserFull(idToken);
+    const uid = who && who.uid;
     if (!uid) return bad(401, 'login required');
+    const isOperator = !!(who.email && ADMIN_EMAILS.includes(who.email));   // 12/14
 
     if (action === 'create-order') {
       const coins = parseInt(req.pack, 10);
@@ -331,9 +341,10 @@ exports.handler = async (event) => {
       return ok({ ok: true, coins: w.own + w.sub - amount });
     }
 
-    // ===== 매일 코인 (12/2) — 접속한 날 한 번. 날짜 칸은 예전 무료 대화의 freeMsgDate 를 그대로 쓴다(규칙이 이미 지키는 칸). =====
-    // 같은 문서를 읽은 뒤 바뀌지 않았을 때만 쓴다(updateTime 조건) — 두 번 눌러도 한 번만 받는다.
-    if (action === 'daily-claim') {
+    // ===== 접속 기록 (12/2 매일 코인 → 12/14 매일 코인 없앰) — 접속한 날 한 번 나라·방문 장부만 적는다. 날짜 칸은 freeMsgDate 그대로.
+    //   코인은 첫 접속 때 가입 코인 맞추기(환영 선물 통로) 한 번만 — signupAdj 가 적히면 다시 안 준다. 같은 문서를 읽은 뒤 바뀌지 않았을 때만 쓴다(updateTime 조건).
+    //   'daily-claim' 은 예전 앱이 부르는 이름이라 같이 받는다(granted 는 늘 0 → 예전 앱도 매일 코인 알림을 안 띄운다).
+    if (action === 'daily-claim' || action === 'visit-claim') {
       const doc = await fsGet('players/' + uid);
       if (!doc || !doc.fields || !doc.updateTime) return ok({ granted: 0, reason: 'no-profile' });
       const today = new Date().toISOString().slice(0, 10);
@@ -357,7 +368,7 @@ exports.handler = async (event) => {
       const res = await fsCommit([{
         update: { name: fsDoc('players/' + uid), fields },
         updateMask: { fieldPaths: mask },
-        updateTransforms: [{ fieldPath: 'coins', increment: fInt(cfg.daily + adj) }],
+        updateTransforms: [{ fieldPath: 'coins', increment: fInt(adj) }],
         currentDocument: { updateTime: doc.updateTime }
       }]);
       if (res.status !== 200) return ok({ granted: 0, coins: w.own + w.sub, reason: 'retry', cfg: publicCfg(cfg) });
@@ -369,7 +380,7 @@ exports.handler = async (event) => {
           { transform: { document: fsDoc('dailyStats/' + today), fieldTransforms: [{ fieldPath: 'active.all', increment: fInt(1) }, { fieldPath: 'active.' + (country || 'XX'), increment: fInt(1) }] } }
         ]);
       } catch (e) { }
-      return ok({ granted: cfg.daily, signupAdj: adj, coins: w.own + w.sub + cfg.daily + adj, cfg: publicCfg(cfg) });
+      return ok({ granted: 0, signupAdj: adj, coins: w.own + w.sub + adj, cfg: publicCfg(cfg) });
     }
 
     // ===== 테스트용 코인 받기 (68일차, 형균님 요청 — 지인 테스트 기간 한정) =====
@@ -379,6 +390,7 @@ exports.handler = async (event) => {
     //  3) 지급은 서버가 한다 — 브라우저 조작으로 액수를 바꿀 수 없다
     if (action === 'test-coins') {
       if (process.env.PAYPAL_ENV === 'live') return bad(403, 'not available in live');
+      if (!isOperator) return bad(403, 'operator only');   // 12/14 형균님: 일반 이용자에게 닫음
       const GRANT = 500, CEILING = 500;
       const doc = await fsGet('players/' + uid);
       const cf = doc && doc.fields && doc.fields.coins;
@@ -395,6 +407,12 @@ exports.handler = async (event) => {
     // 실결제(live) 전환과 동시에 이 뒷문은 자동으로 닫힌다.
     if (action === 'test-sub') {
       if (process.env.PAYPAL_ENV === 'live') return bad(403, 'not available in live');
+      if (!isOperator) {   // 12/14 형균님: 켜기는 운영자만. 끄기는 PayPal 번호 없는 시험 구독일 때만 허용(탈퇴·해지가 막히지 않게)
+        if (req.active) return bad(403, 'operator only');
+        const sd = await fsGet('players/' + uid);
+        const sf = sd && sd.fields && sd.fields.subscription && sd.fields.subscription.mapValue && sd.fields.subscription.mapValue.fields;
+        if (sf && sf.paypalSubId && sf.paypalSubId.stringValue) return bad(403, 'operator only');
+      }
       await setSubscription(uid, !!req.active, '');
       const subCoins = req.active ? await grantSubCoins(uid) : undefined;   // 12/2: 켤 때 한 달 치(상한 2,800)
       return ok({ active: !!req.active, subCoins });
