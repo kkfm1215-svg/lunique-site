@@ -42,3 +42,20 @@
   from = "/api/push-run"
   to = "/.netlify/functions/push-run"
   status = 200
+
+# 구글 플레이 결제 확인 (12/15, 구글결제_켜는순서.md) — 앱(TWA)이 결제 토큰을 보내면 서버가 구글에 확인한 뒤에만 코인 지급
+[[redirects]]
+  from = "/api/play"
+  to = "/.netlify/functions/play"
+  status = 200
+
+# 보상형 광고 (12/15) — /api/ad: 앱 화면이 1회용 표를 받고 결과를 확인 / /api/ad-ssv: AdMob 서버 확인(SSV) 콜백 주소
+[[redirects]]
+  from = "/api/ad"
+  to = "/.netlify/functions/ad-reward"
+  status = 200
+
+[[redirects]]
+  from = "/api/ad-ssv"
+  to = "/.netlify/functions/ad-reward"
+  status = 200
