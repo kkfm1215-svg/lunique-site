@@ -89,7 +89,7 @@
     <div class="tabs" id="tabs">
       <button data-t="sum" class="on">요약</button><button data-t="story">스토리 성적표</button><button data-t="kpi">나라별 KPI</button>
       <button data-t="user">이용자 조회</button><button data-t="fb">문의·신고</button><button data-t="ops">삭제·환불</button>
-      <button data-t="set">설정</button><button data-t="log">운영 기록</button>
+      <button data-t="mod">위반·정지</button><button data-t="set">설정</button><button data-t="log">운영 기록</button>
     </div>
     <div class="tab on" data-tab="sum">
     <div class="card warnbox" id="cap-warn" style="display:none; margin-bottom:14px;"></div>
@@ -319,6 +319,13 @@
         <div id="rf-list">–</div>
         <div class="msg" id="rf-msg"></div>
       </div>
+    </div>
+
+    <!-- 12/21 검수 12번(CO-034) 위반·정지 -->
+    <div class="tab" data-tab="mod">
+      <div class="ctl"><button class="ghost" onclick="loadMod()">새로 읽기</button><span class="small">가벼운 위반: 인물이 거절 → 다시 하면 앱 경고 → 경고 뒤 또 하면 24시간 멈춤 → 멈춘 뒤 또 하면 「검토」. 심각한 위반(미성년·실존 인물·동의 없는 성적 내용)은 바로 멈춤 + 검토. 정지는 여기서만 합니다. 대화 내용은 보이지 않습니다.</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>계정</th><th>상태</th><th>가벼운</th><th>심각</th><th>멈춤</th><th>마지막</th><th>처리</th></tr></thead><tbody id="md-rows"></tbody></table></div>
+      <div class="msg" id="md-msg"></div>
     </div>
 
     <!-- 12/8 C13 운영 기록 -->
@@ -568,7 +575,7 @@ function initTabs() {
     const t = b.dataset.t;
     bar.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x.dataset.tab === t));
-    if (!loaded[t]) { loaded[t] = 1; ({ story: loadStories, kpi: loadKpi, fb: loadFeedback, ops: () => { loadDeletions(); loadRefunds(); }, set: loadConfig, log: loadLog }[t] || (() => {}))(); }
+    if (!loaded[t]) { loaded[t] = 1; ({ story: loadStories, kpi: loadKpi, fb: loadFeedback, ops: () => { loadDeletions(); loadRefunds(); }, set: loadConfig, log: loadLog, mod: loadMod }[t] || (() => {}))(); }
   });
   $id('dl-date').value = new Date().toISOString().slice(0, 10);
 }
@@ -679,6 +686,7 @@ async function lookupUser() {
       + (j.purchases.map((x) => '<tr><td>' + when(x.at) + '</td><td>' + esc(x.product) + '</td><td>' + x.coins + '</td><td>' + esc(x.usd) + '</td><td>' + esc(x.via) + '</td></tr>').join('') || '<tr><td colspan="5" style="color:var(--faint)">없음</td></tr>') + '</tbody></table></div>'
       + '<div class="sect">코인 직접 주기·회수 <span style="color:var(--faint);letter-spacing:0;">— 사과·보상·오류 복구. 사유는 운영 기록에 남습니다. 회수는 내 코인에서만(구독 코인 제외)</span></div>'
       + '<div class="card"><div class="ctl"><input class="fld" id="us-delta" type="number" placeholder="+50 또는 -20" style="width:130px"><input class="fld" id="us-reason" placeholder="사유(필수)" style="width:300px"><button onclick="grantCoins()">적용</button></div><div class="msg" id="us-msg"></div></div>'
+      + '<div class="sect">위반·정지</div><div class="small">' + (j.mod ? ('가벼운 ' + j.mod.light + ' · 심각 ' + j.mod.severe + ' · 멈춤 ' + j.mod.stops + '번 · 상태: ' + modState({ banned: j.mod.banned, hold: j.mod.hold, review: j.mod.review, paused: j.mod.stopUntil > Date.now(), stopUntil: j.mod.stopUntil, warnedAt: j.mod.warnedAt }) + (j.mod.banned ? ' <button class="ghost" onclick="modSet(US_KEY,\'unban\')">정지 해제</button>' : ' <button onclick="modSet(US_KEY,\'ban\')">영구 정지</button>')) : '없음') + '</div>'
       + '<div class="sect">이 계정 운영 기록</div><div class="small">' + (j.log.map((x) => when(x.at) + ' · ' + esc(x.action) + ' · ' + esc(x.detail)).join('<br>') || '없음') + '</div>';
   } catch (e) { out.textContent = '못 찾았습니다: ' + e.message; }
 }
@@ -689,6 +697,23 @@ async function grantCoins() {
   msg.textContent = '적용 중…';
   try { const j = await aiApi({ action: 'grantCoins', q: US_KEY, delta: d, reason }); msg.textContent = '적용했습니다(' + (j.delta > 0 ? '+' : '') + j.delta + '). 지금 내 코인 ' + j.coins + '.'; setTimeout(lookupUser, 600); }
   catch (e) { msg.textContent = '실패: ' + e.message; }
+}
+
+// ---------- 12/21 검수 12번 위반·정지 ----------
+function modState(x) { return x.banned ? '<span class="fail">영구 정지</span>' : x.hold ? '<span class="fail">멈춤(심각 — 검토 필요)</span>' : x.review ? '<span class="fail">검토 필요</span>' : x.paused ? '24시간 멈춤 (~' + when(x.stopUntil) + ')' : x.warnedAt ? '경고함' : '기록만'; }
+async function loadMod() {
+  const tb = $id('md-rows'); tb.innerHTML = '<tr><td colspan="7">읽는 중…</td></tr>';
+  try { const j = await aiApi({ action: 'modList' });
+    tb.innerHTML = j.items.map((x) => '<tr><td><a href="#" onclick="openUser(\'' + esc(x.key) + '\');return false;">' + esc(x.who) + '</a></td><td>' + modState(x) + (x.reason ? '<div class="small">' + esc(x.reason) + '</div>' : '') + '</td><td>' + x.light + '</td><td>' + x.severe + '</td><td>' + x.stops + '</td><td>' + when(x.lastAt) + '</td><td>'
+      + (x.banned ? '<button class="ghost" onclick="modSet(\'' + esc(x.key) + '\',\'unban\')">정지 해제</button>' : '<button onclick="modSet(\'' + esc(x.key) + '\',\'ban\')">영구 정지</button>' + ((x.hold || x.review || x.paused) ? ' <button class="ghost" onclick="modSet(\'' + esc(x.key) + '\',\'release\')">멈춤 풀기</button>' : ''))
+      + ' <button class="ghost" onclick="modSet(\'' + esc(x.key) + '\',\'reset\')">셈 처음으로</button></td></tr>').join('') || '<tr><td colspan="7" style="color:var(--faint)">없음</td></tr>';
+  } catch (e) { tb.innerHTML = '<tr><td colspan="7">못 읽었습니다: ' + esc(e.message) + '</td></tr>'; }
+}
+async function modSet(key, op) {
+  const label = { ban: '영구 정지', unban: '정지 해제', release: '멈춤 풀기', reset: '위반 셈 처음으로' }[op];
+  const reason = prompt(label + ' — 사유(필수, 정지면 이용자 화면에도 보입니다)'); if (!reason || !reason.trim()) return;
+  const m = $id('md-msg'); m.textContent = '적용 중…';
+  try { await aiApi({ action: 'modSet', q: key, op, reason: reason.trim() }); m.textContent = label + ' 적용했습니다.'; loadMod(); } catch (e) { m.textContent = '실패: ' + e.message; }
 }
 
 // ---------- B4 문의 · C2 신고 ----------
