@@ -13,7 +13,7 @@
 
 const crypto = require('crypto');
 
-const IDLE_MS = 48 * 60 * 60 * 1000;      // 이만큼 대화가 없으면 알림 대상
+const IDLE_MS = 72 * 60 * 60 * 1000;      // (12/21) 쓰지 않음 — 멈춘 시간은 ABS_START_DAYS(사흘)로 통일
 const COOLDOWN_MS = 72 * 60 * 60 * 1000;  // 한 번 보내면 사흘은 다시 안 보낸다
 const SEND_HOUR = 20;                     // 유저 현지 시각 저녁 8시
 const MAX_PER_RUN = 400;                  // 한 번에 보낼 최대 인원 (안전장치)
@@ -218,7 +218,8 @@ async function run(opts) {
         // 119일차: 이용자가 고른 횟수 — 자주(하루 한 번까지)·보통(사흘에 한 번까지, 기본)·가끔(일주일에 한 번까지)
         const 횟수 = str(f, 'pushFreq') || 'normal';
         const 쉬는시간 = 횟수 === 'daily' ? 22 * 60 * 60 * 1000 : 횟수 === 'weekly' ? 7 * 24 * 60 * 60 * 1000 : COOLDOWN_MS;
-        const 멈춘시간 = 횟수 === 'daily' ? 24 * 60 * 60 * 1000 : IDLE_MS;
+        // 12/21 검수 11번: 비운 사이 대상이 아닌 편도 같은 규칙 — 사흘째부터(RL-048). 옛 48시간·자주 24시간 기준은 뺌
+        const 멈춘시간 = ABS_START_DAYS * 24 * 60 * 60 * 1000;
         if (now - int(f, 'pushLastAt') < 쉬는시간) { 결과.건너뜀++; continue; }
 
         const endpoint = str(f, 'pushEndpoint');

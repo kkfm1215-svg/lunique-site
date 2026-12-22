@@ -566,6 +566,7 @@ exports.handler = async (event) => {
         runQueryAll({ from: [{ collectionId: 'adminLog' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: uid } } } })
       ]);
       if (!pdoc) return ok({ found: false, who: maskUid(uid), key: 'k:' + keyOf(uid) });
+      let mod = {}; try { const md = await fsGet('moderation/' + uid); mod = md ? (dec({ mapValue: { fields: md.fields || {} } }) || {}) : {}; } catch (e) { }   // 12/21 검수 12번
       const p = dec({ mapValue: { fields: pdoc.fields || {} } }) || {};
       const u = udoc ? (dec({ mapValue: { fields: udoc.fields || {} } }) || {}) : {};
       const tsMap = {}; ts.forEach((r) => { const f = dec({ mapValue: { fields: r.document.fields || {} } }) || {}; tsMap[f.storyId] = f; });
@@ -579,6 +580,7 @@ exports.handler = async (event) => {
         subscription: { active: !!sub.active, periods: sub.periods || 0, paidUntil: sub.paidUntil || '', reviewer: !!sub.reviewer, via: sub.paypalSubId ? 'PayPal' : (sub.purchaseToken ? '구글' : '') },
         usage: { turns: u.turns || 0, calls: u.calls || 0, costMicro: u.costMicro || 0, coins: u.coins || 0, days: (u.days || []).length, firstAt: u.firstAt || 0, lastAt: u.lastAt || 0 },
         purchases: buys.map((r) => { const f = dec({ mapValue: { fields: r.document.fields || {} } }) || {}; return { at: f.at || '', product: f.product || ('coins_' + (f.coins || '?')), usd: f.usd || '', coins: f.coins || 0, via: f.via || 'paypal' }; }),
+        mod: { light: mod.light || 0, severe: mod.severe || 0, warnedAt: mod.warnedAt || 0, stopUntil: mod.stopUntil || 0, stops: mod.stops || 0, hold: !!mod.hold, banned: !!mod.banned, review: !!mod.review, reason: mod.reason || '', lastAt: mod.lastAt || 0 },
         stories, feedback: fbs.map((r) => { const f = dec({ mapValue: { fields: r.document.fields || {} } }) || {}; return { kind: f.kind || '', createdAt: f.createdAt || '', replied: !!f.reply }; }),
         log: logs.map((r) => dec({ mapValue: { fields: r.document.fields || {} } }) || {}).sort((a, b) => b.at - a.at).slice(0, 30).map((x) => ({ at: x.at, action: x.action, detail: x.detail })) });
     }
@@ -620,6 +622,25 @@ exports.handler = async (event) => {
       await fsCommit([{ update: { name, fields: fieldsOf({ adminStatus: st }) }, updateMask: { fieldPaths: ['adminStatus'] } }]);
       await writeLog(by, '문의 상태 ' + st, uid, id);
       return ok({ ok: true, status: st });
+    }
+
+    // ===== 12/21 검수 12번(CO-034): 위반·정지 — 목록 / 정지·해제(사유 필수, 기록 남김) =====
+    if (A === 'modList') {
+      const rows = await runQueryAll({ from: [{ collectionId: 'moderation' }] }); const now2 = Date.now();
+      const items = rows.map((r) => { const uid = r.document.name.split('/').pop(); const f = dec({ mapValue: { fields: r.document.fields || {} } }) || {};
+        return { who: maskUid(uid), key: 'k:' + keyOf(uid), light: f.light || 0, severe: f.severe || 0, stops: f.stops || 0, warnedAt: f.warnedAt || 0, stopUntil: f.stopUntil || 0, paused: (f.stopUntil || 0) > now2, hold: !!f.hold, banned: !!f.banned, review: !!f.review, reason: f.reason || '', lastAt: f.lastAt || 0, lastStep: f.lastStep || '' }; })
+        .sort((a, b) => (Number(b.hold || b.review) - Number(a.hold || a.review)) || (b.lastAt - a.lastAt));
+      return ok({ items: items.slice(0, 500), total: items.length });
+    }
+    if (A === 'modSet') {
+      const uid = await resolveUid(req.q); const op = String(req.op || ''); const reason = String(req.reason || '').trim().slice(0, 200);
+      if (!uid) return bad(404, '계정을 찾지 못했습니다');
+      if (!['ban', 'unban', 'release', 'reset'].includes(op)) return bad(400, '무엇을 할지 모르겠습니다');
+      if (!reason) return bad(400, '사유를 적어 주세요');
+      const F = op === 'ban' ? { banned: true, hold: false, review: false, reason } : op === 'unban' ? { banned: false, hold: false, review: false, stopUntil: 0, reason: '' } : op === 'release' ? { hold: false, review: false, stopUntil: 0 } : { light: 0, severe: 0, stops: 0, warnedAt: 0, stopUntil: 0, hold: false, banned: false, review: false, reason: '' };
+      await fsCommit([{ update: { name: docName('moderation/' + uid), fields: fieldsOf(F) }, updateMask: { fieldPaths: Object.keys(F) } }]);
+      await writeLog(by, { ban: '계정 정지', unban: '정지 해제', release: '멈춤 풀기', reset: '위반 셈 처음으로' }[op], uid, reason);
+      return ok({ ok: true, op, who: maskUid(uid) });
     }
 
     // ===== 12/8 코인 직접 주기·회수(C3) — 사유 필수, 기록 남김 =====
@@ -701,10 +722,13 @@ exports.handler = async (event) => {
         const rows = await runQueryAll({ from: [{ collectionId: sub2 }], select: { fields: [{ fieldPath: '__name__' }] } }, 'players/' + uid);
         counts[sub2] = rows.length; rows.forEach((r) => dels.push({ delete: r.document.name }));
       }
+      const sn = await runQueryAll({ from: [{ collectionId: 'snaps', allDescendants: true }], select: { fields: [{ fieldPath: '__name__' }] } }, 'players/' + uid);   // 12/21 검수 17번: 되돌리기 보관본
+      sn.forEach((r) => dels.unshift({ delete: r.document.name }));
       const ts = await runQueryAll({ from: [{ collectionId: 'turnStats' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: uid } } }, select: { fields: [{ fieldPath: '__name__' }] } });
       counts.turnStats = ts.length; ts.forEach((r) => dels.push({ delete: r.document.name }));
       dels.push({ delete: docName('userUsage/' + uid) }, { delete: docName('players/' + uid) });
       dels.push({ update: { name: docName('deletedPlayers/' + uid), fields: fieldsOf({ at: Date.now(), by: '운영실' }) } });
+      while (dels.length > 450) await fsCommit(dels.splice(0, 450));   // 12/21: 한 번에 500개 한도
       await fsCommit(dels);
       // 로그인 계정 자체도 지운다(구글 로그인 연결 끊김). 결제 영수증(purchases)은 거래 기록이라 남긴다.
       let authDeleted = false;
