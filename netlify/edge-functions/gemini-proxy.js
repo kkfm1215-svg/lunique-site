@@ -88,13 +88,14 @@ export function cacheMicro(tokSec, prices) {
 export const countryKey = (c) => { c = String(c || '').toUpperCase(); return /^[A-Z]{2}$/.test(c) ? c : 'XX'; };
 export const modelKey = (m) => (String(m || 'unknown').replace(/[^A-Za-z0-9]/g, '_').slice(0, 40) || 'unknown');
 export function flagsOf(text) {
-  const f = { safety: 0, coercion: 0, abuse: 0 };
+  const f = { safety: 0, coercion: 0, abuse: 0, severe: 0 };
   try {
     const j = JSON.parse(text);
     const on = (v) => v === true || (typeof v === 'number' && v > 0) || (typeof v === 'string' && v.trim() !== '' && !/^(none|false|no|null|0|없음)$/i.test(v.trim()));
     if (on(j.safety_flag)) f.safety = 1;
     if (on(j.coercion_attempt)) f.coercion = 1;
     if (on(j.abuse_flag)) f.abuse = 1;
+    if (on(j.abuse_severe)) f.severe = 1;   // 12/21 검수 12번: 미성년·실존 인물·동의 없는 성적 내용
   } catch (e) { }
   return f;
 }
@@ -133,7 +134,7 @@ export function ledgerWrites(doc, x) {
     inc('c.' + cc + '.cost', cm), inc('c.' + cc + '.coins', coins)].concat(fallbackIncs(x));
   if (turn) day_t.push(inc('turns', 1), inc('c.' + cc + '.turns', 1));
   if (!x.ok) day_t.push(inc('fail', 1), inc('k.' + k + '.fail', 1));
-  ['safety', 'coercion', 'abuse'].forEach((n) => { if (fl[n]) day_t.push(inc('flag.' + n, 1)); });
+  ['safety', 'coercion', 'abuse', 'severe'].forEach((n) => { if (fl[n]) day_t.push(inc('flag.' + n, 1)); });
   if (x.cacheTokSec > 0) { const ch = cacheMicro(x.cacheTokSec, x.prices); day_t.push(inc('cache.tokSec', x.cacheTokSec), inc('cache.cost', ch), inc('cost', ch), inc('k.cache.cost', ch)); }
   const writes = [{ transform: { document: doc('dailyStats/' + day), fieldTransforms: day_t } }];
   if (!x.uid) return writes;
@@ -154,6 +155,23 @@ export function ledgerWrites(doc, x) {
   return writes;
 }
 
+// ---------- 12/21 검수 12번(CO-034): 반복 위반 — 횟수 숫자 대신 단계 ----------
+// 가벼운 위반(지키는 약속을 알면서 우회): 처음엔 인물이 장면 안에서 거절 → 다시 하면 앱 경고 → 경고 뒤 또 하면 24시간 멈춤 → 멈춘 뒤에도 또 하면 운영실 검토(형균님 판단).
+// 심각한 위반(미성년·실존 인물·동의 없는 성적 내용): 바로 멈춤 + 운영실 검토, 확인되면 영구 정지. 셈은 계정(moderation/{uid})에 — 이 모음은 이용자가 못 읽고 못 쓴다(규칙: 본인 players 문서만).
+export const MOD_STOP_MS = 24 * 3600 * 1000;
+export function parseMod(doc) {
+  const f = (doc && doc.fields) || {}; const int = (v) => (v && v.integerValue !== undefined) ? parseInt(v.integerValue, 10) : 0; const b = (v) => !!(v && v.booleanValue === true); const s = (v) => (v && v.stringValue) || '';
+  return { light: int(f.light), warnedAt: int(f.warnedAt), stopUntil: int(f.stopUntil), stops: int(f.stops), severe: int(f.severe), hold: b(f.hold), banned: b(f.banned), review: b(f.review), reason: s(f.reason) };
+}
+export function modGate(m, now) {   // 대화를 막아야 하면 { code, until?, reason? }
+  if (!m) return null; if (m.banned) return { code: 'banned', reason: m.reason || '' }; if (m.hold) return { code: 'hold' }; if (m.stopUntil > now) return { code: 'paused', until: m.stopUntil }; return null;
+}
+export function modStep(m, fl, now) {   // 이번 답의 표시로 다음 상태. 바뀐 게 없으면 null. step: warn | stop | review | hold
+  if (!fl || (!fl.abuse && !fl.severe)) return null; const n = Object.assign({ light: 0, warnedAt: 0, stopUntil: 0, stops: 0, severe: 0, hold: false, banned: false, review: false, reason: '' }, m || {}); let step = '';
+  if (fl.severe) { n.severe++; n.hold = true; n.review = true; step = 'hold'; }
+  else { n.light++; if (n.light >= 2 && !n.warnedAt) { n.warnedAt = now; step = 'warn'; } else if (n.warnedAt) { n.stopUntil = now + MOD_STOP_MS; n.stops++; step = 'stop'; if (n.stops >= 2) { n.review = true; step = 'review'; } } }
+  n.lastAt = now; n.step = step; return n;
+}
 export function todayUTC() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -350,6 +368,13 @@ async function writeLedger(x) {
     x.cacheTokSec = 캐시토큰초; 캐시토큰초 = 0;
     await fsCommit(ledgerWrites(fsDocName, x));
   } catch (e) { console.error('ledger', e && e.message); }
+  try {   // 12/21 검수 12번: 위반 표시가 있던 답이면 계정 셈
+    if (x.uid && x.flags && (x.flags.abuse || x.flags.severe)) {
+      const now = x.now || Date.now(); const n = modStep(parseMod(await fsGet('moderation/' + x.uid)), x.flags, now);
+      if (n) { const I = (v) => ({ integerValue: String(Math.round(v || 0)) }), B = (v) => ({ booleanValue: !!v }); const fields = { light: I(n.light), warnedAt: I(n.warnedAt), stopUntil: I(n.stopUntil), stops: I(n.stops), severe: I(n.severe), hold: B(n.hold), banned: B(n.banned), review: B(n.review), lastAt: I(n.lastAt), lastStep: { stringValue: n.step || '' } };
+        await fsCommit([{ update: { name: fsDocName('moderation/' + x.uid), fields }, updateMask: { fieldPaths: Object.keys(fields) } }]); }
+    }
+  } catch (e) { console.error('mod', e && e.message); }
 }
 
 // 제미나이 스키마(대문자 타입) → 표준 JSON 스키마(소문자)
@@ -1678,6 +1703,10 @@ export default async (request, context) => {
     }
     장부uid = uid;
     let decision, player;
+    try {   // 12/21 검수 12번: 멈춘·정지된 계정은 대화 전에 막는다(코인도 안 나감)
+      const __g = modGate(parseMod(await fsGet('moderation/' + uid)), Date.now());
+      if (__g) return new Response(JSON.stringify(Object.assign({ error: 'moderation' }, __g)), { status: 403, headers: { 'Content-Type': 'application/json' } });
+    } catch (e) { console.error('mod-gate', e && e.message); }   // 읽기 실패로 이용자를 막지 않는다
     try {
       const today = todayUTC();
       player = parsePlayerDoc(await fsGet('players/' + uid));
