@@ -131,7 +131,6 @@
         <label>가입 코인 <input class="fld" id="cc-signup" type="number" style="width:80px"></label>
         <label>대화 1번 <input class="fld" id="cc-perMessage" type="number" style="width:70px"></label>
         <label>구독 한 달 코인 <input class="fld" id="cc-subMonthly" type="number" style="width:90px"></label>
-        <label>구독 코인 상한 <input class="fld" id="cc-subCap" type="number" style="width:90px"></label>
         <button onclick="saveCoinCfg()">저장</button>
       </div>
       <div class="small">· 가입 코인(환영 선물, 기본 100 — 12/14 결정): 금고 규칙상 가입할 때 앱이 넣는 값은 50 그대로이고, 12/14 뒤 가입한 사람은 첫 접속 때 서버가 차이만큼 더하거나 뺍니다(한 번만, 이미 접속한 적 있는 사람·탈퇴 후 재가입은 제외). 매일 코인은 12/14 없앴습니다.<br>· 광고 코인·첫 결제 꾸러미는 구글 결제·광고가 붙은 뒤 이 줄에 넣습니다.</div>
@@ -797,7 +796,7 @@ let CFG = null;
 async function loadConfig() {
   try {
     CFG = await aiApi({ action: 'getConfig' });
-    ['signup', 'perMessage', 'subMonthly', 'subCap'].forEach((k) => { $id('cc-' + k).value = CFG.coins[k]; });
+    ['signup', 'perMessage', 'subMonthly'].forEach((k) => { $id('cc-' + k).value = CFG.coins[k]; });
     $id('cc-msg').textContent = CFG.coins.updatedAt ? '마지막 저장 ' + when(CFG.coins.updatedAt) : '아직 저장한 적 없음 — 지금 값은 서버 기본값입니다.';
     const c = CFG.costs;
     ['cacheHour', 'krw', 'feeRate', 'vatRate', 'capKrw'].forEach((k) => { $id('pc-' + k).value = c[k]; });
@@ -811,8 +810,8 @@ function drawPriceRows(P) {
 function addPriceRow() { const m = $id('pc-new').value.trim(); if (!m) return; const P = readPriceRows(); if (!P[m]) P[m] = { in: 0, cached: 0, out: 0 }; drawPriceRows(P); $id('pc-new').value = ''; }
 function readPriceRows() { const P = {}; document.querySelectorAll('#pc-rows [data-m]').forEach((r) => { P[r.dataset.m] = { in: Number(r.querySelector('.pin').value), cached: Number(r.querySelector('.pca').value), out: Number(r.querySelector('.pou').value) }; }); return P; }
 async function saveCoinCfg() {
-  const v = { action: 'setCoinConfig' }; ['signup', 'perMessage', 'subMonthly', 'subCap'].forEach((k) => { v[k] = parseInt($id('cc-' + k).value, 10); });
-  if (!confirm('가입 ' + v.signup + ' · 대화 1번 ' + v.perMessage + ' · 구독 ' + v.subMonthly + '(상한 ' + v.subCap + ')으로 바꿉니다. 1분 안에 모든 이용자에게 적용됩니다.')) return;
+  const v = { action: 'setCoinConfig' }; ['signup', 'perMessage', 'subMonthly'].forEach((k) => { v[k] = parseInt($id('cc-' + k).value, 10); }); v.subCap = v.subMonthly;   // 12/24 구독 코인은 쌓이지 않는다
+  if (!confirm('가입 ' + v.signup + ' · 대화 1번 ' + v.perMessage + ' · 구독 ' + v.subMonthly + '(으)로 바꿉니다. 1분 안에 모든 이용자에게 적용됩니다.')) return;
   try { await aiApi(v); $id('cc-msg').textContent = '저장했습니다. 1분 안에 앱·서버에 반영됩니다.'; } catch (e) { $id('cc-msg').textContent = '실패: ' + e.message; }
 }
 async function saveCostCfg() {
