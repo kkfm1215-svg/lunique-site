@@ -158,7 +158,8 @@ async function writeLog(by, action, uid, detail) {
 
 // ---------- 12/8 설정값 ----------
 const SIGNUP_GIFT_FROM = Date.UTC(2026, 11, 13, 15, 0, 0);   // 12/14 00:00 한국 시각 — 환영 선물 100 결정. 이 전 가입자·이 전에 저장된 운영실 가입 값은 옛 정책(소급 지급 없음)
-const COIN_DEFAULTS = { signup: 100, perMessage: 2, subMonthly: 1400, subCap: 2800 };
+const COIN_DEFAULTS = { signup: 100, perMessage: 2, subMonthly: 3000, subCap: 3000 };
+const SUB_RULE_FROM = Date.UTC(2026, 11, 24, 0, 0, 0);   // 12/24 구독 3,000 결정. 이 전에 저장된 운영실 구독 값은 옛 정책이라 무시
 const COIN_LIMITS = { signup: [0, 1000], perMessage: [1, 50], subMonthly: [0, 10000], subCap: [0, 20000] };
 const COST_DEFAULTS = {
   prices: { 'gemini-3.5-flash-lite': { in: 0.30, cached: 0.03, out: 2.50 } },   // 100만 토큰당 달러 — 대화 서버와 같은 기본값
@@ -169,6 +170,8 @@ async function readConfig() {
   const fc = dec({ mapValue: { fields: ((await fsGet('config/coins')) || {}).fields || {} } }) || {};
   Object.keys(COIN_LIMITS).forEach((n) => { if (typeof fc[n] === 'number') c[n] = fc[n]; });
   c.updatedAt = fc.updatedAt || '';
+  if ((Date.parse(c.updatedAt) || 0) < SUB_RULE_FROM) c.subMonthly = COIN_DEFAULTS.subMonthly;
+  c.subCap = c.subMonthly;   // 12/24: 구독 코인은 쌓이지 않는다
   if ((Date.parse(c.updatedAt) || 0) < SIGNUP_GIFT_FROM) { c.signup = COIN_DEFAULTS.signup; c.signupFrom = SIGNUP_GIFT_FROM; }   // 12/14 결정 전 저장분은 무시(서버 paypal.js 와 같게)
   else c.signupFrom = Math.max(SIGNUP_GIFT_FROM, fc.signupFrom || 0);
   const fk = dec({ mapValue: { fields: ((await fsGet('config/costs')) || {}).fields || {} } }) || {};

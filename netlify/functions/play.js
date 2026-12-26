@@ -29,7 +29,7 @@ const COIN_PRODUCTS = { coins_100: 100, coins_550: 550, coins_1200: 1200, coins_
 // 12/2: 첫 결제 꾸러미 — 소비 처리하지 않는다(구글이 계정당 한 번만 사게 막아 준다). 대신 구매 확정(acknowledge)을 한다.
 const FIRST_PRODUCT = 'coins_first_200';
 // 12/2: 구독은 무제한이 아니라 낸 기간마다 코인을 받는다. /api/pay(paypal.js)·index.html 의 값과 같아야 한다.
-const SUB_MONTHLY_COINS = 1400, SUB_COIN_CAP = 2800;
+const SUB_MONTHLY_COINS = 3000;   // 12/24 형균님: 매달 3,000, 남은 것은 넘기지 않음(새 기간에 새로 채운다)
 const SUB_PRODUCT = 'premium_monthly';
 const AP = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/' + PACKAGE;
 
@@ -168,6 +168,13 @@ async function revokeCoins(token) {
 }
 
 // ---------- 구독 ----------
+// 지금 켜져 있는 구독이 다른 토큰의 것인가
+async function otherSubLive(uid, token) {
+  const d = await fsGet('players/' + uid);
+  const s = (d && d.fields && d.fields.subscription && d.fields.subscription.mapValue && d.fields.subscription.mapValue.fields) || {};
+  const cur = (s.playToken && s.playToken.stringValue) || '';
+  return !!(s.active && s.active.booleanValue === true && cur && cur !== token && Date.parse((s.expiresAt && s.expiresAt.stringValue) || '') > Date.now());
+}
 async function setSubscription(uid, active, token, expiry, state) {
   const fields = { subscription: { mapValue: { fields: {
     active: fBool(active), plan: fStr('premium'), via: fStr('play'), playToken: fStr(token || ''),
@@ -175,6 +182,8 @@ async function setSubscription(uid, active, token, expiry, state) {
   } } } };
   // 12/2: subscription 통째로 덮으면 구독 코인(coins)·지급 기록(paidUntil)이 지워진다 — 칸별로만 쓴다.
   const writes = [{ update: { name: fsDoc('players/' + uid), fields }, updateMask: { fieldPaths: ['subscription.active', 'subscription.plan', 'subscription.via', 'subscription.playToken', 'subscription.state', 'subscription.expiresAt', 'subscription.updatedAt'] } }];
+  // 12/24: 기간이 끝났거나 환불되면 남은 구독 코인은 사라진다(보류·일시정지는 그대로 둔다)
+  if (!active && (state === 'SUBSCRIPTION_STATE_EXPIRED' || state === 'VOIDED')) writes.push({ update: { name: fsDoc('players/' + uid), fields: { subscription: { mapValue: { fields: { coins: fInt(0) } } } } }, updateMask: { fieldPaths: ['subscription.coins'] } });
   if (token) writes.push({ update: { name: fsDoc('playSubs/' + tokKey(token)), fields: { uid: fStr(uid) } } });
   const res = await fsCommit(writes);
   if (res.status !== 200) throw new Error('firestore-sub: ' + JSON.stringify(res.body).slice(0, 300));
@@ -182,20 +191,28 @@ async function setSubscription(uid, active, token, expiry, state) {
 
 // 12/2: 낸 기간 하나에 한 번만 구독 코인을 준다. '어느 기간까지 줬는지'(paidUntil)를 같이 적고,
 // 읽은 뒤 문서가 바뀌지 않았을 때만 쓴다 — 앱 확인과 구글 알림이 겹쳐도 두 번 주지 않는다.
+// 운영실(config/coins)에서 바꾼 한 달 치 — 화면 문구와 실제 지급이 어긋나지 않게 paypal.js 와 같은 값을 읽는다. 12/24 이전 저장분은 옛 정책이라 무시.
+async function subMonthlyCoins() {
+  try {
+    const f = ((await fsGet('config/coins')) || {}).fields || {};
+    const n = parseInt((f.subMonthly && f.subMonthly.integerValue) || '', 10);
+    if ((Date.parse((f.updatedAt && f.updatedAt.stringValue) || '') || 0) >= Date.UTC(2026, 11, 24) && n >= 0 && n <= 10000) return n;
+  } catch (e) { }
+  return SUB_MONTHLY_COINS;
+}
 async function grantPeriodCoins(uid, expiry) {
   const doc = await fsGet('players/' + uid);
   if (!doc || !doc.updateTime) return 0;
   const sub = (doc.fields && doc.fields.subscription && doc.fields.subscription.mapValue && doc.fields.subscription.mapValue.fields) || {};
   const paid = (sub.paidUntil && sub.paidUntil.stringValue) || '';
   if (paid && Date.parse(expiry) <= Date.parse(paid)) return 0;
-  const cur = Math.max(0, parseInt((sub.coins && sub.coins.integerValue) || '0', 10) || 0);
-  const after = Math.min(SUB_COIN_CAP, cur + SUB_MONTHLY_COINS);
+  const after = await subMonthlyCoins();   // 12/24: 더하지 않고 새로 채운다. 따로 산 코인(players.coins)은 건드리지 않는다
   const res = await fsCommit([{
     update: { name: fsDoc('players/' + uid), fields: { subscription: { mapValue: { fields: { coins: fInt(after), paidUntil: fStr(expiry), periods: fInt((parseInt((sub.periods && sub.periods.integerValue) || '0', 10) || 0) + 1) } } } } },
     updateMask: { fieldPaths: ['subscription.coins', 'subscription.paidUntil', 'subscription.periods'] },
     currentDocument: { updateTime: doc.updateTime }
   }]);
-  return res.status === 200 ? after - cur : 0;
+  return res.status === 200 ? after : 0;
 }
 
 // 구독 상태를 구글에 물어 반영한다. 같은 토큰이 다른 계정에 묶여 있으면 거절한다.
@@ -213,6 +230,8 @@ async function checkSub(uid, token) {
   const notExpired = item.expiryTime ? Date.parse(item.expiryTime) > Date.now() : false;
   const active = st === 'SUBSCRIPTION_STATE_ACTIVE' || st === 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD'
     || (st === 'SUBSCRIPTION_STATE_CANCELED' && notExpired);   // 해지했어도 낸 기간까지는 쓴다
+  // 12/24: 다시 구독하면 토큰이 새로 생긴다 — 옛 토큰의 만료 알림이 새 구독과 새 코인을 끄지 못하게 한다.
+  if (!active && await otherSubLive(uid, token)) return { ok: true, active: true, state: 'OLD_TOKEN', expiresAt: '', subCoins: 0 };
   await setSubscription(uid, active, token, item.expiryTime || '', st);
   // 3일 안에 확인(acknowledge)하지 않으면 구글이 자동 환불한다.
   if (active && s.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_PENDING') {
@@ -254,6 +273,7 @@ async function handleRtdn(body) {
     if (v.productType === 2) return 'voided ' + await revokeCoins(v.purchaseToken);
     const owner = await fsGet('playSubs/' + tokKey(v.purchaseToken));
     const uid = sv(owner, 'uid');
+    if (uid && await otherSubLive(uid, v.purchaseToken)) return 'voided old-token';
     if (uid) { await setSubscription(uid, false, v.purchaseToken, '', 'VOIDED'); return 'voided sub off'; }
     return 'voided sub-unknown';
   }

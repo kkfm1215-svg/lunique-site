@@ -158,8 +158,9 @@ async function setSubscription(uid, active, subId) {
 
 // ---------- 12/2 코인 통일 ----------
 // 12/14 매일 코인은 없앴다(형균님 결정: 처음 들어왔을 때 한 번만). 환영 선물은 아래 가입 코인 맞추기 길로만 준다.
-const SUB_MONTHLY_COINS = 1400;  // 구독 한 달 치
-const SUB_COIN_CAP = 2800;       // 구독 코인은 두 달 치까지만 쌓인다
+const SUB_MONTHLY_COINS = 3000;  // 구독 한 달 치 (12/24 형균님: 1,400 → 3,000)
+const SUB_RULE_FROM = Date.UTC(2026, 11, 24, 0, 0, 0);   // 12/24 구독 3,000 결정. 이 전에 저장된 운영실 구독 값은 옛 정책이라 무시
+const SUB_COIN_CAP = SUB_MONTHLY_COINS;   // 12/24: 쌓이지 않는다 — 새 달에 새로 채운다
 const SPEND_ALLOWED = [1, 2, 20, 30, 60, 80, 90, 120, 150, 200, 300];  // 되돌리기·속마음 1(12/2, 전 2) / 되살리기 30 / 일기책 200 / 선물 20~300
 function numOf(v) { return v ? (parseInt(v.integerValue !== undefined ? v.integerValue : v.doubleValue, 10) || 0) : 0; }
 function walletOf(doc) {
@@ -177,8 +178,9 @@ async function coinConfig() {
   try {
     const f = ((await fsGet('config/coins')) || {}).fields || {};
     Object.keys(COIN_LIMITS).forEach((k) => { const v = f[k] ? numOf(f[k]) : NaN; if (f[k] && v >= COIN_LIMITS[k][0] && v <= COIN_LIMITS[k][1]) c[k] = v; });
-    if (c.subCap < c.subMonthly) c.subCap = c.subMonthly;
     const savedAt = Date.parse((f.updatedAt && f.updatedAt.stringValue) || '') || 0;
+    if (savedAt < SUB_RULE_FROM) c.subMonthly = SUB_MONTHLY_COINS;
+    c.subCap = c.subMonthly;
     if (savedAt < SIGNUP_GIFT_FROM) { c.signup = SIGNUP_COINS_DEFAULT; c.signupFrom = SIGNUP_GIFT_FROM; }   // 12/14 결정 전에 저장된 운영실 가입 값은 무시
     else c.signupFrom = Math.max(SIGNUP_GIFT_FROM, f.signupFrom ? numOf(f.signupFrom) : 0);
   } catch (e) { }
@@ -196,8 +198,7 @@ function signupAdjust(fields, cfg, tombExists) {
 }
 async function grantSubCoins(uid) {
   const cfg = await coinConfig();
-  const w = walletOf(await fsGet('players/' + uid));
-  const after = Math.min(cfg.subCap, w.sub + cfg.subMonthly);
+  const after = cfg.subMonthly;
   const res = await fsCommit([{ update: { name: fsDoc('players/' + uid), fields: { subscription: { mapValue: { fields: { coins: fInt(after) } } } } }, updateMask: { fieldPaths: ['subscription.coins'] } }]);
   if (res.status !== 200) throw new Error('firestore-subcoins: ' + JSON.stringify(res.body).slice(0, 300));
   return after;
@@ -414,7 +415,7 @@ exports.handler = async (event) => {
         if (sf && sf.paypalSubId && sf.paypalSubId.stringValue) return bad(403, 'operator only');
       }
       await setSubscription(uid, !!req.active, '');
-      const subCoins = req.active ? await grantSubCoins(uid) : undefined;   // 12/2: 켤 때 한 달 치(상한 2,800)
+      const subCoins = req.active ? await grantSubCoins(uid) : undefined;   // 12/2: 켤 때 한 달 치
       return ok({ active: !!req.active, subCoins });
     }
 
