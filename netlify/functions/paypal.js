@@ -169,6 +169,13 @@ function walletOf(doc) {
   return { own: Math.max(0, numOf(f.coins)), sub: Math.max(0, numOf(sub && sub.coins)) };
 }
 // 12/8: 코인 숫자는 운영실에서 바꾼다(Firestore config/coins) — 다시 올리지 않아도 된다. 문서가 없거나 값이 이상하면 위 고정값.
+const REVIEWER_FLOOR = 500, REVIEWER_FILL = 3000;   // 12/28 구글 심사용 계정
+async function isReviewer(email) {
+  try {
+    const f = ((await fsGet('config/reviewers')) || {}).fields || {};
+    return (((f.emails || {}).arrayValue || {}).values || []).some((v) => String(v.stringValue || '').toLowerCase() === String(email).toLowerCase());
+  } catch (e) { return false; }
+}
 const SIGNUP_COINS_DEFAULT = 100; // 12/14 환영 선물 100코인(형균님 결정) — 운영실에서 값을 안 바꿔도 100
 const SIGNUP_GIFT_FROM = Date.UTC(2026, 11, 13, 15, 0, 0);   // 12/14 00:00 한국 시각 — 환영 선물 100 결정. 이 전 가입자·이 전에 저장된 운영실 가입 값은 옛 정책(소급 지급 없음)
 const SIGNUP_RULE_COINS = 50;    // 금고 규칙이 가입 때 허락하는 값(앱이 넣는다). 운영실 값과 다르면 첫 접속(visit-claim) 때 서버가 차이만큼 보탠다/뺀다(한 번만 — 환영 선물 통로)
@@ -350,6 +357,12 @@ exports.handler = async (event) => {
       if (!doc || !doc.fields || !doc.updateTime) return ok({ granted: 0, reason: 'no-profile' });
       const today = new Date().toISOString().slice(0, 10);
       const w = walletOf(doc);
+      // 12/28: 구글 심사용 계정(운영실 「구글 심사용 계정」)은 대화 서버가 차감하지 않지만, 앱은 코인 0이면 서버에 묻기 전에 막는다. 500 아래면 채워 둔다.
+      if (who.email && w.own + w.sub < REVIEWER_FLOOR && await isReviewer(who.email)) {
+        const top = REVIEWER_FILL - (w.own + w.sub);
+        const rr = await fsCommit([{ transform: { document: fsDoc('players/' + uid), fieldTransforms: [{ fieldPath: 'coins', increment: fInt(top) }] } }]);
+        if (rr.status === 200) return ok({ granted: 0, coins: REVIEWER_FILL, reason: 'reviewer', cfg: publicCfg(await coinConfig()) });
+      }
       const last = (doc.fields.freeMsgDate && doc.fields.freeMsgDate.stringValue) || '';
       // 12/2: 접속한 나라(두 글자) — Netlify 가 붙여 주는 머리말. 숫자판의 나라별 표에만 쓴다.
       const country = String((event.headers && (event.headers['x-country'] || event.headers['X-Country'])) || '').slice(0, 2).toUpperCase().replace(/[^A-Z]/g, '');

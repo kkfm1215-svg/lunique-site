@@ -16,9 +16,11 @@
 //   1. Play Console > 설정 > API 액세스 — 이 서비스 계정(FIREBASE_SA_B64 의 client_email)을 초대하고
 //      '재무 데이터 보기', '주문 및 구독 관리' 권한을 준다.
 //   2. Play Console > 수익 창출 > 인앱 상품: coins_100 / coins_550 / coins_1200 (소비형), 구독: premium_monthly
-//   3. Google Cloud Pub/Sub 주제 하나 → 구독(푸시) 주소: https://<사이트>/api/play?rtdn=<PLAY_RTDN_KEY>
+//   3. Google Cloud Pub/Sub 주제 하나 → 구독(푸시) 주소: https://lunique.nayuen.com/api/play?rtdn=1
+//      푸시 구독에서 「인증 사용」을 켜고 서비스 계정은 이 서버가 쓰는 계정(FIREBASE_SA_B64 의 client_email), 대상(audience)은 위 주소 그대로.
+//      12/27: 주소에 비밀 열쇠를 적지 않는다. 구글이 서명한 증표(OIDC)를 확인한다.
 //      Play Console > 수익 창출 설정 > 실시간 개발자 알림에 그 주제를 넣는다.
-//   4. Netlify 환경변수: PLAY_PACKAGE(기본 com.lunique.app), PLAY_RTDN_KEY(긴 임의 문자열)
+//   4. Netlify 환경변수: PLAY_PACKAGE(기본 com.lunique.app). 알림 주소를 바꾸면 PLAY_RTDN_AUD
 // 이미 있는 환경변수: FIREBASE_WEB_API_KEY, FIREBASE_SA_B64
 
 const crypto = require('crypto');
@@ -42,6 +44,35 @@ async function verifyUser(idToken) {
   const j = await r.json();
   const u = j.users && j.users[0];
   return u ? u.localId : null;
+}
+
+// ---------- 실시간 알림을 보낸 것이 정말 우리 Pub/Sub 인지 (구글이 서명한 증표 확인, 12/27) ----------
+const RTDN_AUD = process.env.PLAY_RTDN_AUD || 'https://lunique.nayuen.com/api/play?rtdn=1';
+let certs = null, certsExp = 0, certsTry = 0;
+async function googleCert(kid) {
+  const now = Date.now();
+  // 모르는 번호가 오면 새로 받되, 가짜 증표로 계속 받게 만들지 못하게 1분에 한 번만
+  if (!certs || now > certsExp || (!certs[kid] && now - certsTry > 60000)) {
+    certsTry = now;
+    const r = await fetch('https://www.googleapis.com/oauth2/v1/certs');
+    if (r.status !== 200) throw new Error('google-certs ' + r.status);
+    certs = await r.json(); certsExp = now + 3600000;
+  }
+  return Object.prototype.hasOwnProperty.call(certs, kid) ? certs[kid] : null;
+}
+async function verifyPush(jwt) {
+  const p = String(jwt || '').split('.');
+  if (p.length !== 3) return false;
+  let h, c;
+  try { h = JSON.parse(Buffer.from(p[0], 'base64url').toString('utf8')); c = JSON.parse(Buffer.from(p[1], 'base64url').toString('utf8')); } catch (e) { return false; }
+  if (!h || !c || h.alg !== 'RS256' || typeof h.kid !== 'string') return false;
+  const now = Math.floor(Date.now() / 1000);
+  if (c.iss !== 'https://accounts.google.com' && c.iss !== 'accounts.google.com') return false;
+  if (c.aud !== RTDN_AUD || c.email_verified !== true || c.email !== sa().client_email) return false;
+  if (!(c.exp > now - 60) || !(c.iat < now + 300)) return false;
+  const pem = await googleCert(h.kid);
+  if (!pem) return false;
+  return crypto.createVerify('RSA-SHA256').update(p[0] + '.' + p[1]).verify(pem, Buffer.from(p[2], 'base64url'));
 }
 
 // ---------- 서비스 계정 토큰 (범위별로 따로 보관) ----------
@@ -285,11 +316,13 @@ const bad = (code, msg) => ({ statusCode: code, headers: { 'Content-Type': 'appl
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return bad(405, 'POST only');
-  // 실시간 알림 — 주소의 비밀 열쇠로만 받는다(로그인 없음)
+  // 실시간 알림 — 구글이 서명한 증표가 맞을 때만 받는다(이용자 로그인과는 다른 길)
   const q = event.queryStringParameters || {};
   if (q.rtdn !== undefined) {
-    const key = process.env.PLAY_RTDN_KEY;
-    if (!key || q.rtdn !== key) return bad(403, 'bad key');
+    let good = false;
+    try { good = await verifyPush(((event.headers || {}).authorization || '').replace(/^Bearer /i, '')); }
+    catch (e) { console.error('rtdn-verify', e && e.message); return bad(500, 'verify error'); }   // 구글 확인용 글을 못 받은 것 — 나중에 다시 온다
+    if (!good) return bad(403, 'not from google');
     try {
       const out = await handleRtdn(JSON.parse(event.body || '{}'));
       console.log('rtdn', out);
@@ -342,4 +375,4 @@ exports.handler = async (event) => {
 };
 
 // 시험용(로컬 node 에서만 쓴다)
-exports._test = { tokKey, handleRtdn, COIN_PRODUCTS, playSa };
+exports._test = { tokKey, handleRtdn, COIN_PRODUCTS, playSa, verifyPush, RTDN_AUD };
