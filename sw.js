@@ -27,7 +27,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '',
     icon: '/images/icon-192.png',
-    badge: '/images/icon-192.png',
+    badge: '/images/badge-96.png',
     tag: 'lunique-nudge',        // 여러 개 쌓이지 않게 늘 같은 자리에 덮어쓴다
     renotify: true,
     data: { storyId: d.storyId || '' }
