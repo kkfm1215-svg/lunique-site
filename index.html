@@ -34,18 +34,18 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
 <title>LUNIQUE, 작품 속 주인공이 되는 AI 이야기</title>
 <!-- 62일차: favicon(초승달 문양)과 링크 공유 미리보기. 도메인을 사면 og:url·og:image 주소를 바꿀 것 -->
 <link rel="icon" type="image/png" href="/images/favicon-48.png">
-<meta name="description" content="작품 속 주인공이 되어 인물과 이야기를 이어 갑니다. 인물은 나눈 대화를 전부 기억하고 먼저 연락합니다. 7개 언어 97편.">
+<meta name="description" content="작품 속 주인공이 되어 인물과 이야기를 이어 갑니다. 인물은 나눈 대화를 전부 기억하고 먼저 연락합니다. 7개 언어 138편.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LUNIQUE">
 <meta property="og:title" content="LUNIQUE, 작품 속 주인공이 되는 AI 이야기">
-<meta property="og:description" content="인물은 나눈 대화를 전부 기억하고, 먼저 연락합니다. 7개 언어 97편.">
+<meta property="og:description" content="인물은 나눈 대화를 전부 기억하고, 먼저 연락합니다. 7개 언어 138편.">
 <meta property="og:url" content="https://lunique.nayuen.com/">
 <meta property="og:image" content="https://lunique.nayuen.com/images/share-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="LUNIQUE, 작품 속 주인공이 되는 AI 이야기">
-<meta name="twitter:description" content="인물은 나눈 대화를 전부 기억하고, 먼저 연락합니다. 7개 언어 97편.">
+<meta name="twitter:description" content="인물은 나눈 대화를 전부 기억하고, 먼저 연락합니다. 7개 언어 138편.">
 <!-- 68일차: PWA(홈 화면 추가) — 매니페스트·아이콘·서비스 워커 -->
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0C1017">
@@ -1783,6 +1783,8 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   .sp-feature p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: rgba(239,233,223,.74); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .sp-feature:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   @media (min-width: 900px) { .sp-feature, #screen-charlist.lq-has-cont .sp-feature { height: 360px; max-width: 760px; } }
+  /* 12/28 NEW 표시 */
+  .lq-new { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 5px 8px 5px 9px; border: 1px solid rgba(199,169,114,.5); border-radius: 4px; background: rgba(15,18,32,.84); color: #D9BE8A; font: 700 11px/1 var(--serif); letter-spacing: .14em; box-shadow: 0 2px 8px rgba(0,0,0,.35); pointer-events: none; }
   /* 목록: 두 줄 격자, 세로 그림 + 이름 + 한 줄 */
   #screen-charlist #story-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; margin-top: 12px; }
   @media (min-width: 640px) { #screen-charlist #story-list { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 24px 16px; } }
@@ -3184,7 +3186,7 @@ function lqi(k, c) { return '<svg class="lqi' + (c ? ' ' + c : '') + '" viewBox=
     <!-- 지금 브라우저가 어느 버전을 돌리고 있는지 눈으로 확인하기 위한 표시. 파일을 새로 올릴 때마다 올린다.
          62일차에 "고쳤는데 여전히 안 된다"가 반복됐는데, 브라우저가 옛 파일을 들고 있는 건지
          정말 안 고쳐진 건지 구분할 방법이 없어서 넣었다. -->
-    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-28.11</div>
+    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-28.17</div>
   </div>
 
   <!-- 화면: 의견 보내기 (87일차 — 운영자만 보는 1:1 문의. players/{uid}/feedback 에 저장하고,
@@ -4603,7 +4605,7 @@ function t0(key) {
 // 84일차: catalog 를 받아야 숫자를 셀 수 있어서, 느린 인터넷에서는 첫 화면 숫자 띠가 몇 초 동안 아예 없다가
 //         뒤늦게 끼어들며 아래를 밀어냈다. 그래서 지금 값을 미리 적어 두고 첫 그림부터 보여준다.
 //         catalog 가 오면 renderHeroStats 가 진짜 값으로 다시 채운다. 두 값이 어긋나면 _check/check_revamp.js 가 잡는다.
-const STAT_PRESET = { stories: 97, characters: 461, events: 485 };   // 12/24: 지금 열려 있는 편 수. 새 16편은 그림이 들어가 열릴 때(playable) stories 241·characters 1141·events 1551 로 올린다 // 11/25: 판타지 4편 추가
+const STAT_PRESET = { stories: 138, characters: 655, events: 690 };   // 12/24: 지금 열려 있는 편 수. 새 16편은 그림이 들어가 열릴 때(playable) stories 241·characters 1141·events 1551 로 올린다 // 11/25: 판타지 4편 추가
 
 // 화면에 고정으로 박혀있는 글자들을 전부 다시 그린다 + 언어 스위처 버튼 활성 표시 갱신.
 // 12/24: 빈 앨범 안내 — 한 문단에 섞인 ①②③ 을 제목·목록·덧붙임으로 나눈다(일곱 언어 모두 같은 표시를 쓴다)
@@ -5493,7 +5495,7 @@ function logClientError(kind, message) {
   try { playerDocRef().set({ recentErrors: __recentErrors, lastErrorAt: rec.at }, { merge: true }); } catch (e) {}
 }
 
-window.__BUILD = 'v2026-12-28.11';
+window.__BUILD = 'v2026-12-28.17';
 // =====================================================
 // 자동 QA (62일차, 형균님 요청) — "100회 이상 대화해보고 평가해주는 기능"
 // ?qa=1 로 열면 대화 화면에 패널이 뜬다. 가짜 플레이어가 실제 게임 경로(runTurn)로
@@ -5824,6 +5826,20 @@ function showProfileError(msg) {
   el.style.display = 'block';
 }
 
+// 12/28 NEW 표시(형균님): 새로 연 편(catalog.ko 의 openNo, 열 때마다 하나씩 커지는 번호)에 사람마다 따로 붙고, 소개 화면을 열면 사라진다.
+//   newBase = 가입할 때 이미 열려 있던 번호(그 뒤에 연 편만 새것이다), newSeen = 눌러 본 편과 그때 번호(글을 고쳐 다시 열면 번호가 커져 다시 붙는다). 계정에 저장한다.
+let lqNewBase = 0, lqNewSeen = {}, lqNewReady = false;
+function lqNewLoad(d) { lqNewBase = Number(d && d.newBase) || 0; lqNewSeen = Object.assign({}, d && d.newSeen); lqNewReady = !!(d && d.name); }
+function lqNewMax() { return Object.keys(STORIES).reduce((m, id) => Math.max(m, Number((STORIES[id] || {}).openNo) || 0), 0); }
+function lqIsNew(id, startedIds) { const no = Number((STORIES[id] || {}).openNo) || 0; return lqNewReady && no > lqNewBase && no > (Number(lqNewSeen[id]) || 0) && !(startedIds && startedIds.has(id)); }
+function lqNewMark(id, startedIds) { return lqIsNew(id, startedIds) ? '<span class="lq-new" data-new="' + id + '">NEW</span>' : ''; }
+function lqNewSee(id) {
+  if (!lqIsNew(id)) return;
+  lqNewSeen[id] = Number(STORIES[id].openNo);
+  document.querySelectorAll('.lq-new[data-new="' + id + '"]').forEach(e => e.remove());
+  try { const w = playerDocRef().set({ newSeen: { [id]: lqNewSeen[id] } }, { merge: true }); if (w && w.catch) w.catch(() => { }); } catch (e) { }
+}
+
 // 플레이어 정보는 Firestore의 players/{uid} 문서에 저장한다.
 function playerDocRef() {
   return db.collection('players').doc(currentUid);
@@ -5836,6 +5852,7 @@ async function loadProfile() {
     const data = snap.data();
     __funnel = data.funnel || {};                 // 이미 기록된 단계는 다시 적지 않는다
     __recentErrors = data.recentErrors || [];
+    lqNewLoad(data);
     playerProfile = { name: data.name, gender: data.gender, interest: data.interest || deriveInterest(data.gender), birthdate: data.birthdate, bio: data.bio || '' };
     return true;
   }
@@ -5887,6 +5904,7 @@ $('save-profile-btn').addEventListener('click', async () => {
       const tomb = await db.collection('deletedPlayers').doc(currentUid).get();
       if (!tomb.exists) profile.coins = 50;
     }
+    if (!(snap.exists && (snap.data() || {}).name)) { await loadCatalog(); profile.newBase = lqNewMax(); lqNewLoad(profile); }   // 처음 온 사람에게는 지금 있는 편이 전부 새것이라 NEW 를 붙이지 않는다
     await playerDocRef().set(profile, { merge: true });
     // 54일차 B08: 처음 가입해서 정보를 넣는 중이면 스토리 목록으로, 마이페이지에서 수정하러
     // 들어온 거면 마이페이지로 돌려보낸다. 예전에는 수정해도 목록으로 튕겼다.
@@ -10726,7 +10744,7 @@ function renderSpotlight(startedIds) {
   box.innerHTML = '';
   const card = document.createElement('div');
   card.className = 'sp-feature'; card.tabIndex = 0; card.setAttribute('role', 'button');
-  card.innerHTML = lqPh(thumb(lqAvKey(STORIES[id].cast[0].key, id))) + '<img class="sp-img lq-fade" src="' + artOf(id) + '" alt="" decoding="async" fetchpriority="high"><div class="in">' + (story.relationLabel ? '<span class="rel">' + story.relationLabel + '</span>' : '')
+  card.innerHTML = lqPh(thumb(lqAvKey(STORIES[id].cast[0].key, id))) + '<img class="sp-img lq-fade" src="' + artOf(id) + '" alt="" decoding="async" fetchpriority="high">' + lqNewMark(id, startedIds) + '<div class="in">' + (story.relationLabel ? '<span class="rel">' + story.relationLabel + '</span>' : '')
     + '<b>' + (srcName || story.title) + '</b><p>' + (story.cardHook || story.subtitle || '') + '</p><span class="sp-go" aria-hidden="true">' + lqGx(t('contGoBtn')) + '</span></div>';
   card.addEventListener('click', () => openStoryIntro(id));
   card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStoryIntro(id); } });
@@ -10907,7 +10925,7 @@ async function renderStoryList() {
   });
   // 82일차: 원전을 그대로 옮긴 3편을 맨 앞으로. sort 는 순서를 지키므로(ES2019) 나머지 차례는 그대로다 — 장르 탭으로 걸러도 그 장르 안에서 앞에 온다.
   matching.sort((a, b) => (isSourceClassic(STORIES[b]) ? 1 : 0) - (isSourceClassic(STORIES[a]) ? 1 : 0));
-  if (window.__lqSortNew) matching.sort((a, b) => STORY_ORDER.indexOf(b) - STORY_ORDER.indexOf(a));   // 12/26: 편 이름이 글자라 숫자 비교가 안 먹었다 → 목록에 실린 차례(뒤가 새 편)
+  if (window.__lqSortNew) matching.sort((a, b) => (Number(STORIES[b].openNo) || 0) - (Number(STORIES[a].openNo) || 0) || STORY_ORDER.indexOf(b) - STORY_ORDER.indexOf(a));   // 12/26: 편 이름이 글자라 숫자 비교가 안 먹었다 → 목록에 실린 차례(뒤가 새 편)
   if (window.__lqSpot && matching.includes(window.__lqSpot)) { matching.splice(matching.indexOf(window.__lqSpot), 1); matching.push(window.__lqSpot); }   // 12/24: 위에 크게 나온 편이 첫 칸에 또 나오지 않게 맨 뒤로
   const emptyEl = $('story-list-empty');
   if (emptyEl) emptyEl.style.display = matching.length ? 'none' : 'block';
@@ -10948,7 +10966,7 @@ async function renderStoryList() {
     const hookText = story.cardHook || story.subtitle || '';
     const srcName = classicSourceName(STORIES[id]);   // 82일차: 원전 3편은 원전 이름이 제목 자리에
     card.innerHTML = `
-      <div class="char-card-photo">${photoInner}</div>
+      <div class="char-card-photo">${photoInner}${lqNewMark(id, startedIds)}</div>
       <div class="char-info">
         ${story.relationLabel ? `<span class="rel-tag">${story.relationLabel}</span>` : ''}<b class="${waiting ? 'title-reunion' : lqThemeClass(story)}">${srcName || story.title}</b>
         ${classicCardLineHTML(id)}
@@ -11083,7 +11101,7 @@ async function openStoryIntro(storyId) {
   if (!rawStory || !rawStory.playable) return;
   const story = localizeStory(rawStory, storyId);
   const clueHtml = lqClueHtml(rawStory, story, storyId, await lqLoadClues());
-  pendingStoryId = storyId;
+  pendingStoryId = storyId; lqNewSee(storyId);
   // 82일차: 원전 3편은 원전 이름이 제목, 지금 제목이 부제, 원래 부제(인물·MBTI)는 그 아래 작은 줄로 내려간다.
   const srcName = classicSourceName(rawStory);
   $('charintro-title').textContent = srcName || story.title;
