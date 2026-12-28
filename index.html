@@ -34,18 +34,18 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
 <title>LUNIQUE, 작품 속 주인공이 되는 AI 이야기</title>
 <!-- 62일차: favicon(초승달 문양)과 링크 공유 미리보기. 도메인을 사면 og:url·og:image 주소를 바꿀 것 -->
 <link rel="icon" type="image/png" href="/images/favicon-48.png">
-<meta name="description" content="작품 속 주인공이 되어 인물과 이야기를 이어 갑니다. 인물은 나눈 대화를 전부 기억하고 먼저 연락합니다. 7개 언어 138편.">
+<meta name="description" content="작품 속 주인공이 되어 인물과 이야기를 이어 갑니다. 인물은 나눈 대화를 전부 기억하고 먼저 연락합니다. 7개 언어 187편.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LUNIQUE">
 <meta property="og:title" content="LUNIQUE, 작품 속 주인공이 되는 AI 이야기">
-<meta property="og:description" content="인물은 나눈 대화를 전부 기억하고, 먼저 연락합니다. 7개 언어 138편.">
+<meta property="og:description" content="인물은 나눈 대화를 전부 기억하고, 먼저 연락합니다. 7개 언어 187편.">
 <meta property="og:url" content="https://lunique.nayuen.com/">
 <meta property="og:image" content="https://lunique.nayuen.com/images/share-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="LUNIQUE, 작품 속 주인공이 되는 AI 이야기">
-<meta name="twitter:description" content="인물은 나눈 대화를 전부 기억하고, 먼저 연락합니다. 7개 언어 138편.">
+<meta name="twitter:description" content="인물은 나눈 대화를 전부 기억하고, 먼저 연락합니다. 7개 언어 187편.">
 <!-- 68일차: PWA(홈 화면 추가) — 매니페스트·아이콘·서비스 워커 -->
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0C1017">
@@ -3186,7 +3186,7 @@ function lqi(k, c) { return '<svg class="lqi' + (c ? ' ' + c : '') + '" viewBox=
     <!-- 지금 브라우저가 어느 버전을 돌리고 있는지 눈으로 확인하기 위한 표시. 파일을 새로 올릴 때마다 올린다.
          62일차에 "고쳤는데 여전히 안 된다"가 반복됐는데, 브라우저가 옛 파일을 들고 있는 건지
          정말 안 고쳐진 건지 구분할 방법이 없어서 넣었다. -->
-    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-28.17</div>
+    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-29.1</div>
   </div>
 
   <!-- 화면: 의견 보내기 (87일차 — 운영자만 보는 1:1 문의. players/{uid}/feedback 에 저장하고,
@@ -4605,7 +4605,7 @@ function t0(key) {
 // 84일차: catalog 를 받아야 숫자를 셀 수 있어서, 느린 인터넷에서는 첫 화면 숫자 띠가 몇 초 동안 아예 없다가
 //         뒤늦게 끼어들며 아래를 밀어냈다. 그래서 지금 값을 미리 적어 두고 첫 그림부터 보여준다.
 //         catalog 가 오면 renderHeroStats 가 진짜 값으로 다시 채운다. 두 값이 어긋나면 _check/check_revamp.js 가 잡는다.
-const STAT_PRESET = { stories: 138, characters: 655, events: 690 };   // 12/24: 지금 열려 있는 편 수. 새 16편은 그림이 들어가 열릴 때(playable) stories 241·characters 1141·events 1551 로 올린다 // 11/25: 판타지 4편 추가
+const STAT_PRESET = { stories: 187, characters: 895, events: 935 };   // 12/24: 지금 열려 있는 편 수. 새 16편은 그림이 들어가 열릴 때(playable) stories 241·characters 1141·events 1551 로 올린다 // 11/25: 판타지 4편 추가
 
 // 화면에 고정으로 박혀있는 글자들을 전부 다시 그린다 + 언어 스위처 버튼 활성 표시 갱신.
 // 12/24: 빈 앨범 안내 — 한 문단에 섞인 ①②③ 을 제목·목록·덧붙임으로 나눈다(일곱 언어 모두 같은 표시를 쓴다)
@@ -5495,7 +5495,7 @@ function logClientError(kind, message) {
   try { playerDocRef().set({ recentErrors: __recentErrors, lastErrorAt: rec.at }, { merge: true }); } catch (e) {}
 }
 
-window.__BUILD = 'v2026-12-28.17';
+window.__BUILD = 'v2026-12-29.1';
 // =====================================================
 // 자동 QA (62일차, 형균님 요청) — "100회 이상 대화해보고 평가해주는 기능"
 // ?qa=1 로 열면 대화 화면에 패널이 뜬다. 가짜 플레이어가 실제 게임 경로(runTurn)로
@@ -8670,6 +8670,8 @@ function lq5NewBlocks(story) {
       if (pl.unknown && pl.unknown.length) out.push("- 아직 모르는 것(먼저 털어놓지 않는다 — 이야기 속에서 드러날 때만): " + pl.unknown.join(" / "));
     }
     const fcb = lq5FactsBlock(raw); if (fcb) out.push(fcb);
+    const __kp = Array.isArray(raw.keep) ? raw.keep.filter(function (x) { return typeof x === "string" && x.trim(); }) : [];   // 12/29
+    if (__kp.length) { out.push("[대화가 굴러가게 하는 것 — 헤어질 때, 유저가 떠났거나 거절했을 때, 비밀을 직접 물었을 때 이 인물이 하는 일] 여기 적힌 대로 한다. 같은 버릇을 잇달아 쓰지 않는다. 유저가 떠나 있으면 인물이 여기 적힌 구실로 먼저 닿는다."); __kp.forEach(function (x) { out.push("- " + x.trim()); }); }
     const adr = lq5AddrBlock(raw); if (adr) out.push(adr);
     const live = {}; (story.cast || []).forEach(function (c) { live[c.key] = c; });
     const hid = lq5HiddenCands(story);
@@ -10643,26 +10645,26 @@ const TAG_LABELS = {
   forbidden:{ko:'금지된 사이',en:'Forbidden',ja:'禁じられた仲'}, crisis:{ko:'위기 공동전선',en:'Allies in crisis',ja:'危機の同志'}
 };
 const STORY_TAGS = {
-  w01:['timeslip','office','letters','fate'], w02:['radio','anonymous','mystery','online'],
+  w01:['letters','anonymous','mystery','fate'], w02:['mystery','secret','slowburn'],
   w03:['reunion','mystery','slowburn','office'], w04:['online','anonymous','mystery','playful'],
   w05:['roommate','contract','tsundere','secret'], w06:['office','exlover','tension','pure'],
-  w07:['contract','marriage','elegant','tension'], w08:['secret','chaebol','healing','slowburn'],
+  w07:['contract','marriage','elegant','tension'], w08:['office','secret','healing','slowburn'],
   w09:['neighbor','blunt','healing','crisis'], w10:['exlover','celebrity','reunion','tension'],
   w11:['neighbor','pure','slowburn','healing'], w12:['rival','neighbor','tension','reunion'],
-  w13:['marriage','exlover','crisis','elegant'], w14:['fate','mystery','pure','timeslip'],
-  w15:['anonymous','radio','pure','secret'], w16:['exlover','mystery','fate','timeslip'],
-  w17:['mystery','pure','slowburn','fate'], w18:['loop','crisis','playful','fate'],
+  w13:['marriage','exlover','crisis','elegant'], w14:['playful','secret','pure','slowburn'],
+  w15:['anonymous','radio','pure','secret'], w16:['neighbor','mystery','fate','healing'],
+  w17:['mystery','pure','slowburn','fate'], w18:['contract','playful','tension'],
   w19:['reunion','slowburn','healing','pure'], w20:['reunion','exlover','sweet','slowburn'],
-  w21:['letters','anonymous','fate','pure'], w22:['timeslip','fate','mystery','pure'],
-  w23:['timeslip','exlover','fate','mystery'], w24:['mystery','timeslip','tension','secret'],
-  w25:['office','mystery','blunt','pure'], w26:['ai','mystery','fate','healing'],
+  w21:['letters','anonymous','fate','pure'], w22:['fate','healing','pure','slowburn'],
+  w23:['artist','reunion','fate','mystery'], w24:['reunion','mystery','tension','secret'],
+  w25:['office','mystery','blunt','pure'], w26:['mystery','fate','healing','slowburn'],
   w27:['office','forbidden','secret','tension'], w28:['online','distance','mystery','playful'],
-  w29:['mystery','fate','elegant','forbidden'], w30:['neighbor','tsundere','playful','healing'],
+  w29:['mystery','fate','healing','slowburn'], w30:['neighbor','tsundere','playful','healing'],
   w31:['distance','fate','playful','slowburn'], w32:['rival','tension','crisis','blunt'],
   w33:['online','anonymous','secret','mystery'], w34:['office','secret','blunt','crisis'],
   w35:['pure','sweet','tension','slowburn'], w36:['chaebol','crisis','tension','office'],
   w37:['rival','elegant','tension','office'], w38:['neighbor','pure','healing','slowburn'],
-  w39:['mystery','healing','blunt','secret'], w40:['letters','anonymous','slowburn','pure'],
+  w39:['mystery','healing','blunt','secret'], w40:['mystery','secret','slowburn','pure'],
   w41:['genius','office','blunt','playful'], w42:['chaebol','secret','playful','elegant'],
   w43:['playful','sweet','tension','pure'], w44:['distance','blunt','tsundere','crisis'],
   w45:['neighbor','healing','pure','slowburn'], w46:['celebrity','office','secret','pure'],
@@ -10672,19 +10674,19 @@ const STORY_TAGS = {
   m03:['athlete','healing','crisis','slowburn'], m04:['athlete','office','pure','blunt'],
   m05:['timeslip','office','secret','fate'], m06:['mystery','chaebol','secret','distance'],
   m07:['exlover','marriage','office','crisis'], m08:['office','crisis','sweet','pure'],
-  m09:['rival','anonymous','secret','mystery'], m10:['fate','playful','pure','healing'],
+  m09:['reunion','rival','secret','mystery'], m10:['fate','playful','pure','healing'],
   m11:['reunion','fate','tension','pure'], m12:['marriage','slowburn','sweet','crisis'],
-  m13:['roommate','distance','letters','healing'], m14:['ai','contract','mystery','slowburn'],
+  m13:['roommate','distance','letters','healing'], m14:['mystery','secret','slowburn','pure'],
   m15:['artist','distance','crisis','pure'], m16:['secret','forbidden','sweet','crisis'],
-  m17:['genius','rival','elegant','slowburn'], m18:['online','forbidden','fate','pure'],
-  m19:['ai','secret','mystery','tension'], m20:['reunion','mystery','fate','slowburn'],
+  m17:['genius','rival','elegant','slowburn'], m18:['fate','pure','crisis'],
+  m19:['secret','mystery','tension','elegant'], m20:['reunion','mystery','fate','slowburn'],
   m21:['researcher','forbidden','playful','slowburn'], m22:['rival','forbidden','tension','elegant'],
-  m23:['distance','crisis','sweet','healing'], m24:['letters','timeslip','fate','office'],
+  m23:['distance','crisis','sweet','healing'], m24:['letters','office','fate','pure'],
   m25:['pure','sweet','tension','healing'], m26:['artist','genius','blunt','secret'],
   m27:['office','secret','crisis','elegant'], m28:['genius','office','blunt','pure'],
   m29:['marriage','sweet','playful','crisis'], m30:['exlover','reunion','letters','pure'],
   m31:['pure','playful','healing','sweet'], m32:['online','playful','tension','genius'],
-  m33:['neighbor','marriage','healing','crisis'], m34:['marriage','reunion','mystery','fate'],
+  m33:['neighbor','mystery','healing','crisis'], m34:['marriage','reunion','mystery','fate'],
   m35:['distance','office','healing','fate'], m36:['crisis','sweet','tension','pure'],
   m37:['exlover','reunion','secret','tension'], m38:['secret','crisis','mystery','office'],
   m39:['artist','contract','healing','playful'], m40:['genius','rival','playful','elegant'],
@@ -10696,7 +10698,7 @@ const STORY_TAGS = {
   m49:['loop','office','playful','mystery'], m50:['office','contract','rival','elegant']
 };
 // '관계로 찾기' 줄에 보여줄 대표 태그 (순서 = 노출 순서)
-const TAG_CLOUD = ['contract','exlover','reunion','rival','office','secret','tsundere','timeslip','anonymous','ai','pure','tension','healing','mystery'];
+const TAG_CLOUD = ['contract','exlover','reunion','rival','office','secret','tsundere','slowburn','anonymous','pure','tension','healing','mystery'];
 let listTag = null;
 function tagLabel(key) {
   const d = TAG_LABELS[key];
@@ -14257,6 +14259,29 @@ function lqTurnMoved(r, state) {
   return '';
 }
 
+// 12/28 창고 사건이 지금 두 사람과 맞는지: 관계 단계, 계절, 시대, 외국 상대 여부. 결혼한 사이에 「첫 동거」나 7월의 크리스마스가 나오던 것
+const LQ_ARC_NO_LOVER = /캐릭터가 라이벌을 짝사랑|서로 호감이 생겨버림|우정이냐 사랑이냐|캐릭터의 마음이 흔들림|조건적 관계로 엮이려|미련|너무 빨리 깊어지는|상대의 인간관계|우연한 재회|확실한 선택\(고백/;   // 사랑하면 다른 사람에게 마음이 가지 않는다(11/26)
+const LQ_ARC_NO_ENGAGED = /결혼관|결혼까지는 아닌|다시 정의|처음으로 캐릭터\(또는|처음 소개|처음 참석|처음 함께 참석|연인을 소개|정식으로 소개|호칭이 바뀜|커플 계정|데이트 비용|사귄 지|공개할지|확신이 없어|열애설|프로필 사진 공개|스킨십 계기/;
+const LQ_ARC_NO_MARRIED = /이사·동거를 제안|자기 집에 두고 가|기념일을 정하자|처음으로 한 끼|오랜 지인을 처음 만나|제3자의 반대|사귀기|첫 동거|굿나잇 통화|데이트 계획|정략/;
+const LQ_ARC_SEASON = [[/새해\(/, [1]], [/크리스마스/, [12]], [/발렌타인/, [2]], [/만우절/, [4]], [/할로윈/, [10]], [/7월 30일/, [7]], [/벚꽃/, [3, 4]], [/첫눈/, [11, 12]], [/여름밤/, [6, 7, 8]], [/단풍/, [10, 11]]];
+function lqArcFits(state, story, major, mid, sub) {
+  try {
+    let rel = 0; ((story && story.cast) || []).forEach(function (c) { const cs = state.chars && state.chars[c.key], q = cs && cs.q5; if (q && !cs.ended && !q.ex && (q.rel || 0) > rel) rel = q.rel || 0; });
+    const s = String(sub || ''), raw = lq5Raw(story) || story || {}, set = raw.setting || {};   // 시대와 외국 상대 여부는 한국어 원본으로 본다(다른 언어 화면에서도 같게)
+    if (mid === '문화·언어 차이 극복' && !/한국말|한국어를|통역|말이 안 통|서툰 한국|외국인|국적/.test(JSON.stringify(set) + JSON.stringify(raw.player || {}))) return false;
+    if (mid === '장거리 연애 소통' && ((state.arcState && state.arcState.recentMids) || []).indexOf('강제 이별 요인') < 0) return false;   // 떨어질 일이 생긴 뒤에만
+    if (rel >= 6 && LQ_ARC_NO_LOVER.test(s)) return false;
+    if (rel >= 7 && LQ_ARC_NO_ENGAGED.test(s)) return false;
+    if (rel >= 8 && (mid === '주변의 반대' || LQ_ARC_NO_MARRIED.test(s))) return false;
+    if (rel < 8 && /이미 결혼한 사이라면/.test(s)) return false;
+    const mo = state.storyDate ? new Date(+state.storyDate || state.storyDate).getMonth() + 1 : 0;
+    if (mo) for (const x of LQ_ARC_SEASON) if (x[0].test(s) && x[1].indexOf(mo) < 0) return false;
+    if (set.era && !lqArcModern(raw) && (mid === '디지털 라이프·SNS 사건' || mid === '장거리 연애 소통' || /크리스마스|발렌타인|할로윈|만우절|국제 우정|온라인|SNS|메시지|영상|통화|공항|건강검진|다이어트|이직|오디션/.test(s))) return false;
+    return true;
+  } catch (e) { return true; }
+}
+function lqArcModern(story) { const e = String((story && story.setting && story.setting.era) || ''); return !e || /현대|지금|요즘|오늘날|20\d\d|가까운 미래/.test(e); }
+function lqArcSubs(state, story, major, mid) { return ARC_WAREHOUSE[major][mid].filter(function (s) { return lqArcFits(state, story, major, mid, s); }); }
 function maybeTriggerArc(state, story) {
   if (!state.arcState) state.arcState = defaultArcState();
   const as = state.arcState;
@@ -14334,7 +14359,7 @@ function maybeTriggerArc(state, story) {
 
   const candidates = [];
   Object.keys(ARC_WAREHOUSE).forEach(major => {
-    Object.keys(ARC_WAREHOUSE[major]).forEach(mid => candidates.push({ major, mid }));
+    Object.keys(ARC_WAREHOUSE[major]).forEach(mid => { if (lqArcSubs(state, story, major, mid).length) candidates.push({ major, mid }); });
   });
   let pool = candidates.filter(c => !as.recentMids.includes(c.mid));
   if (pool.length === 0) pool = candidates; // 모든 중분류가 최근에 다 쓰였으면 그냥 전체에서 다시 뽑음
@@ -14351,8 +14376,15 @@ function maybeTriggerArc(state, story) {
     as.activeArc = { type: 'normal', major: '이 이야기의 예정된 사건', mid: __route.t, sub: __route.h, customTitle: __route.title, route: __route.key, routeI: __route.i };
     return;
   }
+  const __pd = ((currentStory && currentStory.playDays) || []).filter(function (x) { return x && x.h && (as.playUsed || []).indexOf(x.t) < 0; });   // 12/29 큰 사건 사이에 그 편의 「그냥 같이 노는 날」
+  if (__pd.length && as.lastPlanned && !__gone) {
+    as.lastPlanned = false; as.playUsed = (as.playUsed || []).concat(__pd[0].t);
+    as.activeArc = { type: 'normal', major: '그냥 같이 노는 날', mid: __pd[0].t, sub: __pd[0].h, customTitle: __pd[0].t, playDay: true };
+    return;
+  }
   if (mainOk) {   // 12/17 조건이 안 되면 이번엔 창고 사건
-    as.activeArc = { type: 'normal', major: '이 이야기의 예정된 사건', mid: nextPlanned.t, sub: nextPlanned.h, customTitle: lqEvTitle(story, as.plannedArcIdx || 0, nextPlanned.t), planned: true };
+    const __pk = lqEvPick(nextPlanned); as.lastPlanned = true;
+    as.activeArc = { type: 'normal', major: '이 이야기의 예정된 사건', mid: __pk.t, sub: lqEvSub(__pk), customTitle: __pk === nextPlanned ? lqEvTitle(story, as.plannedArcIdx || 0, nextPlanned.t) : __pk.t, planned: true };
     as.lastRoute = false;
     return;
   }
@@ -14362,14 +14394,15 @@ function maybeTriggerArc(state, story) {
   const coupleMode = !!state.mainCleared && (as.plannedArcIdx || 0) >= planned.length;
   const couplePool = pool.filter(c => c.major === '연인의 날들');
   if (coupleMode && couplePool.length && Math.random() < 2 / 3) {   // 12/9: 안 쓴 장면이 남은 갈래에서만(다 썼으면 처음부터)
-    const used = as.coupleUsed || []; const fresh = couplePool.filter(c => ARC_WAREHOUSE[c.major][c.mid].some(x => used.indexOf(x) < 0));
+    const used = as.coupleUsed || []; const fresh = couplePool.filter(c => lqArcSubs(state, story, c.major, c.mid).some(x => used.indexOf(x) < 0));
     if (!fresh.length) as.coupleUsed = [];
     chosen = pickRandomFrom(fresh.length ? fresh : couplePool);
   }
   else chosen = pickRandomFrom(pool.filter(c => c.major !== '연인의 날들').length ? pool.filter(c => c.major !== '연인의 날들') : pool);
-  let sub = pickRandomFrom(ARC_WAREHOUSE[chosen.major][chosen.mid]);
+  const __fit = lqArcSubs(state, story, chosen.major, chosen.mid), __old = as.subUsed || [], __new = __fit.filter(x => __old.indexOf(x) < 0);   // 12/28 맞는 것 중 최근에 안 쓴 것부터
+  let sub = pickRandomFrom(__new.length ? __new : __fit); if (chosen.major !== '연인의 날들') as.subUsed = __old.concat(sub).slice(-60);
   if (chosen.major === '연인의 날들') {   // 12/9: 연인의 날들은 다 쓰기 전엔 같은 장면을 되풀이하지 않는다
-    as.coupleUsed = as.coupleUsed || []; const left = ARC_WAREHOUSE[chosen.major][chosen.mid].filter(x => as.coupleUsed.indexOf(x) < 0);
+    as.coupleUsed = as.coupleUsed || []; const left = __fit.filter(x => as.coupleUsed.indexOf(x) < 0);
     if (left.length) sub = pickRandomFrom(left); else as.coupleUsed = as.coupleUsed.filter(x => ARC_WAREHOUSE[chosen.major][chosen.mid].indexOf(x) < 0);
     as.coupleUsed.push(sub); if (as.coupleUsed.length > 80) as.coupleUsed = as.coupleUsed.slice(-80);
   }
@@ -14488,6 +14521,7 @@ function lqArcFitNote(state) {   // 12/16 4차: 사건 글은 예전 관계 기�
     let rel = ''; try { const cast = (currentStory && currentStory.cast) || []; let best = 0; cast.forEach(function (c) { const cs = state.chars && state.chars[c.key]; if (cs && cs.q5 && !cs.ended && (cs.q5.rel || 0) > best) best = cs.q5.rel; }); if (best >= 1 && best <= 8) rel = LQ5_REL_NAMES[8 - best][0]; } catch (e) {}
     const n = state.arcState.arcTurns || 0;
     return M + '- [지금에 맞추기] 사건 글은 둘이 가까워지기 전 기준으로 쓰였을 수 있다. ' + (rel ? '지금 둘은 「' + rel + '」 사이다. ' : '') + '지금 관계·지금까지 대화에서 일어난 일·지금 장소와 어긋나는 대사나 설정(헤어졌다·처음 본다·아직 모른다 등)은 지금에 맞게 바꿔 쓴다. 사건에 장면이 여럿이면 이번 턴엔 하나만 — 나머지는 다음 턴들로.'
+      + (!a.planned && !a.route ? M + '- [이 사람의 일로] 위 사건은 뼈대다. 이 사람의 하는 일, 감춰 온 아픔, 버릇, 둘이 함께 지나온 일 가운데 하나에서 계기를 가져와 이 두 사람에게만 있을 수 있는 일로 만든다. 새 인물이 필요하면 이미 나온 사람부터 쓴다.' : '')
       + (n < 3 ? M + '- [아직 매듭짓지 않음] 이 사건은 적어도 세 턴에 걸친다(일어남 → 마음이 흔들림 → 매듭). 지금 ' + Math.max(1, n) + '턴째라 이번 턴에 다 풀지 말고 arc_resolved는 false로 둔다.' : '')
       + lqArcDwellNote(state, n);
   } catch (e) { return ''; } }
@@ -14522,6 +14556,15 @@ function buildArcDirectiveBase(state) {
   }
   if (arc.type === 'miniEvent') {
     return `\n[짧은 이벤트 지시 - 가볍게, 이번 턴 안에서 끝낼 것]\n지금부터 다음 짧은 순간을 이번 턴 안에서 자연스럽게 등장시켜라: "${arc.text}".\n- **매우 중요 (지금 상황에 맞게 각색할 것)**: 이 지시는 소재일 뿐이다. 현재 장면의 장소·거리·매체와 어긋나면 그대로 우겨넣지 말고 취지를 살려 바꿔라. 예: 두 사람이 아직 만나지 않았는데(문자·통화 중, 만나러 가는 중) "사소한 부탁"류 지시가 오면, 손을 빌리는 부탁이 아니라 "오는 길에 물 한 병만" 같은 원격으로 가능한 부탁으로 바꾼다. **이 소재는 반드시 이번 턴 안에 등장시킨다.** 장소·매체가 안 맞으면 버리지 말고 그 상황에 맞는 형태로 바꿔라 — 만나지 않았다면 문자로, 대면이라면 그 자리에서. 도저히 불가능한 극단적인 경우에만(예: 인물이 이번 턴에 등장하지 않는 장면) 넘어간다.\n- 이건 정식 사건(아크)이 아니라 일상에 색을 더하는 아주 짧은 순간이다. beats 2~4개 정도로 가볍게 다루고, 갈등이나 긴 전개로 확장하지 않는다.\n- 맨 위 [지금까지 확정된 사실]과 자연스럽게 이어지도록, 뜬금없지 않게 녹여낸다.\n- 이 지시는 이번 턴에서 자동으로 끝난다 — "arc_resolved" 값은 신경 쓰지 않아도 된다(그냥 false로 둬라).`;
+  }
+  if (arc.playDay) {   // 12/29
+    const __P = String.fromCharCode(10);
+    return __P + '[그냥 같이 노는 날 - ' + arc.mid + ']' + __P
+      + '지금부터 다음 가벼운 하루를 자연스럽게 열어라: "' + arc.sub + '"' + __P
+      + '- 큰일은 일어나지 않는다. 비밀도 갈등도 꺼내지 않는다. 둘이 같이 노는 재미가 전부다.' + __P
+      + '- 인물이 먼저 던진다. 유저가 한 글자만 쳐도 인물 혼자 작은 사고를 치고 장면을 굴린다.' + __P
+      + '- 때와 곳은 지금 대화 흐름에 맞춘다. 유저가 떠나 있으면 인물이 가벼운 구실로 먼저 닿는다. 유저가 싫다고 하면 접고 다음으로 미룬다.' + __P
+      + '- 여기서 생긴 농담은 뒤에 다시 꺼낼 수 있다. 두세 턴 놀았으면 arc_resolved를 true로 보고한다.';
   }
   if (arc.major === '연인의 날들') {
     // 74일차: 연인 모드 아크는 갈등이 아니라 상태를 사는 이야기다. 폴리버즈 인데 판이 갈등 없이 굴러간 다섯 가지.
@@ -14595,6 +14638,15 @@ function lqRouteNext(story) {
   } catch (e) { return null; }
 }
 function lqRouteDone(story) { try { const idx = (state.arcState && state.arcState.routeIdx) || {}; return lqRouteList(story).some(function (x) { return x.cand && (idx[x.e.key] || 0) >= x.e.events.length && lqRouteLive(x.e.key); }); } catch (e) { return false; } }
+// 12/29 계기 방식: 사건은 「무슨 일 + 알게 되는 것」만 적혀 있고 장면은 AI가 만든다. alt 는 다시 할 때 쓰는 B 사건.
+function lqPlaysOf(id) { try { return (JSON.parse(localStorage.getItem('lq_plays') || '{}')[id]) || 0; } catch (e) { return 0; } }
+function lqPlaysBump(id) { try { const m = JSON.parse(localStorage.getItem('lq_plays') || '{}'); m[id] = (m[id] || 0) + 1; localStorage.setItem('lq_plays', JSON.stringify(m)); } catch (e) {} }
+function lqEvPick(ev) { try { if (!ev || !ev.alt) return ev; return (lqPlaysOf(currentStoryId) % 2 === 1) ? Object.assign({}, ev, ev.alt) : ev; } catch (e) { return ev; } }
+function lqEvSub(ev) { const N = String.fromCharCode(10); let s = (ev && ev.h) || ''; if (!ev || !(ev.learn || ev.notyet || ev.away)) return s;
+  if (ev.learn) s += N + '  - 이 일로 유저가 알게 되는 것: ' + ev.learn;
+  if (ev.notyet) s += N + '  - 아직 드러내지 않는 것(이번에는 말하지 않는다): ' + ev.notyet;
+  if (ev.away) s += N + '  - 유저가 그 자리에 없으면: ' + ev.away;
+  return s + N + '  - 이것은 계기다. 때와 곳과 대사는 지금 대화 흐름에 맞춰 네가 만든다. 여기 적힌 물건이나 행동은 반드시 나온다. 유저가 하지 않은 행동(왔다, 열었다, 물었다)을 한 것으로 정하지 않는다.'; }
 function lqArcReady(ev) {   // 12/17: 사건에 적힌 관계 단계·믿음 조건 — 인물 중 가장 가까운 사람 기준. lq5 수치가 없으면 막지 않는다
   try { if (!ev || (!ev.minRel && !ev.minTrust)) return true; const cast = (currentStory && currentStory.cast) || []; let rel = 0, tr = 0, any = false;
     const leadOn = cast.some(function (c) { return c.tier === '주역' && lqRouteLive(c.key); });   // 12/26: 예정 사건은 주역의 일 — 후보와 가까워졌다고 열리지 않게
@@ -15700,9 +15752,9 @@ var lqSkipRand = function () { return Math.random(); };   // 시험에서 바꾼
 function lqSkipArc(state, story) {   // 크기는 아크 사건 기준(연인 전이면 썸 사건 크기), 원래 아크 순서와 별개, 추가 AI 호출 없음
   const as = state.arcState; if (!as || as.activeArc) return;
   if (typeof isCoupleStageReached === "function" && !isCoupleStageReached(state, story) && !state.mainCleared) { const pool = filterByMedium(PRE_COUPLE_EVENT_POOL, state); if (pool.length) as.activeArc = { type: "miniEvent", text: pickRandomFrom(pool), skipEv: true }; return; }
-  const c = []; Object.keys(ARC_WAREHOUSE).forEach(function (major) { Object.keys(ARC_WAREHOUSE[major]).forEach(function (mid) { c.push({ major: major, mid: mid }); }); });
+  const c = []; Object.keys(ARC_WAREHOUSE).forEach(function (major) { Object.keys(ARC_WAREHOUSE[major]).forEach(function (mid) { if (lqArcSubs(state, story, major, mid).length) c.push({ major: major, mid: mid }); }); });
   let pool = c.filter(function (x) { return (as.recentMids || []).indexOf(x.mid) < 0; }); if (!pool.length) pool = c; if (!pool.length) return;
-  const ch = pickRandomFrom(pool); as.activeArc = { type: "normal", major: ch.major, mid: ch.mid, sub: pickRandomFrom(ARC_WAREHOUSE[ch.major][ch.mid]), skipEv: true };
+  const ch = pickRandomFrom(pool); as.activeArc = { type: "normal", major: ch.major, mid: ch.mid, sub: pickRandomFrom(lqArcSubs(state, story, ch.major, ch.mid)), skipEv: true };
 }
 function findTimeJump(text) {
   const t = String(text || '');
@@ -20453,6 +20505,7 @@ async function resetStory(storyId, opts) {
   } catch (e) { try { logClientError('del-vol', String(e && e.message || e).slice(0, 100)); } catch (e2) {} }
   try { const ss = await storyDocRef(storyId).collection('snaps').get(); await Promise.all(ss.docs.map(d => d.ref.delete())); } catch (e) { try { logClientError('del-snaps', String(e && e.message || e).slice(0, 100)); } catch (e2) {} }   // 12/21 검수 17번
   await storyDocRef(storyId).delete();
+  lqPlaysBump(storyId);   // 12/29 다시 할 때는 B 사건
   __sealed = { key: null, history: null };   // 불러다 둔 옛 대화 기억도 함께 버린다
   if (currentStoryId === storyId) await loadStoryState(storyId);
   if (opts && opts.quiet) return true;
