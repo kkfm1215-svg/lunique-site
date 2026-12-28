@@ -95,11 +95,11 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
     /* 4px 그리드 */
     --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
     /* 반경 — 두 종류만 */
-    --r0:0; --r1:2px;
+    --r0:0; --r1:8px;
 
     --serif: "Gowun Batang", "Noto Serif KR", serif;
     --sans: "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, Consolas, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", monospace;
+    --mono: var(--sans);   /* 12/28: 타자기 글씨가 칸 이름과 시각에 섞여 따로 놀았다 */
 
     /* 옛 변수명 별칭 (인라인 스타일 호환) */
     --bg-deep: var(--void);    --bg-mid: var(--ink);
@@ -2730,6 +2730,7 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
 
   /* ── 오늘의 이야기: 글 뒤 어두운 바탕이 글 높이를 따라간다. 관계는 한 줄 ── */
   .sp-feature .rel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 900px) and (max-width: 1365px) { #screen-charlist.lq-has-cont .sp-feature { height: 300px; } .sp-feature b { font-size: 25px; } .sp-feature p { font-size: 14px; } }
   @media (max-width: 699px) and (orientation: portrait), (max-width: 599px) {
     .sp-feature::after { display: none; }
     .sp-feature .in { left: 0; right: 0; bottom: 0; padding: 46px 16px 14px; background: linear-gradient(180deg, rgba(15,18,32,0), rgba(15,18,32,.74) 46px, rgba(15,18,32,.96)); }
@@ -2800,7 +2801,54 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   @media (min-width: 700px) { .sub-card { position: relative; padding-right: 190px !important; min-height: 176px; } .sub-card .sub-pic { position: absolute; right: 26px; top: 50%; width: 140px; height: 140px; margin-top: -70px; } }
   .coin-card .cc-img { width: 64px; height: 64px; object-fit: contain; flex: 0 0 auto; }
   .coin-card.has-img { gap: 12px; } .coin-card.has-img .cc-l { flex: 1 1 128px; min-width: 0; }
-  @media (max-width: 899px) { .coin-card.has-img { flex-wrap: wrap; } .coin-card.has-img .cc-r { margin-left: auto; } }
+  @media (max-width: 899px) { .coin-card.has-img { flex-wrap: wrap; } .coin-card.has-img .cc-l { flex-basis: 96px; } .coin-card.has-img .cc-r { margin-left: auto; } }
+  /* ── 12/28 출시 전 점검 ── */
+  :lang(ko) #tab-cont .cv .nm, :lang(ko) .mem-box p, :lang(ko) .price-promise, :lang(ko) .pay-testnote { word-break: keep-all; }
+  .lq-tt-btn, .reset-btn-small { font-family: var(--sans); letter-spacing: 0; }
+  .screen label { font-size: 12.5px; letter-spacing: .02em; text-transform: none; }
+  #tab-cont .cv .mt { letter-spacing: 0; }
+  :lang(ja) #gift-sheet .gs-tabs button { font-size: 12px; letter-spacing: -.03em; padding: 6px 1px; white-space: nowrap; }
+  #intro-box .intro-goal, .intro-crack { border-radius: 12px; }
+  .intro-portrait { border-radius: 14px; } .intro-portrait::after { border-radius: 10px; }
+  #gift-sheet .gs-head { position: relative; padding-right: 40px; column-gap: 8px; }
+  #gift-sheet .gs-head > button:last-child { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  @media (min-width: 900px) and (max-width: 1199px) {
+    #screen-mypage .lq-theme-row:has(#my-lang) { flex-wrap: wrap; row-gap: 8px; }
+    #screen-mypage #my-lang { flex: 0 0 100%; max-width: 100%; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+    #screen-mypage #my-lang button { border: 1px solid var(--hair); border-radius: 999px; }
+  }
+  .reset-btn-small { font-size: 12px; padding: 7px 12px; }
+  #screen-login .legal-links a { margin: 0; }
+  .coin-chip-static { cursor: default; }
+  @media (max-width: 400px) { .screen > header .back ~ .coin-chip span { display: none; } }   /* 좁은 폰: 제목이 두 줄로 밀리지 않게 그림과 숫자만 */
+  .mem-box { border-radius: 16px; }
+  /* PC 대화: 에모치와 같은 16px. 창이 낮은 노트북에서는 더 촘촘하게 */
+  @media (min-width: 900px) and (max-width: 1699px) {
+    body.lq #screen-chat { --lq-fs: 16px; } body.lq.lq-fs-s #screen-chat { --lq-fs: 14.5px; } body.lq.lq-fs-l #screen-chat { --lq-fs: 18px; }
+    body.lq #screen-chat .line.narration { line-height: 1.65; }
+    body.lq #screen-chat .turn-char .line.dialogue { line-height: 1.55; padding: 8px 14px; }
+    body.lq #screen-chat .turn-player .line.dialogue { font-size: calc(var(--lq-fs) - .5px); padding: 8px 14px; }
+    body.lq #screen-chat #chat { gap: 14px; } body.lq #screen-chat .turn-char .scene-card { gap: 10px; }
+  }
+  @media (min-width: 900px) and (max-height: 620px) {
+    body.lq #screen-chat { --lq-fs: 15px; } body.lq.lq-fs-s #screen-chat { --lq-fs: 14px; } body.lq.lq-fs-l #screen-chat { --lq-fs: 17px; }
+    body.lq #screen-chat .line.narration { line-height: 1.55; }
+    body.lq #screen-chat .turn-char .line.dialogue { line-height: 1.5; padding: 6px 12px; }
+    body.lq #screen-chat .turn-player .line.dialogue { padding: 6px 12px; }
+    body.lq #screen-chat #chat { gap: 10px; padding-top: 8px; } body.lq #screen-chat .turn-char .scene-card { gap: 8px; }
+    body.lq #screen-chat .speaker-tag { margin-bottom: -4px; }
+    body.lq #screen-chat .lq-turn-tools { margin-top: 4px; }
+  }
+  /* 12/28 PC 상점: 카드가 세로 방향이라 글 칸이 아래로 늘어나 휑했다. 그림, 이름, 설명, 단추를 가운데로 모은다 */
+  @media (min-width: 900px) {
+    #coin-packs .coin-card { align-items: center; justify-content: flex-start; text-align: center; gap: 10px; min-height: 0; padding: 22px 18px 18px; }
+    #coin-packs .coin-card.has-img .cc-img { width: 84px; height: 84px; }
+    #coin-packs .coin-card.ad-card { grid-column: 1 / -1; flex-direction: row; text-align: left; padding: 14px 20px; gap: 16px; } #coin-packs .coin-card.ad-card.has-img .cc-img { width: 52px; height: 52px; } #coin-packs .coin-card.ad-card .cc-l { width: auto; align-items: flex-start; }
+    #coin-packs .ad-privacy { grid-column: 1 / -1; margin: -8px 4px 0 !important; }
+    #coin-packs .coin-card .cc-l { flex: 0 0 auto; width: 100%; align-items: center; gap: 4px; }
+    #coin-packs .coin-card .cc-r { width: 100%; margin-top: auto; padding-top: 6px; justify-content: center; }
+    #coin-packs .coin-card .cc-price { flex: 1; text-align: center; }
+  }
 </style>
 <script>
   // 12/27 아이콘 도우미. lqi('gift') = 선 아이콘 하나, lqGx('문구 ▾') = 글자로 적힌 표시를 아이콘으로 바꾼 HTML
@@ -3101,7 +3149,7 @@ function lqi(k, c) { return '<svg class="lqi' + (c ? ' ' + c : '') + '" viewBox=
     <!-- 지금 브라우저가 어느 버전을 돌리고 있는지 눈으로 확인하기 위한 표시. 파일을 새로 올릴 때마다 올린다.
          62일차에 "고쳤는데 여전히 안 된다"가 반복됐는데, 브라우저가 옛 파일을 들고 있는 건지
          정말 안 고쳐진 건지 구분할 방법이 없어서 넣었다. -->
-    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-28.1</div>
+    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-28.3</div>
   </div>
 
   <!-- 화면: 의견 보내기 (87일차 — 운영자만 보는 1:1 문의. players/{uid}/feedback 에 저장하고,
@@ -3152,7 +3200,7 @@ function lqi(k, c) { return '<svg class="lqi' + (c ? ' ' + c : '') + '" viewBox=
 
   <!-- 화면 8: 코인 충전 -->
   <div class="screen" id="screen-coin">
-    <header><button type="button" class="back" aria-label="뒤로 가기" data-i18n-aria="a11yBack" onclick="goBack('screen-mypage')"><svg class="lqi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h1 data-i18n="coinHeader">코인 충전</h1></header>
+    <header><button type="button" class="back" aria-label="뒤로 가기" data-i18n-aria="a11yBack" onclick="goBack('screen-mypage')"><svg class="lqi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h1 data-i18n="coinHeader">코인 충전</h1><span class="coin-chip coin-chip-static"><svg class="lqi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-coin"/></svg><span data-i18n="mypageLabelCoins">코인</span> <b>—</b></span></header>
     <div class="pad" style="padding-bottom:0;">
       <div class="pay-testnote"><span data-i18n="payTestTopNote">앱(Google Play)에서 산 코인과 구독은 웹과 앱에서 함께 쓸 수 있어요.</span><br><span data-i18n="payKrNote">판매자: 나유엔 스튜디오, 사업자등록번호 380-05-03612, 통신판매업 신고 제2026-인천검단-0685호</span></div>
       <div class="price-promise" data-i18n-html="pricePromise"></div>
@@ -4379,7 +4427,7 @@ const I18N = {
     profileTermsConsent: '<a onclick="event.preventDefault(); openLegal(\'terms\')">利用規約</a>と<a onclick="event.preventDefault(); openLegal(\'privacy\')">プライバシーポリシー</a>を読み、同意します。',
     loginLegalNote: '続行すると、<a onclick="event.preventDefault(); openLegal(\'terms\')">利用規約</a>と<a onclick="event.preventDefault(); openLegal(\'privacy\')">プライバシーポリシー</a>に同意したことになります。',
     legalTermsLink: '利用規約', legalPrivacyLink: 'プライバシーポリシー', legalRefundLink: '返金ポリシー',
-    bizInfoLine: "Nayuen Studio・代表 イ・ソンミ・事業者登録番号 380-05-03612・通信販売業申告 No. 2026-Incheon Geomdan-0685<br>28 Wanjeong-ro 92beon-gil, Geomdan-gu, Incheon, Republic of Korea・+82-10-4377-2879・kkfm1215@gmail.com", offlineNotice: "インターネット接続が切れています。接続が戻ると続けられます。",
+    bizInfoLine: "Nayuen Studio、代表 イ・ソンミ、事業者登録番号 380-05-03612、通信販売業申告 No. 2026-Incheon Geomdan-0685<br>28 Wanjeong-ro 92beon-gil, Geomdan-gu, Incheon, Republic of Korea・+82-10-4377-2879・kkfm1215@gmail.com", offlineNotice: "インターネット接続が切れています。接続が戻ると続けられます。",
     quotaLowNotice: '今日の無料会話は残り{n}回です。',
     quotaLastNotice: '今日の無料会話はこれが最後の{n}回です。続けるにはコインか購読をご用意ください。',
     quotaLastNoticeApp: '今日の無料会話はこれが最後の{n}回です。明日また10回に戻ります。', chatQuotaExceededSuffixApp: '件をすべて使い切りました。無料会話は明日また回復します。', chatCoinsShortApp: 'コインが{n}枚必要ですが、今は{have}枚です。',
@@ -4419,7 +4467,7 @@ const I18N = {
     coinUseUnit: 'コイン{n}枚',
     coin100Price: '$0.99', coin550Price: '$4.99', coin1200Price: '$8.99',
     coinDesc: "会話1回につきコイン2枚を消費します。決済はGoogle Play決済で処理され、カード情報を当方が受け取ることはありません。",
-    coinSubscribeLinkBtn: '毎回コインを買うのが面倒なら?購読で毎月3,000枚 →',
+    coinSubscribeLinkBtn: '毎回コインを買うのが面倒なら？ 購読で毎月3,000枚 →',
     testCoinNote: '今はコインを無料でお渡しします。下のボタンから受け取れ、正式な決済が始まるとこのボタンは消えます。',
     testCoinBtn: 'テスト用コインを500枚もらう',
     testCoinDone: 'コインを{n}枚受け取りました。(残高{c}枚)',
@@ -5404,7 +5452,7 @@ function logClientError(kind, message) {
   try { playerDocRef().set({ recentErrors: __recentErrors, lastErrorAt: rec.at }, { merge: true }); } catch (e) {}
 }
 
-window.__BUILD = 'v2026-12-28.1';
+window.__BUILD = 'v2026-12-28.3';
 // =====================================================
 // 자동 QA (62일차, 형균님 요청) — "100회 이상 대화해보고 평가해주는 기능"
 // ?qa=1 로 열면 대화 화면에 패널이 뜬다. 가짜 플레이어가 실제 게임 경로(runTurn)로
@@ -6001,13 +6049,13 @@ function adOfferInChat() {
 // 코인 화면의 광고 카드
 function renderAdCard(box) {
   if (!adMode()) return;
-  const card = document.createElement("div"); card.className = "coin-card";
+  const card = document.createElement("div"); card.className = "coin-card ad-card"; lqCoinPic(card, "c100");
   const left = document.createElement("div"); left.className = "cc-l";
   const b = document.createElement("b"); b.textContent = fill(t("adWatchBtn"), { c: 4 });
   const sm = document.createElement("span"); sm.className = "cc-sub"; sm.textContent = "…";
   left.appendChild(b); left.appendChild(sm); card.appendChild(left); box.appendChild(card);
   // 유럽 동의(GDPR) — 광고 개인정보 설정을 언제든 다시 열 수 있어야 한다(AdMob 동의 정책). 앱 껍데기의 동의 창을 연다
-  const pv = document.createElement("div"); pv.style.cssText = "font-size:11px; color:var(--dim); text-align:right; margin:-4px 4px 10px; text-decoration:underline; cursor:pointer;";
+  const pv = document.createElement("div"); pv.className = "ad-privacy"; pv.style.cssText = "font-size:11px; color:var(--dim); text-align:right; margin:-4px 4px 10px; text-decoration:underline; cursor:pointer;";
   pv.textContent = t("adPrivacyBtn"); pv.onclick = () => { location.href = "intent://privacy#Intent;scheme=luniquead;package=com.lunique.app;end"; }; box.appendChild(pv);
   adPrepare().then(p => {
     if (!p) return card.remove();
@@ -6099,6 +6147,7 @@ async function grantTestCoins(btn) {
 // 12/27 코인 상품 그림(images/coin/). 그림이 없으면 카드만 보인다
 function lqCoinPic(card, k) { const im = document.createElement('img'); im.className = 'cc-img'; im.alt = ''; im.width = im.height = 64; im.src = 'images/coin/' + k + '.webp'; im.onerror = () => { im.remove(); card.classList.remove('has-img'); }; card.classList.add('has-img'); card.appendChild(im); }
 function renderCoinScreen() {
+  updateCoinChips();
   const testBox = $('test-coin-box');
   if (testBox) testBox.style.display = testCoinsAvailable() ? 'block' : 'none';
   const box = $('coin-packs');
@@ -6115,7 +6164,7 @@ function renderCoinScreen() {
     const msgs = Math.floor(p.coins / COST_PER_MESSAGE);
     const bonus = Math.round(((p.coins / p.usd) / baseRate - 1) * 100);
     const sub = t('coinMessagesPrefix') + msgs.toLocaleString() + t('coinMessagesSuffix')
-      + (bonus > 0 ? ', ' + t('coinBonusPrefix') + bonus + t('coinBonusSuffix') : '');
+      + (bonus > 0 ? (currentLang === 'ja' || currentLang === 'zh' ? '、' : ', ') + t('coinBonusPrefix') + bonus + t('coinBonusSuffix') : '');
     const left = document.createElement('div');
     left.className = 'cc-l'; lqCoinPic(card, 'c' + p.coins);
     const b = document.createElement('b');
@@ -6536,12 +6585,14 @@ async function checkQuota(need) {   // 12/14: need = 이번에 필요한 코인(
 let __dailyClaimDay = '';
 async function claimVisit() {
   const today = todayStrUTC();
-  if (!currentUid || __dailyClaimDay === today) return;
+  const uid = currentUid, mark = uid + '|' + today;   // 12/28: 계정마다 따로 센다(한 화면에서 계정을 바꾼 경우)
+  if (!uid || __dailyClaimDay === mark) return;
   try {
     const r = await payApi({ action: 'visit-claim' });
     if (r && r.cfg) lqApplyCoinCfg(r.cfg);   // 12/8 운영실 코인 숫자
     if (r && r.reason === 'no-profile') return;   // 아직 가입 전 — 다음에 다시 묻는다
-    __dailyClaimDay = today;
+    __dailyClaimDay = mark;
+    if (uid !== currentUid) return;   // 기다리는 사이 계정이 바뀌었으면 앞 계정의 코인을 화면에 쓰지 않는다
     if (r && r.signupAdj) {   // 환영 선물(첫 접속 한 번)이 들어왔다
       try { document.querySelectorAll('.coin-chip b').forEach(el => { el.textContent = r.coins; }); } catch (e) {}
     }
@@ -6664,14 +6715,7 @@ function renderSubscribeScreen(meta) {
   $('subscribe-status').innerHTML = active
     ? `<span class="diff-badge diff-easy">${t('subStatusActiveBadge')}</span> ${t('subStatusActiveText')}`
     : `<span class="diff-badge diff-normal">${t('subStatusInactiveBadge')}</span> ${t('subStatusInactiveText')}`;
-  const note = $('subscribe-status');
-  if (note && !active) {
-    const extra = document.createElement('div');
-    extra.style.cssText = 'font-size:12px; color:var(--dim); line-height:1.7; margin-top:8px;';
-    extra.textContent = t('subValueNote');
-    note.appendChild(extra);
-  }
-  if (!playMode()) { const sp = document.querySelector('[data-i18n="subPriceLabel"]'); if (sp) sp.textContent = ''; }   // 언어를 바꿔도 웹에는 값을 적지 않는다
+  { const sp = document.querySelector('[data-i18n="subPriceLabel"]'); if (sp) sp.textContent = ''; }   // 언어를 바꿔도 웹에는 값을 적지 않는다
   $('subscribe-action').innerHTML = '';
   const btn = document.createElement('button');
   btn.className = 'btn';
@@ -6682,7 +6726,7 @@ function renderSubscribeScreen(meta) {
     btn.onclick = (playMode() && meta.subscription && meta.subscription.via === 'play') ? () => { location.href = 'https://play.google.com/store/account/subscriptions?sku=' + PLAY_SUB + '&package=com.lunique.app'; } : cancelSubscription;
   } else if (playMode()) {   // 앱: 구글 결제로 구독
     { const fn = document.querySelector('[data-i18n="subFooterNote"]'); if (fn) fn.textContent = t('subPlayNote'); }
-    btn.textContent = t('subStartBtnPrefix') + '…' + t('subStartBtnSuffix');
+    btn.textContent = t('mypageSubscribeBtn');   // 구글이 값을 주면 아래에서 값까지 적는다
     playPrices([PLAY_SUB]).then(pr => { if (pr[PLAY_SUB]) { btn.textContent = t('subStartBtnPrefix') + pr[PLAY_SUB] + t('subStartBtnSuffix'); const sp = document.querySelector('[data-i18n="subPriceLabel"]'); if (sp) sp.textContent = pr[PLAY_SUB]; } });
     btn.onclick = async () => { try { await playBuy(PLAY_SUB, true); alert(t('paySubDone')); openSubscribeScreen(); } catch (e) { if (!(e && e.name === 'AbortError')) alert(t('payFailed')); } };
   } else if (!window.__IS_APP) {   // 웹: 구독은 앱에서
@@ -10450,11 +10494,11 @@ let listGenre = 'all';   // 79일차 사이트 개편: 목록 장르 탭(catalog
 const GENRE_LABELS = {
   office: { ko: '직장과 일', en: 'Work & Career', ja: '仕事と職場' },
   fantasy: { ko: '판타지와 기묘한 일', en: 'Fantasy & the Uncanny', ja: 'ファンタジーと不思議' },
-  daily: { ko: '일상·동네', en: 'Slice of Life', ja: '日常・街角' },
+  daily: { ko: '일상과 동네', en: 'Slice of Life', ja: '日常と街角' },
   drama: { ko: '인생 드라마', en: 'Life Drama', ja: 'ヒューマンドラマ' },
-  mystery: { ko: '미스터리·비밀', en: 'Mystery & Secrets', ja: 'ミステリー・秘密' },
-  comedy: { ko: '코미디·라이벌', en: 'Comedy & Rivals', ja: 'コメディ・ライバル' },
-  scifi: { ko: 'SF·AI', en: 'Sci-Fi & AI', ja: 'SF・AI' },
+  mystery: { ko: '미스터리와 비밀', en: 'Mystery & Secrets', ja: 'ミステリーと秘密' },
+  comedy: { ko: '코미디와 라이벌', en: 'Comedy & Rivals', ja: 'コメディとライバル' },
+  scifi: { ko: 'SF와 AI', en: 'Sci-Fi & AI', ja: 'SFとAI' },
   romance: { ko: '로맨스', en: 'Romance', ja: '恋愛' }
 };
 // 순서 고정(로맨스는 맨 뒤) — 첫 화면 장르 줄과 목록 탭이 같은 순서를 쓴다. 데이터에 없는 장르는 어느 쪽에도 나오지 않는다.
@@ -10957,11 +11001,11 @@ async function openStoryIntro(storyId) {
   const srcName = classicSourceName(rawStory);
   $('charintro-title').textContent = srcName || story.title;
   const subBox = $('charintro-subtitle');
-  subBox.textContent = srcName ? story.title : (story.subtitle || '');
+  subBox.textContent = srcName ? story.title : lqNoDot(story.subtitle);
   if (srcName && story.subtitle) {
     const sub2 = document.createElement('span');
     sub2.className = 'intro-sub2';
-    sub2.textContent = story.subtitle;
+    sub2.textContent = lqNoDot(story.subtitle);
     subBox.appendChild(sub2);
   }
   const bandSolo = rawStory.nophoto === true && lqShownCast(story).length < 2;   // 이름 띠가 이미 다 말한다
@@ -12107,7 +12151,9 @@ function renderBeat(container, beat, story) {
   const isGuest = !!(effectiveSpeaker && !story.cast.some(c => c.key === effectiveSpeaker));
   // 81일차: 손님 화자인데 키 모양(전부 소문자 로마자)이면 이름표를 붙이지 않는다.
   const showTag = !!effectiveSpeaker && (story.cast.length > 1 || isGuest) && !(isGuest && isRawSpeakerKey(effectiveSpeaker) && !lqHiddenByKey(story, effectiveSpeaker));
-  if (showTag) {
+  const prevLine = container.lastElementChild;
+  const sameSpeaker = !!(prevLine && prevLine.dataset && prevLine.dataset.sp && prevLine.dataset.sp === effectiveSpeaker);   // 12/28: 이어서 말하면 이름은 한 번만
+  if (showTag && !sameSpeaker) {
     const tag = document.createElement('span');
     tag.className = 'speaker-tag';
     tag.textContent = speakerName(story, effectiveSpeaker);
@@ -12115,6 +12161,7 @@ function renderBeat(container, beat, story) {
     container.appendChild(tag);
   }
   const span = document.createElement('span');
+  if (showTag) span.dataset.sp = effectiveSpeaker;
   span.className = 'line dialogue m-' + medium;
   // 문자·편지는 입 밖으로 낸 말이 아니므로 큰따옴표를 붙이지 않는다.
   span.textContent = (medium === 'text' || medium === 'letter' || document.body.classList.contains('lq')) ? trimmed : `“${trimmed}”`;   // 11/26: lq는 따옴표 없이
@@ -13185,6 +13232,8 @@ async function lqRoomSet(keys) {
   lqRoomChip();
   try { await noHang(persist()); } catch (e) { }
 }
+// 12/28: 글 가운데 점은 AI 글씨처럼 보인다(형균님). 보여 줄 때 쉼표로
+function lqNoDot(s) { return String(s || '').replace(/ [·・] /g, currentLang === 'ja' || currentLang === 'zh' ? '、' : ', '); }
 function openRoomSheet() {
   if (isSending || !state || !currentStory) return;
   closeGiftSheet();
@@ -13206,7 +13255,7 @@ function openRoomSheet() {
     const em = document.createElement('span'); em.className = 'gs-e'; em.innerHTML = lqi(pick[c.key] ? 'check' : 'ring0');
     const mid = document.createElement('span'); mid.className = 'gs-mid';
     const nm = document.createElement('b'); nm.textContent = c.name;
-    const ds = document.createElement('small'); ds.textContent = String(c.role || c.tagline || '').slice(0, 40);
+    const ds = document.createElement('small'); ds.textContent = lqNoDot(c.role || c.tagline).slice(0, 120);
     mid.append(nm, ds); row.append(em, mid);
     row.onclick = () => { if (pick[c.key]) delete pick[c.key]; else pick[c.key] = 1; const v = !!pick[c.key]; row.classList.toggle('on', v); row.setAttribute('aria-pressed', v ? 'true' : 'false'); em.innerHTML = lqi(v ? 'check' : 'ring0'); sync(); };
     box.appendChild(row);
