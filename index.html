@@ -796,6 +796,8 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   .selfend-box .row { display: flex; gap: 8px; flex-wrap: wrap; }
   /* 71일차: 장면 공유 버튼 — 평소엔 거의 안 보이다가 카드에 손이 닿으면 드러난다 */
   .scene-card { position: relative; }
+  /* 12/28 글이 써지는 동안 뒤에 올 것은 감춘다 */
+  .lq-hold, .turn.lq-typing ~ *, .turn.lq-typing .share-scene, .turn.lq-typing > :not(.scene-card):not(.scene-heading):not(.opening-scene-label) { display: none !important; }
   .share-scene {
     position: absolute; right: 6px; bottom: 4px;
     background: none; border: none; cursor: pointer; padding: 4px 6px;
@@ -891,6 +893,8 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   .mypage-row b { color: var(--paper); font-family: var(--serif); font-size: var(--t-lg); font-weight: 400; }
   .mypage-story-block { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--hair-soft); }
   .mypage-story-block .story-title { color: var(--paper); font-weight:700; font-size: var(--t-bd); margin-bottom: var(--s2); font-family: var(--serif); }
+  .mypage-story-block { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 12px; } .mypage-story-block .story-title { flex: 1 1 0; min-width: 0; } .mypage-story-block .mypage-char-row { flex: 0 0 100%; column-gap: 12px; }
+  .mypage-story-block .reset-btn-small { flex: 0 1 auto; max-width: 46%; margin: 0; padding: 4px 0; border: 0; color: var(--dim); text-align: right; text-decoration: underline; text-underline-offset: 3px; }
   .mypage-char-row { display:flex; justify-content:space-between; color: var(--dim); font-size: var(--t-rd); padding: 3px 0; }
   .reset-btn-small {
     margin-top: var(--s2); padding: 5px var(--s3); border-radius: var(--r1);
@@ -1834,6 +1838,7 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   body.lq #screen-chat #inputbar #send-btn { width: 42px; height: 42px; min-width: 42px; min-height: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
   body.lq #screen-chat #inputbar #send-btn svg { width: 19px; height: 19px; }
   body.lq #screen-chat #inputbar #send-btn.cancel { color: var(--warn); }
+  body.lq #screen-chat #inputbar:has(#msg-input:placeholder-shown) #send-btn:not(.cancel) { opacity: .5; }
   @media (min-width: 900px) { body.lq #screen-chat.lq-has-art .lq-ai-line { margin-left: 42%; } }
   @media (prefers-reduced-motion: reduce) { #inputbar.lq-plus-open .lq-plus-panel { animation: none; } }
   #inputbar .lq-plus-panel .inline-act:has(.ia-label)::after { content: none; }
@@ -1944,6 +1949,10 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
   #intro-box .intro-knows { margin: 0; padding-left: 1.2em; font-size: 14px; line-height: 1.7; color: var(--text-sub); }
   #intro-box .intro-knows li + li { margin-top: 3px; }
   #intro-box .intro-person { border-top: 1px solid var(--hair-soft); padding-top: 14px; }
+  #intro-box .intro-people ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  #intro-box .intro-people li { display: flex; gap: 12px; align-items: center; min-width: 0; }
+  #intro-box .intro-people img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; object-position: center 20%; flex: 0 0 auto; }
+  #intro-box .intro-people b { display: block; font-family: var(--sans); font-size: 15px; letter-spacing: 0; text-transform: none; line-height: 1.5; color: var(--paper); } #intro-box .intro-people span { font-size: 13.5px; line-height: 1.55; color: var(--text-sub); }
   #intro-box .intro-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 10px 0 0; font-family: var(--sans); font-size: 13px; line-height: 1.65; }
   #intro-box .intro-facts dt { color: var(--faint); max-width: 8em; }
   #intro-box .intro-facts dd { margin: 0; color: var(--text-sub); }
@@ -2839,6 +2848,32 @@ window.__lqPush = function () { try { return sessionStorage.getItem('lq_push') =
     body.lq #screen-chat .speaker-tag { margin-bottom: -4px; }
     body.lq #screen-chat .lq-turn-tools { margin-top: 4px; }
   }
+  /* 12/28 상점 맨 위 구독 카드 */
+  #coin-packs .coin-card.sub-hero { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 14px; align-items: center; min-height: 0; text-align: left; margin-top: 8px; padding: 20px 16px 16px;
+    border: 1.5px solid var(--brass); background: radial-gradient(120% 140% at 0 0, color-mix(in srgb, var(--brass) 24%, transparent), transparent 62%), var(--ink2); box-shadow: 0 6px 26px color-mix(in srgb, var(--brass) 16%, transparent); }
+  .sub-hero .sh-badge { position: absolute; top: -11px; left: 16px; padding: 2px 11px; border-radius: 999px; font: 700 12px/1.5 var(--sans); background: var(--brass); color: #17130a; }
+  .sub-hero .sh-pic { width: 96px; height: 96px; object-fit: contain; }
+  .sub-hero .sh-mid { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  #coin-packs .coin-card.sub-hero b { font-size: 21px; }
+  .sub-hero .sh-price { font-family: var(--serif); font-size: 19px; color: var(--brass); } .sub-hero .sh-price:empty { display: none; }
+  .sub-hero .sh-line { font-size: 13.5px; line-height: 1.5; color: var(--paper); }
+  .sub-hero .sh-go { grid-column: 1 / -1; margin-top: 10px; text-align: center; }
+  @media (min-width: 900px) {
+    #coin-packs .coin-card.sub-hero { grid-column: 1 / -1; grid-template-columns: 120px minmax(0, 1fr) 220px; padding: 22px 28px; gap: 4px 24px; }
+    .sub-hero .sh-pic { width: 120px; height: 120px; } .sub-hero .sh-line { font-size: 15px; } #coin-packs .coin-card.sub-hero b { font-size: 24px; }
+    .sub-hero .sh-go { grid-column: auto; margin: 0; }
+  }
+  /* 12/28 폰 대화: 글이 보이는 자리를 넓힌다(에모치 약 18줄, 우리 12줄이던 것) */
+  @media (max-width: 599px) {
+    body.lq #screen-chat { --lq-fs: 16px; } body.lq.lq-fs-s #screen-chat { --lq-fs: 14.5px; } body.lq.lq-fs-l #screen-chat { --lq-fs: 18px; }
+    body.lq #screen-chat .line.narration { line-height: 1.62; }
+    body.lq #screen-chat .turn-char .line.dialogue { line-height: 1.5; padding: 7px 12px; }
+    body.lq #screen-chat .turn-player .line.dialogue { font-size: calc(var(--lq-fs) - .5px); line-height: 1.5; padding: 7px 13px; }
+    body.lq #screen-chat #chat { gap: 12px; padding-top: 10px; padding-bottom: 12px; } body.lq #screen-chat .turn-char .scene-card { gap: 8px; }
+    body.lq #screen-chat .speaker-tag { margin: 0 0 -5px 14px; }
+    #screen-chat.lq-fold #lq-stage .lq-arch { height: 64px; border-radius: 32px 32px 6px 6px; }
+    body.lq #screen-chat.lq-has-art.lq-fold #lq-stage { padding: 2px 18px 4px; }
+  }
   /* 12/28 PC 상점: 카드가 세로 방향이라 글 칸이 아래로 늘어나 휑했다. 그림, 이름, 설명, 단추를 가운데로 모은다 */
   @media (min-width: 900px) {
     #coin-packs .coin-card { align-items: center; justify-content: flex-start; text-align: center; gap: 10px; min-height: 0; padding: 22px 18px 18px; }
@@ -3149,7 +3184,7 @@ function lqi(k, c) { return '<svg class="lqi' + (c ? ' ' + c : '') + '" viewBox=
     <!-- 지금 브라우저가 어느 버전을 돌리고 있는지 눈으로 확인하기 위한 표시. 파일을 새로 올릴 때마다 올린다.
          62일차에 "고쳤는데 여전히 안 된다"가 반복됐는데, 브라우저가 옛 파일을 들고 있는 건지
          정말 안 고쳐진 건지 구분할 방법이 없어서 넣었다. -->
-    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-28.3</div>
+    <div class="pad" style="padding-top:0; padding-bottom:6px; font-size:11px; color:var(--text-faint); text-align:center;" id="build-stamp">v2026-12-28.10</div>
   </div>
 
   <!-- 화면: 의견 보내기 (87일차 — 운영자만 보는 1:1 문의. players/{uid}/feedback 에 저장하고,
@@ -3208,8 +3243,7 @@ function lqi(k, c) { return '<svg class="lqi' + (c ? ' ' + c : '') + '" viewBox=
       <div id="coin-uses"></div>
       <div style="font-size:12px; color:var(--dim); line-height:1.7; padding: 4px 4px 10px;" data-i18n="coinVsSubNote">하루 무료 대화 10회로 부족해서 매일 23회 이상 더 하신다면, 코인보다 구독이 저렴해요.</div>
       <div class="legal-links" style="font-size:11.5px; line-height:1.7; padding: 2px 4px 8px;" data-i18n-html="coinRefundNote">사용한 코인과 이미 시작된 구독 기간은 디지털 콘텐츠라 청약철회(환불)가 제한됩니다. 사용하지 않은 코인은 구매 후 14일 안에 환불받을 수 있어요. <a onclick="event.preventDefault(); openLegal('refund')">환불 정책</a></div>
-      <div style="font-size:11px; color:var(--text-faint); padding: 8px 4px;" data-i18n="coinDesc">대화 1번에 코인 2개가 들어요. 결제는 Google Play 결제로 처리되고, 카드 정보는 저희가 받지 않습니다.</div>
-      <button class="btn secondary" style="width:100%; margin-top:8px;" onclick="openSubscribeScreen()" data-i18n="coinSubscribeLinkBtn">매번 코인 사기 귀찮다면? 구독으로 무제한 이용하기 →</button>
+      <div style="font-size:11px; color:var(--text-faint); padding: 8px 4px;" data-i18n="coinDesc">결제는 Google Play 결제로 처리되고, 카드 정보는 저희가 받지 않습니다.</div>
       <!-- 68일차: 지인 테스트 기간용 무료 충전. 실결제 전환(PAYPAL_ENV=live) 시 서버가 막고 이 칸도 숨는다. 12/14: 일반 이용자에게는 늘 숨김(운영자 기기만 ?lqtester=1) -->
       <div id="test-coin-box" style="display:none; margin-top:14px; padding:12px; border:1px dashed var(--hair); border-radius:var(--r1);">
         <div style="font-size:11.5px; color:var(--dim); line-height:1.7; margin-bottom:8px;" data-i18n="testCoinNote">지금은 코인을 무료로 드립니다. 아래 버튼으로 받으실 수 있고, 정식 결제가 열리면 이 버튼은 사라집니다.</div>
@@ -3233,7 +3267,6 @@ function lqi(k, c) { return '<svg class="lqi' + (c ? ' ' + c : '') + '" viewBox=
           · 매달 코인 3,000개 (대화 1,500번)
         </div>
       </div>
-      <div class="price-promise" data-i18n-html="pricePromise"></div>
       <div id="subscribe-status" style="font-size:12.5px; color:var(--text-sub); margin:12px 4px;"></div>
       <div id="subscribe-action" style="margin-top:8px;"></div>
       <div style="font-size:11px; color:var(--text-faint); padding: 12px 4px 0;" data-i18n="subFooterNote">구독은 언제든 Google Play 스토어 > 결제 및 정기 결제에서 해지할 수 있습니다.</div>
@@ -3582,7 +3615,7 @@ const I18N = {
     pushAskFail: '알림을 켜지 못했어요. 내 정보에서 다시 켤 수 있어요.',
     chatRailPromises: '기억하는 약속', chatPromiseVow: '다짐', chatPromiseMeet: '만날 약속',
     epiBtn: '후일담 듣기', epiBtnAgain: '후일담 다시 읽기', epiTitle: '후일담', epiAsk: '결말 뒤 두 사람의 하루를 한 편 지어요.\n대화 1번만큼(코인 2개) 들어요.', epiGo: '지어 주세요', epiCancel: '닫기', epiWait: '후일담을 쓰는 중이에요…', epiFail: '후일담을 만들지 못했어요. 잠시 뒤 다시 해 주세요. (차감되지 않았거나 되돌려져요)',
-    vibOn: "진동을 켰어요. 고백이나 결말 순간에 짧게 울려요.", vibOff: "진동이 꺼져 있어요. 누르면 켜져요.", lockOnBtn: '앱 잠금 켜기', lockOffBtn: '앱 잠금 끄기', lockDesc: '앱 잠금: 앱을 열 때 숫자 4자리를 물어요. 이 기기에만 적용돼요.', lockSetTitle: '잠금 번호 4자리', lockSetAgain: '한 번 더 입력해 주세요', lockMismatch: '두 번이 달라요. 처음부터 다시 입력해 주세요.', lockEnter: '잠금 번호를 입력해 주세요', lockWrong: '번호가 달라요', lockWait: '잠시 뒤 다시 해 주세요 ({s}초)', lockForgot: '번호를 잊었어요', lockForgotAsk: '로그아웃하면 이 기기의 잠금이 풀려요.\n다시 로그인하면 대화는 그대로 있어요. 로그아웃할까요?', lockCurrent: '지금 잠금 번호를 입력해 주세요', lockDone: '앱 잠금을 켰어요', lockRemoved: '앱 잠금을 껐어요', lockCancel: '취소',
+    vibOn: "진동을 켰어요. 고백이나 결말 순간에 짧게 울려요.", vibOff: "진동이 꺼져 있어요. 누르면 켜져요.", lockOnBtn: '앱 잠금 켜기', lockOffBtn: '앱 잠금 끄기', lockDesc: '앱을 열 때 숫자 4자리를 물어요. 이 기기에만 적용돼요.', lockSetTitle: '잠금 번호 4자리', lockSetAgain: '한 번 더 입력해 주세요', lockMismatch: '두 번이 달라요. 처음부터 다시 입력해 주세요.', lockEnter: '잠금 번호를 입력해 주세요', lockWrong: '번호가 달라요', lockWait: '잠시 뒤 다시 해 주세요 ({s}초)', lockForgot: '번호를 잊었어요', lockForgotAsk: '로그아웃하면 이 기기의 잠금이 풀려요.\n다시 로그인하면 대화는 그대로 있어요. 로그아웃할까요?', lockCurrent: '지금 잠금 번호를 입력해 주세요', lockDone: '앱 잠금을 켰어요', lockRemoved: '앱 잠금을 껐어요', lockCancel: '취소',
     endingCardBtn: '결말 카드 만들기', endingCardShare: '공유하기', endingCardSave: '저장하기', endingCardClose: '닫기',
     endingCardStats: "함께한 날 {d}일, 나눈 대화 {n}번, 기억한 약속 {p}개",
     endingCardShareText: '{name}{wa} 함께한 이야기가 결말에 닿았어요.',
@@ -3597,7 +3630,7 @@ const I18N = {
     onboardLine3: '인연은 5개까지 동시에. 관계가 깊어지면, 사건이 먼저 찾아옵니다.',
     onboardLine4: '노골적인 성적 묘사는 그리지 않아요. 그런 장면은 인물이 관계에 맞게 받거나, 장면을 넘깁니다.',
     blockedReasonNote: "이 장면은 수위 기준(노골적인 묘사 없음) 때문에 그대로 그리지 않고 인물이 대신 받았어요. 이번 대화는 횟수와 코인이 빠지지 않아요.",
-    pricePromise: "<b>LUNIQUE의 요금 약속</b><br/>• 답이 막히거나 중간에 끊기면 코인을 빼지 않습니다.<br/>• 구독하면 매달 코인 3,000개를 받고, 속마음 보기와 되돌리기에는 코인이 들지 않습니다.<br/>• 기억은 요금제와 상관없이 똑같습니다.",
+    pricePromise: "<b>LUNIQUE의 요금 약속</b><br/>• 답이 막히거나 중간에 끊기면 코인을 빼지 않습니다.<br/>• 기억은 요금제와 상관없이 똑같습니다.",
     memEditBtn: "기억 보고 고치기", memEditTitle: '인물이 기억하는 것', memEditHint: '잘못 기억한 것은 고치고, 잊었으면 하는 것은 지우세요. 저장하면 다음 대화부터 인물이 고친 대로 기억합니다.',
     memSecNow: '지금 우리', memSecChron: "처음부터 지금까지", nowUs: '우리 사이', nowHome: '사는 곳', nowWorkChar: '그 사람이 하는 일', nowWorkUser: '내가 하는 일', nowPeople: '곁의 사람들', nowOngoing: '지금 걸린 일', nowPromises: '지켜 오는 약속', memSecFacts: '둘 사이에 있었던 일', memSecPlayer: '나에 대해 아는 것', memSecPromises: '약속', memAddPlaceholder: '알려 주고 싶은 것 추가 (예: 매운 음식을 못 먹어요)',
     memDelete: '지우기', memUndo: '되살리기', memSave: '저장', memCancel: '닫기', memEmpty: '아직 없어요', memSaved: '기억을 고쳤어요. 다음 대화부터 반영됩니다.',
@@ -3638,13 +3671,14 @@ const I18N = {
     payKrNote: "판매자: 나유엔 스튜디오, 사업자등록번호 380-05-03612, 통신판매업 신고 제2026-인천검단-0685호",
     coinHeader: '코인 충전',
     coin100Label: '100코인', coin550Label: '550코인', coin1200Label: '1200코인',
-    coinUsesTitle: '코인으로 할 수 있는 것',
+    coinUseInner: "속마음 보기 (구독 중이면 무료)", coinUseDiary: "완성한 인연의 일기책 한 권", coinUseOne: "코인 1개", coinUsesTitle: '코인으로 할 수 있는 것',
     coinUseRevive: '끊어진 인연 되살리기',
     coinUseRewind: '대사 되돌리기 (구독 중이면 무료)',
     coinUseMessage: "대화 1회",
     coinUseUnit: '코인 {n}개',
     coin100Price: '$0.99', coin550Price: '$4.99', coin1200Price: '$8.99',
-    coinDesc: "대화 1번에 코인 2개가 들어요. 결제는 Google Play 결제로 처리되고, 카드 정보는 저희가 받지 않습니다.",
+    coinDesc: "결제는 Google Play 결제로 처리되고, 카드 정보는 저희가 받지 않습니다.",
+    charintroPeople: "나오는 사람", shopSubBadge: "월정액", shopSubA: "매달 코인 3,000개 (대화 1,500번)", shopSubB: "속마음 보기와 되돌리기 무료", pushDeniedApp: "알림이 꺼져 있어요. 휴대폰 설정 > 애플리케이션 > LUNIQUE > 알림에서 켜 주세요.",
     coinSubscribeLinkBtn: '매번 코인 사기 귀찮다면? 구독으로 매달 3,000개 받기 →',
     testCoinNote: '지금은 코인을 무료로 드립니다. 아래 버튼으로 받으실 수 있고, 정식 결제가 열리면 이 버튼은 사라집니다.',
     testCoinBtn: '테스트용 코인 500개 받기',
@@ -4008,7 +4042,7 @@ const I18N = {
     onboardLine3: 'Up to 5 connections at once. As bonds deepen, events come to you.',
     onboardLine4: 'No explicit sexual content. In those moments the character responds as your relationship allows, or the scene moves on.',
     blockedReasonNote: 'This moment couldn’t be shown as written under our content standard (no explicit content), so the character answered instead. This turn wasn’t charged.',
-    pricePromise: "<b>Our pricing promise</b><br/>• If a reply is blocked or cut off, no coin is charged.<br/>• Subscribers get 3,000 coins a month. Inner thoughts and rewinds cost nothing.<br/>• Memory is the same on every plan.",
+    pricePromise: "<b>Our pricing promise</b><br/>• If a reply is blocked or cut off, no coin is charged.<br/>• Memory is the same on every plan.",
     memEditBtn: 'View & edit memories', memEditTitle: 'What they remember', memEditHint: 'Fix anything remembered wrong, and delete what you’d rather they forget. After you save, they remember it your way from the next message.',
     memSecNow: 'Where we are now', memSecChron: "From the start until now", nowUs: 'Us', nowHome: 'Home', nowWorkChar: 'Their work', nowWorkUser: 'My work', nowPeople: 'People around us', nowOngoing: 'What’s going on', nowPromises: 'Promises we keep', memSecFacts: 'What happened between you', memSecPlayer: 'What they know about you', memSecPromises: 'Promises', memAddPlaceholder: 'Add something to remember (e.g. I can’t eat spicy food)',
     memDelete: 'Delete', memUndo: 'Restore', memSave: 'Save', memCancel: 'Close', memEmpty: 'Nothing yet', memSaved: 'Memories updated. They’ll apply from your next message.',
@@ -4049,13 +4083,14 @@ const I18N = {
     payKrNote: "Seller: Nayuen Studio, Business reg. no. 380-05-03612, Mail-order business report No. 2026-Incheon Geomdan-0685",
     coinHeader: 'Buy Coins',
     coin100Label: '100 coins', coin550Label: '550 coins', coin1200Label: '1200 coins',
-    coinUsesTitle: 'What coins are for',
+    coinUseInner: "See an inner thought (free while subscribed)", coinUseDiary: "One diary volume from a completed connection", coinUseOne: "1 coin", coinUsesTitle: 'What coins are for',
     coinUseRevive: 'Revive a connection that ended',
     coinUseRewind: 'Rewind a line (free while subscribed)',
     coinUseMessage: "One message",
     coinUseUnit: '{n} coins',
     coin100Price: '$0.99', coin550Price: '$4.99', coin1200Price: '$8.99',
-    coinDesc: "Each chat costs 2 coins. Payments are processed by Google Play, and we never receive your card details.",
+    coinDesc: "Payments are processed by Google Play, and we never receive your card details.",
+    charintroPeople: "Who’s in this story", shopSubBadge: "Monthly plan", shopSubA: "3,000 coins every month (1,500 chats)", shopSubB: "Inner thoughts and rewinds are free", pushDeniedApp: "Notifications are off. Turn them on in your phone’s Settings > Apps > LUNIQUE > Notifications.",
     coinSubscribeLinkBtn: 'Tired of buying coins? Subscribe for 3,000 a month →',
     testCoinNote: 'Coins are free for now. Use the button below; it disappears once official payments open.',
     testCoinBtn: 'Get 500 test coins',
@@ -4404,7 +4439,7 @@ const I18N = {
     pushAskFail: '通知をオンにできませんでした。マイページから再度オンにできます。',
     chatRailPromises: '覚えている約束', chatPromiseVow: '誓い', chatPromiseMeet: '会う約束',
     epiBtn: '後日談を聞く', epiBtnAgain: '後日談をもう一度読む', epiTitle: '後日談', epiAsk: 'エンディングのあと、二人の一日を一編書きます。\n会話1回分(コイン2枚)かかります。', epiGo: '書いてください', epiCancel: '閉じる', epiWait: '後日談を書いています…', epiFail: '後日談を作れませんでした。少ししてからもう一度お試しください。(差し引かれていないか、戻されます)',
-    vibOn: "バイブはオンです。告白やエンディングの瞬間に短く振動します。", vibOff: "バイブはオフです。タップするとオンになります。", lockOnBtn: 'アプリロックをオン', lockOffBtn: 'アプリロックをオフ', lockDesc: 'アプリロック:アプリを開くときに4桁の番号を聞きます。この端末だけに適用されます。', lockSetTitle: 'ロック番号(4桁)', lockSetAgain: 'もう一度入力してください', lockMismatch: '2回の番号が違います。最初からやり直してください。', lockEnter: 'ロック番号を入力してください', lockWrong: '番号が違います', lockWait: '少ししてからもう一度({s}秒)', lockForgot: '番号を忘れました', lockForgotAsk: 'ログアウトすると、この端末のロックが解除されます。\nもう一度ログインすれば会話はそのままです。ログアウトしますか?', lockCurrent: '今のロック番号を入力してください', lockDone: 'アプリロックをオンにしました', lockRemoved: 'アプリロックをオフにしました', lockCancel: 'キャンセル',
+    vibOn: "バイブはオンです。告白やエンディングの瞬間に短く振動します。", vibOff: "バイブはオフです。タップするとオンになります。", lockOnBtn: 'アプリロックをオン', lockOffBtn: 'アプリロックをオフ', lockDesc: 'アプリを開くときに4桁の番号を聞きます。この端末だけに適用されます。', lockSetTitle: 'ロック番号(4桁)', lockSetAgain: 'もう一度入力してください', lockMismatch: '2回の番号が違います。最初からやり直してください。', lockEnter: 'ロック番号を入力してください', lockWrong: '番号が違います', lockWait: '少ししてからもう一度({s}秒)', lockForgot: '番号を忘れました', lockForgotAsk: 'ログアウトすると、この端末のロックが解除されます。\nもう一度ログインすれば会話はそのままです。ログアウトしますか?', lockCurrent: '今のロック番号を入力してください', lockDone: 'アプリロックをオンにしました', lockRemoved: 'アプリロックをオフにしました', lockCancel: 'キャンセル',
     endingCardBtn: 'エンディングカードを作る', endingCardShare: '共有する', endingCardSave: '保存する', endingCardClose: '閉じる',
     endingCardStats: "一緒に過ごした日 {d}日、交わした会話 {n}回、覚えた約束 {p}個",
     endingCardShareText: '{name}との物語が結末を迎えました。',
@@ -4419,7 +4454,7 @@ const I18N = {
     onboardLine3: '縁は同時に5つまで。関係が深まると、出来事が向こうからやって来ます。',
     onboardLine4: '露骨な性的描写はしません。そうした場面では、人物が関係に合わせて受け止めるか、場面が移ります。',
     blockedReasonNote: 'この場面は表現の基準（露骨な描写なし）のためそのままは描かず、人物が代わりに答えました。今回の会話は回数・コインを消費しません。',
-    pricePromise: "<b>LUNIQUEの料金の約束</b><br/>• 返事が止められたり途中で切れたときは、コインを消費しません。<br/>• サブスクなら毎月コイン3,000枚。心の声と巻き戻しはコイン不要です。<br/>• 記憶はどのプランでも同じです。",
+    pricePromise: "<b>LUNIQUEの料金の約束</b><br/>• 返事が止められたり途中で切れたときは、コインを消費しません。<br/>• 記憶はどのプランでも同じです。",
     memEditBtn: '記憶を見る・直す', memEditTitle: '人物が覚えていること', memEditHint: '間違って覚えていることは直し、忘れてほしいことは消してください。保存すると、次の会話から直したとおりに覚えています。',
     memSecNow: '今のふたり', memSecChron: "はじめから今まで", nowUs: 'ふたりの関係', nowHome: '住まい', nowWorkChar: '相手の仕事', nowWorkUser: '私の仕事', nowPeople: 'まわりの人たち', nowOngoing: '今かかえていること', nowPromises: '守ってきた約束', memSecFacts: 'ふたりの間にあったこと', memSecPlayer: 'あなたについて知っていること', memSecPromises: '約束', memAddPlaceholder: '覚えてほしいことを追加（例：辛いものが苦手）',
     memDelete: '消す', memUndo: '戻す', memSave: '保存', memCancel: '閉じる', memEmpty: 'まだありません', memSaved: '記憶を直しました。次の会話から反映されます。',
@@ -4460,13 +4495,14 @@ const I18N = {
     payKrNote: "販売者: Nayuen Studio、事業者登録番号 380-05-03612、通信販売業申告 No. 2026-Incheon Geomdan-0685",
     coinHeader: 'コインチャージ',
     coin100Label: '100コイン', coin550Label: '550コイン', coin1200Label: '1200コイン',
-    coinUsesTitle: 'コインの使いみち',
+    coinUseInner: "本音を見る（購読中は無料）", coinUseDiary: "結ばれた縁の日記帳一冊", coinUseOne: "コイン1枚", coinUsesTitle: 'コインの使いみち',
     coinUseRevive: '切れた縁を呼び戻す',
     coinUseRewind: 'セリフを巻き戻す（購読中は無料）',
     coinUseMessage: "会話1回",
     coinUseUnit: 'コイン{n}枚',
     coin100Price: '$0.99', coin550Price: '$4.99', coin1200Price: '$8.99',
-    coinDesc: "会話1回につきコイン2枚を消費します。決済はGoogle Play決済で処理され、カード情報を当方が受け取ることはありません。",
+    coinDesc: "決済はGoogle Play決済で処理され、カード情報を当方が受け取ることはありません。",
+    charintroPeople: "登場人物", shopSubBadge: "月額プラン", shopSubA: "毎月コイン3,000枚(会話1,500回)", shopSubB: "本音を見るのも巻き戻しも無料", pushDeniedApp: "通知がオフになっています。スマホの設定 > アプリ > LUNIQUE > 通知からオンにしてください。",
     coinSubscribeLinkBtn: '毎回コインを買うのが面倒なら？ 購読で毎月3,000枚 →',
     testCoinNote: '今はコインを無料でお渡しします。下のボタンから受け取れ、正式な決済が始まるとこのボタンは消えます。',
     testCoinBtn: 'テスト用コインを500枚もらう',
@@ -4541,7 +4577,7 @@ const I18N = {
 
 // 12/8: 운영실 코인 숫자를 문구에 반영(lqCoinNums). 원래 t 는 t0.
 function t(key) { return lqCoinNums(key, t0(key)); }
-const LQ_COIN_TEXT_KEYS = ['subValueNote', 'pricePromise', 'subStatusInactiveText', 'coinDesc', 'coinSubscribeLinkBtn', 'subBullets', 'subStatusActiveText', 'paySubDone'];
+const LQ_COIN_TEXT_KEYS = ['subValueNote', 'pricePromise', 'subStatusInactiveText', 'coinDesc', 'coinSubscribeLinkBtn', 'shopSubA', 'subBullets', 'subStatusActiveText', 'paySubDone'];
 function lqCoinNums(key, s) {
   try {
     const c = window.__lqCoinCfg;
@@ -4731,6 +4767,10 @@ function updateTabbar(screenId) {
   if (active) updateCoinChips();
 }
 // 화면 상단 코인 칩들을 최신 잔액으로 채운다. 실패해도 화면 전환을 막지 않는다.
+function lqCoinsLeft(v) {   // 서버가 답 머리에 실어 보낸 남은 코인. 끊겨서 돌려받으면 답이 끝난 뒤 다시 읽는 값이 바로잡는다
+  if (v === null || v === undefined || !/^\d+$/.test(String(v))) return;
+  document.querySelectorAll('.coin-chip b, .lq-plus-coin b').forEach(el => { el.textContent = String(v); });
+}
 async function updateCoinChips() {
   try {
     if (!currentUid) return;
@@ -4829,6 +4869,7 @@ function fbBody(s) {
 
 // 87일차: 신고한 답변을 글 상자에 미리 담기 위해 마지막 AI 답변을 글로 옮긴다.
 // 서버 규칙이 칸을 여섯 개로 묶어 두었으므로 새 칸을 만들지 않고 text 안에 담는다.
+function fbName(k) { try { const c = ((currentStory && currentStory.cast) || []).find(x => x.key === k); return (c && c.name) ? c.name + ':' : ''; } catch (e) { return ''; } }   // 12/28: 신고 글에 내부 이름이 보이지 않게
 function fbLastAiText(limit) {
   try {
     const h = (typeof state !== 'undefined' && state && state.history) || [];
@@ -4838,7 +4879,7 @@ function fbLastAiText(limit) {
       const line = turn.beats.map((b) => {
         const txt = String((b && b.text) || '').trim();
         if (!txt) return '';
-        return b.type === 'dialogue' ? ((String((b && b.speaker) || '') + ' ' + txt).trim()) : ('(' + txt + ')');
+        return b.type === 'dialogue' ? ((fbName(b && b.speaker) + ' ' + txt).trim()) : ('(' + txt + ')');
       }).filter((x) => !!x).join(' ');
       if (line) return line.slice(0, limit || 500);
     }
@@ -5321,7 +5362,7 @@ async function renderAlbum() {
       <div class="cast-row">${avatars}</div>
       <div class="char-info">
         <b class="${lqThemeClass(story)}">${story.title}</b>
-        <div>${story.subtitle || ''}</div>
+        <div>${lqNoDot(story.subtitle || '')}</div>
       </div>`;
     card.addEventListener('click', () => enterChat(id));
     list.appendChild(card);
@@ -5340,7 +5381,7 @@ async function renderAlbum() {
       const esc = (x) => String(x == null ? '' : x).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
       tb.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        if (!tl.dataset.ready) { tl.innerHTML = timelineOf(story, d0).map(x => '<div><span>' + (x.at ? diaryDateLabel(x.at) : '—') + '</span>' + esc(x.txt) + '</div>').join(''); tl.dataset.ready = '1'; }
+        if (!tl.dataset.ready) { tl.innerHTML = timelineOf(story, d0).map(x => '<div><span>' + (x.at ? diaryDateLabel(x.at) : '') + '</span>' + esc(x.txt) + '</div>').join(''); tl.dataset.ready = '1'; }
         tl.hidden = !tl.hidden; tb.innerHTML = lqGx(t('albumTimelineBtn') + (tl.hidden ? ' ▾' : ' ▴'));
       });
       list.appendChild(tb); list.appendChild(tl);
@@ -5351,7 +5392,7 @@ async function renderAlbum() {
       const vols = diaryVolumes(d.diary);
       if (vols.length) {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px 2px;';
+        row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px 2px;';
         vols.forEach(v => {
           const owned = !!(d.diaryBooks && d.diaryBooks[String(v.vol)]);
           const b = document.createElement('button');
@@ -5452,7 +5493,7 @@ function logClientError(kind, message) {
   try { playerDocRef().set({ recentErrors: __recentErrors, lastErrorAt: rec.at }, { merge: true }); } catch (e) {}
 }
 
-window.__BUILD = 'v2026-12-28.3';
+window.__BUILD = 'v2026-12-28.10';
 // =====================================================
 // 자동 QA (62일차, 형균님 요청) — "100회 이상 대화해보고 평가해주는 기능"
 // ?qa=1 로 열면 대화 화면에 패널이 뜬다. 가짜 플레이어가 실제 게임 경로(runTurn)로
@@ -6030,6 +6071,10 @@ async function adPoll(nonce, btn) {
     } catch (e) { }
   }
   done(t("adRewardWait"));
+  for (let i = 0; i < 16; i++) {   // 12/28: 구글 확인이 늦게 오면 2분쯤 더 조용히 살피다가 잔액과 남은 횟수를 고쳐 보인다
+    await new Promise(r => setTimeout(r, 8000));
+    try { const s = await adApi({ action: "status", nonce }); if (s.state === "granted" || s.state === "capped") return done(""); } catch (e) { }
+  }
 }
 // 채팅에서 코인이 떨어졌을 때(12/12 결정: 묻고, [보기]를 누를 때만 광고 — 대화 중 강제 광고 없음)
 function adOfferInChat() {
@@ -6043,7 +6088,7 @@ function adOfferInChat() {
     const b = document.createElement("button"); b.className = "btn"; b.style.cssText = "padding:8px 14px; font-size:12px;";
     b.textContent = fill(t("adWatchBtn"), { c: p.coins }) + " (" + fill(t("adLeftToday"), { left: p.left, cap: p.cap }) + ")";
     b.onclick = () => adWatch(b);
-    row.appendChild(b); chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+    row.appendChild(b); chat.appendChild(row); lqToEnd();
   });
 }
 // 코인 화면의 광고 카드
@@ -6146,6 +6191,23 @@ async function grantTestCoins(btn) {
 
 // 12/27 코인 상품 그림(images/coin/). 그림이 없으면 카드만 보인다
 function lqCoinPic(card, k) { const im = document.createElement('img'); im.className = 'cc-img'; im.alt = ''; im.width = im.height = 64; im.src = 'images/coin/' + k + '.webp'; im.onerror = () => { im.remove(); card.classList.remove('has-img'); }; card.classList.add('has-img'); card.appendChild(im); }
+function renderSubHero(box) {
+  const card = document.createElement('div'); card.className = 'coin-card sub-hero'; card.setAttribute('role', 'button'); card.tabIndex = 0;
+  const badge = document.createElement('span'); badge.className = 'sh-badge'; badge.textContent = t('shopSubBadge');
+  const im = document.createElement('img'); im.className = 'sh-pic'; im.src = 'images/coin/sub.webp'; im.alt = ''; im.onerror = () => im.remove();
+  const mid = document.createElement('div'); mid.className = 'sh-mid';
+  const h = document.createElement('b'); h.textContent = t('subTitle');
+  const pr = document.createElement('span'); pr.className = 'sh-price'; pr.textContent = playMode() ? t('subPriceLabel') : '';   // 웹에는 값을 적지 않는다(12/17 A10)
+  mid.append(h, pr);
+  ['shopSubA', 'shopSubB'].forEach(k => { const s = document.createElement('span'); s.className = 'sh-line'; s.textContent = t(k); mid.appendChild(s); });
+  const go = document.createElement('span'); go.className = 'btn sh-go'; go.textContent = t('mypageSubscribeBtn');
+  card.append(badge, im, mid, go);
+  card.addEventListener('click', openSubscribeScreen);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSubscribeScreen(); } });
+  box.appendChild(card);
+  getBillingMeta().then(m => { if (m && m.subscription && m.subscription.active) { go.textContent = t('subStatusActiveBadge'); go.classList.add('secondary'); } }).catch(() => { });
+  if (playMode()) playPrices([PLAY_SUB]).then(p => { if (p[PLAY_SUB]) pr.textContent = (t('subStartBtnPrefix').length < 4 ? t('subStartBtnPrefix') : '') + p[PLAY_SUB]; }).catch(() => { });
+}
 function renderCoinScreen() {
   updateCoinChips();
   const testBox = $('test-coin-box');
@@ -6153,6 +6215,7 @@ function renderCoinScreen() {
   const box = $('coin-packs');
   if (!box) return;
   box.innerHTML = '';
+  renderSubHero(box);         // 12/28: 구독이 눈에 안 띈다(형균님) — 맨 위 큰 카드
   renderFirstPackCard(box);   // 12/15
   renderAdCard(box);          // 12/15
   // 가장 작은 묶음의 '1달러당 코인'이 기준(보너스 0%)이다.
@@ -6207,10 +6270,12 @@ function renderCoinUses() {
   title.textContent = t('coinUsesTitle');
   box.appendChild(title);
   [
-    ['coinUseRevive', COST_REVIVE],
-    ['coinUseRewind', COST_REWIND],
     ['coinUseMessage', COST_PER_MESSAGE],
     ['coinUseSuggest', COST_SUGGEST],   // 12/14
+    ['coinUseInner', COST_INNER],   // 12/28: 빠져 있던 것
+    ['coinUseRewind', COST_REWIND],
+    ['coinUseRevive', COST_REVIVE],
+    ['coinUseDiary', DIARY_BOOK_PRICE],
     ['coinUseGift', Math.min.apply(null, LQ_GIFTS.map(g => g.c)) + '~' + Math.max.apply(null, LQ_GIFTS.map(g => g.c))]
   ].forEach(([key, cost]) => {
     const row = document.createElement('div');
@@ -6218,7 +6283,7 @@ function renderCoinUses() {
     const what = document.createElement('span');
     what.textContent = t(key);
     const price = document.createElement('b');
-    price.textContent = fill(t('coinUseUnit'), { n: cost });
+    price.textContent = cost === 1 ? t('coinUseOne') : fill(t('coinUseUnit'), { n: cost });
     row.appendChild(what); row.appendChild(price);
     box.appendChild(row);
   });
@@ -10363,7 +10428,7 @@ function showCompletionNext() {
   albumBtn.addEventListener('click', () => goTo('screen-album'));
   wrap.appendChild(albumBtn);
   chat.appendChild(wrap);
-  chat.scrollTop = chat.scrollHeight;
+  lqToEnd();
 }
 
 function renderFirstPick() {
@@ -10890,10 +10955,10 @@ async function renderStoryList() {
 
 // --- 스토리 소개 화면 ---
 // 68일차: 오프닝 대사의 어미를 세어 이 인물의 기본 말투(존댓말/반말)를 판정한다. 소개 화면 표시용.
-function openingSpeechStyle(story) {
+function openingSpeechStyle(story, who) {
   if (typeof story.openingBeats !== 'function') return '';
   let polite = 0, casual = 0;
-  story.openingBeats('').filter(b => b.type === 'dialogue').forEach(b => {
+  story.openingBeats('').filter(b => b.type === 'dialogue' && (!who || !b.speaker || b.speaker === who)).forEach(b => {
     (String(b.text).split(/[.!?…]+/).map(x => x.trim()).filter(Boolean)).forEach(sent => {
       if (/(요|니다|습니까|세요|십시오|예요|이에요|네요|군요|는데요|거든요)$/.test(sent)) polite++;
       else if (/(야|어|지|자|냐|니|는데|잖아|다|까|라|해|봐|줘|어라|더라|든가)$/.test(sent)) casual++;
@@ -10942,6 +11007,12 @@ function lqNoPlayerSays(txt, koTxt) {
   if (!/플레이어가 말하는 대로/.test(String(koTxt || ''))) return txt;
   return String(txt || '').split(/(?<=[.!?。！？])\s*/).filter(x => !LQ_PLAYER_SAYS_RX.test(x)).join(/^(ja|zh)$/.test(currentLang) ? '' : ' ').trim();
 }
+function lqNamedIn(name, txt) {   // 12/28: 글에 이 사람 이름이 나오는가(한국어는 성을 뗀 이름도)
+  const n = String(name || '').trim(); if (!n || !txt) return false;
+  if (txt.includes(n)) return true;
+  if (/^[가-힣]{3}$/.test(n)) return new RegExp('(^|[^가-힣])' + n.slice(1) + '(이|가|은|는|을|를|와|과|의|에게|도|랑|한테|씨|야|아|,|[^가-힣]|$)').test(txt);
+  const w = n.split(/[ ·・]/); return w.length > 1 && w.some(x => x.length > 2 && new RegExp('(^|[^\\p{L}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '') + (/[가-힣ぁ-ヿ一-龥]/.test(x) ? '' : '($|[^\\p{L}])'), 'u').test(txt));
+}
 function lqIsNewIntro(st) { return !!(st && st.player && (st.player.goal || st.player.situation)); }
 function lqNewIntroHtml(rawStory, story, storyId, clueHtml) {
   const ko = currentLang === 'ko';
@@ -10949,42 +11020,49 @@ function lqNewIntroHtml(rawStory, story, storyId, clueHtml) {
   const loc = ko ? null : ((entry && (entry[currentLang] || entry[lqFb()] || (currentLang !== 'en' && entry.en))) || null);
   const ok = v => (typeof v === 'string' && v.trim() && (ko || !/[가-힣]/.test(v))) ? lqNoAiText(v.trim()) : '';
   const P = ko ? (rawStory.player || {}) : ((loc && (loc.playerText || loc.player)) || {});
-  const rc = rawStory.cast[0] || {};
   const lcs = (loc && Array.isArray(loc.cast)) ? loc.cast : [];
-  const C = ko ? rc : (lcs.find(c => c.key === rc.key) || lcs[0] || {});
   let h = '';
   const scene = ok(story.summary && story.summary.intro);
   if (scene) h += `<div class="intro-goal intro-scene"><div class="v">${scene}</div></div>`;
   h += renderClassicLine(rawStory);
   const who = lqNoPlayerSays(ok(P.situation), rawStory.player && rawStory.player.situation);
   if (who) h += `<div class="intro-sec"><div class="k">${t('charintroWhoAmI')}</div><div class="v">${who}</div></div>`;
+  // 12/28: 나오는 사람 — 이름표에 있는 사람과 이 화면 글에 이름이 나오는 사람을 모두, 누구인지 한 줄씩(한 사람만 설명하던 것을 고침)
+  const page = [scene, who, ok(P.goal)].concat(Array.isArray(P.knows) ? P.knows.map(ok) : []).join(' ');
+  const shown = lqShownCast(story);
+  const people = story.cast.filter(c => shown.indexOf(c) >= 0 || lqNamedIn(c.name, page));
+  const rows = people.map(c => { const lc = ko ? (rawStory.cast.find(x => x.key === c.key) || {}) : (lcs.find(x => x.key === c.key) || {}); const rl = ok(lc.role) || ok(lc.job); return rl ? `<li>${lqAvKey(c.key, storyId) ? `<img src="${lqAv(c.key, storyId)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div><b>${c.name}</b><span>${lqNoDot(rl)}</span></div></li>` : ''; }).filter(Boolean);
+  if (rows.length > 1) h += `<div class="intro-sec intro-people"><div class="k">${t('charintroPeople')}</div><ul>${rows.join('')}</ul></div>`;
   const goal = ok(P.goal);
   if (goal) h += `<div class="intro-goal"><div class="k">${t('charintroGoalLead')}</div><div class="v">${goal}</div></div>`;
   const knows = (Array.isArray(P.knows) ? P.knows : []).map(ok).filter(Boolean);
   if (knows.length) h += `<div class="intro-sec"><div class="k">${t('charintroKnows')}</div><ul class="intro-knows">${knows.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  shown.forEach((sc, i) => {
+  const rc = rawStory.cast.find(x => x.key === sc.key) || {}, C = ko ? rc : (lcs.find(c => c.key === rc.key) || {});
   const facts = [];
   const job = ok(C.job);
   const role = job ? '' : ok(C.role);
-  if (job || role) facts.push([t('charintroJobLabel'), job || role]);
+  const said = rows.length > 1 ? ok(C.role) : '';   // 위 「나오는 사람」 줄에 이미 나온 글
+  if ((job || role) && !(said && said.includes(job || role))) facts.push([t('charintroJobLabel'), job || role]);
   const age = Number(rc.age) || Number((String(rc.role || '').match(/\((\d+)세\)/) || [])[1]) || 0;
-  if (age && job) facts.push([t('charintroAgeLabel'), age + t('charintroAgeSuffix')]);
+  if (age && job && !(said && new RegExp('(^|[^0-9])' + age + '([^0-9]|$)').test(said))) facts.push([t('charintroAgeLabel'), age + t('charintroAgeSuffix')]);
   const look = ok(C.look);
   if (look) facts.push([t('charintroLookLabel'), look]);
   const surface = ok(C.card2 && C.card2.surface);
   if (surface && !String(clueHtml || '').includes(surface.slice(0, 14))) facts.push([t('charintroFirstLabel'), surface]);   // 실마리와 같은 글이면 한 번만
-  const sp = openingSpeechStyle(rawStory);
+  const sp = openingSpeechStyle(rawStory, rc.key);
   if (sp) facts.push([t('charintroSpeechLabel'), sp]);
   const intro = ok(C.intro);
-  if (intro || facts.length) {
-    const nm = String((story.cast[0] || {}).name || '');
-    const last = nm.charCodeAt(nm.length - 1);
-    const jong = (last >= 0xAC00 && last <= 0xD7A3) ? ((last - 0xAC00) % 28) !== 0 : false;
-    const title = t('charintroWhoFold').replace('{name}', nm).replace('{은는}', jong ? '은' : '는');
-    h += `<div class="intro-sec intro-person"><div class="k">${title}</div>`
-      + (intro ? `<p class="v">${intro}</p>` : '')
-      + (facts.length ? `<dl class="intro-facts">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>` : '')
-      + `</div>`;
-  }
+  if (!intro && !facts.length) return;
+  const nm = String(sc.name || '');
+  const last = nm.charCodeAt(nm.length - 1);
+  const jong = (last >= 0xAC00 && last <= 0xD7A3) ? ((last - 0xAC00) % 28) !== 0 : false;
+  const title = t('charintroWhoFold').replace('{name}', nm).replace('{은는}', jong ? '은' : '는');
+  h += `<div class="intro-sec intro-person"><div class="k">${title}</div>`
+    + (intro ? `<p class="v">${intro}</p>` : '')
+    + (facts.length ? `<dl class="intro-facts">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>` : '')
+    + `</div>`;
+  });
   if (clueHtml) h += `<div class="intro-crack"><span class="k">${t('charintroCrackLabel')}</span><span class="v">${clueHtml}</span></div>`;
   h += `<div class="intro-ending">${t('charintroEndingLine')}</div>`;
   return h;
@@ -11016,7 +11094,7 @@ async function openStoryIntro(storyId) {
     ? lqPh(thumb(lqAvKey(introKey, storyId))) + `<img class="lq-fade" src="${lqAv(introKey, storyId)}" onerror="this.style.display='none'" style="width:100%; height:100%; object-fit:cover; object-position:center 22%; display:block;" alt="${t('a11yPortrait')}" decoding="async" fetchpriority="high">`
     : avatarSVG(introKey, 140, story.cast[0].name);
   // 81일차: 이름 배지는 주인공+경쟁자 둘까지만(목록 카드와 같은 규칙).
-  $('charintro-cast').innerHTML = lqShownCast(story).slice(0, 2).map(c => `<span class="diff-badge diff-normal">${c.name}</span>`).join('')
+  $('charintro-cast').innerHTML = (lqIsNewIntro(rawStory) ? [] : lqShownCast(story).slice(0, 2)).map(c => `<span class="diff-badge diff-normal">${c.name}</span>`).join('')
     + (rawStory.heavyNote ? '<span class="diff-badge badge-full">' + t('heavyBadge') + '</span>' : '')   // 12/24 D-44
     + tagChipsHTML(storyId, 5);
   bindTagChips($('charintro-cast'));
@@ -12122,6 +12200,84 @@ async function lqFixLang(span, beat, wrap) {
     try { if (typeof persist === "function") persist(); } catch (e) { }
   } catch (e) { }
 }
+// ===== 12/28 글이 써지듯 나오기 (형균님: 한 번에 뜨고 화면이 가 버려 다시 올려 읽어야 한다) =====
+// 답의 줄을 받아 두었다가 읽는 속도로 한 자씩 보인다. 화면은 써지는 줄을 따라가되 답의 첫 줄이 위로 밀려나기 전에 멈춘다.
+// 글이 다 써질 때까지 뒤에 붙은 것(단추·속마음·안내)은 감춘다. 화면을 누르면 남은 글이 한꺼번에 나온다. 저장은 글쓰기를 기다리지 않는다.
+const LQ_CPS = { ko: 30, ja: 26, zh: 20 }, LQ_CPS_LATIN = 65, LQ_LINE_REST = 240;
+const lqTy = { q: [], cur: null, tm: null, last: 0, rest: 0, stream: false, anchor: null, hand: false };
+function lqToEnd() {
+  const box = $('chat'); if (!box) return;
+  const end = Math.max(0, box.scrollHeight - box.clientHeight), a = lqTy.anchor;
+  if (!a || !a.isConnected) { box.scrollTop = end; return; }
+  if (lqTy.hand) { if (end - box.scrollTop < 120) box.scrollTop = end; return; }   // 직접 올려 읽는 중이면 건드리지 않는다
+  const top = box.scrollTop + a.getBoundingClientRect().top - box.getBoundingClientRect().top - 24;
+  box.scrollTop = Math.min(end, Math.max(0, top));
+}
+function lqTypeCalm() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function lqTypeReset() { lqTypeFlush(); lqTy.stream = false; lqTypeEnd(); lqTy.anchor = null; lqTy.hand = false; }
+function lqTypeHold(turn, els) {   // els: 이번에 붙은 이름표·줄. 줄 하나마다 앞의 이름표를 묶어 차례를 기다리게 한다
+  if (!turn) return;
+  if (!lqTy.anchor || !lqTy.anchor.isConnected) { lqTy.anchor = turn; lqTy.hand = false; }
+  if (lqTypeCalm()) return;
+  let pre = [];
+  els.forEach(el => {
+    if (el.classList.contains('share-scene')) return;
+    el.classList.add('lq-hold');
+    if (el.classList.contains('line')) { lqTy.q.push({ turn, el, pre }); pre = []; } else pre.push(el);
+  });
+  if (!lqTy.q.length) return;
+  turn.classList.add('lq-typing');
+  if (!lqTy.tm) { lqTy.last = performance.now(); lqTy.tm = setInterval(lqTypeTick, 33); }
+}
+function lqTypeTurn(turn) { const card = turn && turn.querySelector('.scene-card'); if (card) { lqTypeHold(turn, Array.from(card.children)); lqToEnd(); } return turn; }
+function lqTypeOpen(it) { it.pre.forEach(p => p.classList.remove('lq-hold')); it.el.classList.remove('lq-hold'); }
+function lqTypeTick() {
+  const now = performance.now(), gap = Math.min(now - lqTy.last, 1000); lqTy.last = now;
+  const sc = $('screen-chat'); if (sc && sc.classList.contains('lq-covering')) return;   // 표지가 덮고 있는 동안은 기다린다
+  if (!lqTy.cur) {
+    if (!lqTy.q.length) { if (!lqTy.stream) lqTypeEnd(); return; }
+    if (now < lqTy.rest) return;
+    const it = lqTy.q.shift(); if (!it.el.isConnected) return;
+    if (it.turn !== lqTy.on && lqTy.on) lqTy.on.classList.remove('lq-typing');
+    lqTy.on = it.turn; lqTypeOpen(it);
+    it.full = it.el.textContent; it.n = 0; it.was = it.full;
+    if (it.el.children.length) { lqToEnd(); return; }
+    lqTy.cur = it;
+  }
+  const c = lqTy.cur;
+  if (!c.el.isConnected || c.el.textContent !== c.was) { lqTy.cur = null; lqToEnd(); return; }   // 줄이 지워졌거나 그사이 다른 글로 고쳐졌다
+  c.n += (LQ_CPS[currentLang] || LQ_CPS_LATIN) * gap / 1000;
+  let n = Math.floor(c.n);
+  if (n >= c.full.length) { c.el.textContent = c.full; lqTy.cur = null; lqTy.rest = now + LQ_LINE_REST; lqToEnd(); return; }
+  if (n > 0 && /[\uD800-\uDBFF]/.test(c.full[n - 1])) n++;
+  const tail = (/^\S{1,24}/.exec(c.full.slice(n)) || [''])[0];   // 쓰는 중인 낱말의 나머지 자리를 비워 두어 낱말이 다음 줄로 튀지 않게
+  c.el.textContent = c.full.slice(0, n);
+  if (tail && currentLang !== 'ja' && currentLang !== 'zh') { const g = document.createElement('span'); g.style.visibility = 'hidden'; g.textContent = tail; c.el.appendChild(g); }
+  c.was = c.el.textContent;
+  lqToEnd();
+}
+function lqTypeFlush() {   // 남은 글을 한꺼번에
+  const c = lqTy.cur; lqTy.cur = null;
+  if (c && c.el.isConnected && c.el.textContent === c.was) c.el.textContent = c.full;
+  lqTy.q.splice(0).forEach(lqTypeOpen);
+  if (!lqTy.stream) lqTypeEnd();
+}
+function lqTypeEnd() {
+  clearInterval(lqTy.tm); lqTy.tm = null; lqTy.on = null;
+  const box = $('chat'); if (!box) return;
+  const was = box.querySelectorAll('.turn.lq-typing'); was.forEach(x => x.classList.remove('lq-typing'));
+  if (was.length) lqToEnd();
+}
+function lqTypeStream(on) { lqTy.stream = on; if (!on && !lqTy.cur && !lqTy.q.length) lqTypeEnd(); }
+function lqTypeDone() { return new Promise(ok => { const w = () => (lqTy.tm ? setTimeout(w, 200) : ok()); w(); }); }
+document.addEventListener('DOMContentLoaded', () => {
+  const box = $('chat'); if (!box) return;
+  const hand = () => { lqTy.hand = true; };
+  box.addEventListener('touchmove', hand, { passive: true }); box.addEventListener('wheel', hand, { passive: true });
+  box.addEventListener('mousedown', e => { if (e.target === box && e.offsetX > box.clientWidth) hand(); });   // 막대를 잡아 내릴 때
+  box.addEventListener('click', e => { if (lqTy.tm && !e.target.closest('button, a, input')) { lqTypeFlush(); lqToEnd(); } });
+});
+
 function renderBeat(container, beat, story) {
   const text = (typeof lqScrub === 'function' ? lqScrub(beat.text || '', beat.type) : (beat.text || '')).trim();
   if (!text) return;
@@ -12201,7 +12357,7 @@ function addTurn(text, role, historyIndex) {
     turn.appendChild(__btns);
   }
   $('chat').appendChild(turn);
-  $('chat').scrollTop = $('chat').scrollHeight;
+  lqToEnd();
   return turn;
 }
 
@@ -12272,7 +12428,7 @@ function addCharTurn(beats, story, isOpening, extra) {
   attachShareBtn(sceneCard);   // 71일차: 장면 공유
   lqDecorateTurn(turn, extra, story);   // 11/26
   $('chat').appendChild(turn);
-  $('chat').scrollTop = $('chat').scrollHeight;
+  lqToEnd();
   return turn;
 }
 
@@ -12314,7 +12470,7 @@ async function enablePush() {
     if (!pushSupported()) { alert(t('pushUnsupported')); return false; }
     if (isIOS() && !isStandalone()) { alert(t('pushIosGuide')); return false; }
     const perm = await Notification.requestPermission();
-    if (perm !== 'granted') { alert(t('pushDenied')); return false; }
+    if (perm !== 'granted') { alert(t(window.__IS_APP ? 'pushDeniedApp' : 'pushDenied')); return false; }
 
     // 72일차: 서비스워커가 아직 준비 안 됐을 수 있으므로 직접 등록부터 한다.
     // (등록돼 있으면 같은 것을 돌려주므로 두 번 등록되지 않는다)
@@ -12446,7 +12602,7 @@ const SHARE_W = 1080;
 function wrapLines(ctx, text, maxW) {
   const out = [];
   let line = '';
-  if (/\s/.test(String(text)) && !/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(String(text))) {   // 12/9: 영·독·프는 낱말 단위로
+  if (/\s/.test(String(text)) && !/[\u3040-\u30ff\u3400-\u9fff]/.test(String(text))) {   // 12/9: 영·독·프는 낱말 단위로, 12/28 한국어도
     String(text).split('\n').forEach(par => { let ln = ''; par.split(/\s+/).forEach(w => { const tst = ln ? ln + ' ' + w : w; if (ctx.measureText(tst).width > maxW && ln) { out.push(ln); ln = w; } else ln = tst; }); out.push(ln); });
     return out;
   }
@@ -12482,11 +12638,13 @@ function drawSceneImage(card, story) {
   const pad = 72, maxW = SHARE_W - pad * 2;
   const measure = document.createElement('canvas').getContext('2d');
 
-  const 조각 = readScene(card).slice(0, 14);
+  const 조각 = readScene(card).slice(0, 40);
   // 먼저 높이를 계산한다
   const 줄들 = [];
   let h = pad + 96;   // 제목 자리
+  let 끝 = false;   // 12/28: 자리가 모자라면 거기까지만(이름만 남기지 않는다)
   조각.forEach(p => {
+    if (끝) return;
     if (p.kind === 'name') { measure.font = '600 30px ' + serif; }
     else if (p.kind === 'narration') { measure.font = 'italic 34px ' + serif; }
     else { measure.font = '38px ' + serif; }
@@ -12494,9 +12652,11 @@ function drawSceneImage(card, story) {
     const \uB530\uC634\uD45C\uBD99\uC74C = /^[\u201C\u2018"']/.test(p.text);
     const body = (p.kind === 'dialogue' && !\uB530\uC634\uD45C\uBD99\uC74C) ? '\u201C' + p.text + '\u201D' : p.text;
     const ls = wrapLines(measure, body, maxW);
+    if (h + ls.length * 54 + 26 > 3800) { 끝 = true; return; }
     줄들.push({ kind: p.kind, lines: ls });
     h += ls.length * (p.kind === 'name' ? 42 : 54) + (p.kind === 'name' ? 8 : 26);
   });
+  while (줄들.length && 줄들[줄들.length - 1].kind === 'name') 줄들.pop();
   h += pad + 90;   // 바닥 서명 자리
 
   const cv = document.createElement('canvas');
@@ -12533,7 +12693,7 @@ function drawSceneImage(card, story) {
   const fy = cv.height - 72;
   c.fillStyle = 강조; c.globalAlpha = .3; c.fillRect(pad, fy - 24, cv.width - pad * 2, 1); c.globalAlpha = 1;
   c.fillStyle = 강조; c.font = '600 26px ' + serif;
-  c.fillText(currentLang === 'ko' ? 'LUNIQUE \u00B7 \uC778\uC5F0\uC220\uC0AC' : 'LUNIQUE', pad, fy);   // 12/9: 다른 언어엔 한국어 서명을 넣지 않는다
+  c.fillText(currentLang === 'ko' ? 'LUNIQUE \uC778\uC5F0\uC220\uC0AC' : 'LUNIQUE', pad, fy);   // 12/9: 다른 언어엔 한국어 서명을 넣지 않는다
   c.fillStyle = 흐린; c.font = '24px ' + serif;
   const 주소 = location.host;
   c.fillText(주소, cv.width - pad - c.measureText(주소).width, fy + 2);
@@ -12640,7 +12800,7 @@ function addStageShift(shift) {
   wrap.appendChild(label);
   wrap.appendChild(desc);
   $('chat').appendChild(wrap);
-  $('chat').scrollTop = $('chat').scrollHeight;
+  lqToEnd();
   return wrap;
 }
 
@@ -12719,7 +12879,7 @@ function addPushAsk() {
   later.addEventListener('click', () => box.remove());
   box.appendChild(later);
   chat.appendChild(box);
-  chat.scrollTop = chat.scrollHeight;
+  lqToEnd();
 }
 
 // 결말 카드 — 이야기를 끝낸 사람이 간직하고 나눌 수 있는 한 장(1080×1350).
@@ -12874,7 +13034,7 @@ function addReviveOffer(opts) {
   alt.textContent = perChar ? fill(t('reviveOfferAltChar'), { name: perChar.name, ga: josaOf(perChar.name, '이가'), d: remain }) : fill(t('reviveOfferAlt'), { d: remain });
   box.appendChild(title); box.appendChild(body); box.appendChild(btn); box.appendChild(alt);
   chat.appendChild(box);
-  chat.scrollTop = chat.scrollHeight;
+  lqToEnd();
   return box;
 }
 
@@ -12907,7 +13067,7 @@ function addDeltaNote(notes) {
   const negative = notes.some(n => n.dA < 0 || n.dT < 0) && !notes.some(n => n.dA > 0 || n.dT > 0);
   if (negative) div.classList.add('down');
   chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
+  lqToEnd();
   return div;
 }
 
@@ -12939,6 +13099,7 @@ function maybeShowOnboarding() {
 }
 
 function addSafetyNotice(strong) {
+  lqTypeReset();   // 12/28: 위기 안내는 글쓰기를 기다리지 않고 바로 보인다
   const chat = $('chat');
   try { if (!strong && typeof lq5On === 'function' && lq5On(currentStory) && state.q5 && state.q5.cr && state.q5.cr.n >= 2) strong = true; } catch (e) { }   // 12/12 위기 대응: 되풀이되면 안내를 크게
   const box = document.createElement('div');
@@ -12959,16 +13120,18 @@ function addSafetyNotice(strong) {
     body.appendChild(more);
   }
   chat.appendChild(box);
-  chat.scrollTop = chat.scrollHeight;
+  lqToEnd();
   return box;
 }
 
+// 12/28: 끝난 인연 안내는 한 번만 — 다시 누르면 있던 것을 맨 아래로 옮긴다
+function lqFailedNotice() { $('chat').querySelectorAll('.sys.lq-failed').forEach(e => e.remove()); return addSys(t('storyFailedNotice'), 'lq-failed'); }
 function addSys(text, extraClass) {
   const div = document.createElement('div');
   div.className = 'sys' + (extraClass ? ' ' + extraClass : '');
   div.textContent = text;
   $('chat').appendChild(div);
-  $('chat').scrollTop = $('chat').scrollHeight;
+  lqToEnd();
   return div;
 }
 
@@ -12980,6 +13143,7 @@ function addDevSys(text) {
 
 let chatRenderStart = 0;   // 68일차: 화면 접기 — 이 인덱스부터만 그린다(0=전체). 방 진입 시 최근 60턴으로 좁혀진다.
 function renderHistory() {
+  lqTypeReset();
   $('chat').innerHTML = '';
   if (chatRenderStart > Math.max(0, state.history.length - 1)) chatRenderStart = Math.max(0, state.history.length - 60);
   if (chatRenderStart > 0) {
@@ -13314,7 +13478,7 @@ function lqTurnTools() {
     const c = document.createElement('button'); c.type = 'button'; c.className = 'lq-tt-btn'; c.textContent = t('chatContinueBtn') + ' →'; c.onclick = lqContinue; row.appendChild(c);
     const nearEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
     last.appendChild(row);
-    if (nearEnd) box.scrollTop = box.scrollHeight;   // 단추가 화면 밖으로 밀리지 않게
+    if (nearEnd) lqToEnd();   // 단추가 화면 밖으로 밀리지 않게
   } catch (e) { }
 }
 async function lqQuotaOk() {
@@ -15413,7 +15577,7 @@ async function showBlockedAsCharacter() {
     c0.trust = Math.max(0, (c0.trust || 0) - 8);
   }
   const beats = [{ type: 'dialogue', text: line, speaker, medium: 'face' }];
-  addCharTurn(beats, currentStory);
+  lqTypeTurn(addCharTurn(beats, currentStory));
   // 112일차: 경쟁 앱 리뷰 — 막힌 이유를 모르면 분노한다. 세션에 한 번만 짧게 알린다(차감 없음도 함께).
   if (!window.__blockedNoteShown) { window.__blockedNoteShown = true; addSys(t('blockedReasonNote')); }
   if (state && Array.isArray(state.history)) {
@@ -16730,6 +16894,7 @@ async function callGeminiStream(userMessage, onBeat) {
     throw new Error(`API 오류 (${res.status}): ${errText.slice(0,200)}`);
   }
 
+  lqCoinsLeft(res.headers.get('x-coins-left'));   // 12/28: 차감된 잔액을 답이 시작될 때 바로 보인다
   const reader = res.body.getReader();
   const decoder = new TextDecoder('utf-8');
   // 중첩되지 않은 flat JSON 객체 하나({...})를 통째로 잡아낸다. beat 객체({type,text,speaker})와
@@ -17107,7 +17272,7 @@ function addSysWithRetry(message, onRetry) {
   });
   div.appendChild(btn);
   $('chat').appendChild(div);
-  $('chat').scrollTop = $('chat').scrollHeight;
+  lqToEnd();
   return div;
 }
 
@@ -17116,7 +17281,7 @@ async function runTurn(text, opts) {
   if (isSending) return;
   // 몰입 깨기로 이미 "인연 실패" 처리된 스토리는 재도전이 불가능하다 — 대화 기록은 보관하되 더 진행할 수 없다.
   if (state && state.collectionStatus === 'failed') {
-    addSys(t('storyFailedNotice'));
+    lqFailedNotice();
     addReviveOffer();
     return;
   }
@@ -17133,6 +17298,8 @@ async function runTurn(text, opts) {
   }, 90000);
 
   const __sigSnap = (!isRetry && !addUserTurn && (text === AUTO_PROGRESS_MARKER || text === CONTINUE_MARKER)) ? snapshotState() : null;   // 12/18 다른 답 받기
+  try { lqFold(true); } catch (e) { }   // 12/28: 말을 보내면 위 그림을 접어 글 자리를 넓힌다
+  lqTypeReset();   // 12/28: 앞 답이 아직 써지는 중이면 마저 보이고 새로 시작
   clearSuggestions(); // 이번 턴이 끝나기 전까지는, 지난 턴의 추천 대사가 더는 유효하지 않으니 지운다.
   try { const __ro = $('chat') && $('chat').querySelector('.revive-offer'); if (__ro) __ro.remove(); } catch (e) { }   // 76일차: 이야기가 이어지면 지난 되살리기 제안을 치운다
 
@@ -17201,9 +17368,11 @@ async function runTurn(text, opts) {
         charTurn.appendChild(sceneCard);
         $('chat').appendChild(charTurn);
       }
+      const __had = new Set(sceneCard.children);
       renderBeat(sceneCard, beat, currentStory);
+      lqTy.stream = true; lqTypeHold(charTurn, Array.from(sceneCard.children).filter(x => !__had.has(x)));   // 12/28
       attachShareBtn(sceneCard);   // 71일차: 장면 공유
-      $('chat').scrollTop = $('chat').scrollHeight;
+      lqToEnd();
     };
     let result = await callGeminiStream(text, __onBeat);
     // 12/2 장면 넘김: 아무것도 못 받고 끊겼으면, 그 일은 일어난 것으로 치고 끝난 직후부터 한 번 더 받는다.
@@ -17219,7 +17388,7 @@ async function runTurn(text, opts) {
         } catch (e) { logClientError('sceneSkip', 'error ' + String(e && e.message || e).slice(0, 80)); }
       }
     }
-    __netPhase = false;
+    __netPhase = false; lqTypeStream(false);
 
     // 62일차 B17: 안전 필터에 막혀 아무 내용도 못 받았으면, 유저에게 이유를 알리고
     // 이번 턴은 없던 것으로 한다(횟수·코인을 차감하지 않는다 — 유저 잘못이 아닐 수도 있으므로).
@@ -17285,7 +17454,7 @@ async function runTurn(text, opts) {
     if (!charTurn) {
       // beat 콜백이 한 번도 안 불렸을 경우(아주 예외적인 상황) 최종 결과로 한 번에 렌더
       typingBubble.remove();
-      addCharTurn(result.beats || [], currentStory, false, __lqxNow);
+      lqTypeTurn(addCharTurn(result.beats || [], currentStory, false, __lqxNow));
     } else lqDecorateTurn(charTurn, __lqxNow, currentStory);   // 11/26
     // 68일차: AI가 선언한 시간 경과를 이야기 달력에 반영하고, 날짜가 넘어갔으면 이 장면 앞에 구분선을 끼워 넣는다
     const __sdBefore = state.storyDate || Date.now();   // 76일차: 날짜를 넘기기 전 값 — 전 애인 복귀는 AI가 받은 날짜 기준으로 판정한다
@@ -17869,7 +18038,7 @@ async function runTurn(text, opts) {
     if (!isSafetyMoment && state.collectionStatus === 'active') {
       if (breaksImmersion) {
         state.collectionStatus = 'failed'; state.failedAt = Date.now(); noteEnding('parting'); state.failedLockoutDays = randomFailedLockoutDays();
-        addSys(t('storyFailedNotice')); addReviveOffer();
+        lqFailedNotice(); addReviveOffer();
       } else {
       // 11/26: 유저가 최근 5턴 중 2번 이상 분명히 끝내자고 했는데 AI가 끝내지 않으면 코드가 끝낸다.
       const __endAskNow = (typeof text === 'string') && (lq5On(currentStory) ? !!lq5EndAsk(text) : (!/^\[\[[A-Z_]+\]\]$/.test(text.trim()) && /헤어지자|헤어져|끝내자|이혼하자|이제 끝이야|우리 끝|다시는 연락|연락하지 ?마|찾아오지 ?마|차단했|차단할|그만 만나|다시는 보지|우린 끝|다신 볼 일|다신 보지|다신 연락|다신 찾아오지|볼 일 없|내 인생에서 나가|내 인생에 더 이상 끼어들|내 인생에 끼어들/.test(text)));   // 12/11: v5 는 6언어(lq5EndAsk)
@@ -17978,7 +18147,7 @@ async function runTurn(text, opts) {
       try { await showBlockedAsCharacter(); } catch (e) { }
     }
     await noHang(persist());
-    try { if ((state.history || []).length > VOLUME_SEAL_THRESHOLD) { const __sid = currentStoryId; maybeSealVolume().then(function () { try { if (currentStoryId === __sid && !isSending) renderHistory(); } catch (e) { } }); } } catch (e) { }   // 12/16 기억 v2: 턴 끝에도 봉인(기다리지 않음, 실패하면 다음에 다시)
+    try { if ((state.history || []).length > VOLUME_SEAL_THRESHOLD) { const __sid = currentStoryId; maybeSealVolume().then(lqTypeDone).then(function () { try { if (currentStoryId === __sid && !isSending) renderHistory(); } catch (e) { } }); } } catch (e) { }   // 12/16 기억 v2: 턴 끝에도 봉인(기다리지 않음, 실패하면 다음에 다시)
     renderStats();
     try { maybeAskPush(); } catch (e) { }   // 99일차: 먼저 연락 알림을 대화 안에서 권한다
     if (state.q5 && state.q5.selfEnd && state.q5.selfEnd.phase === 'ask' && (state.collectionStatus === 'active' || state.collectionStatus === 'completed')) { await noHang(persist()); lqSelfEndBox(); }   // 12/12 AI 판정으로 확인
@@ -17986,10 +18155,10 @@ async function runTurn(text, opts) {
     if (state.kickPending) {   // 115일차: 강요로 끝난 이야기 — 안내 뒤 목록으로 내보낸다
       state.kickPending = false; await noHang(persist());
       addSys(t(state.failReason === 'selfend' ? ((typeof lq5NamedPlayer === 'function' && lq5NamedPlayer(currentStory)) ? 'selfEndNoticeNamed' : 'selfEndNotice') : ({ coercion: 'storyCoercionEndNotice', betrayal: 'storyEndNoticeBetrayal', trust: 'storyEndNoticeTrust', derail: 'storyEndNoticeDerail', tender: 'storyEndNoticeTender' }[state.failReason] || 'storyEndNoticeGeneric')));   // 12/20 끝난 이유별 안내 setControlsDisabled(true);
-      setTimeout(() => { try { goTo('screen-charlist'); } catch (e) { } }, 5000);   // 뒤로 가기는 소개 화면으로 갈 수 있어 목록으로 바로 보낸다
+      lqTypeDone().then(() => setTimeout(() => { try { goTo('screen-charlist'); } catch (e) { } }, 5000));   // 뒤로 가기는 소개 화면으로 갈 수 있어 목록으로 바로 보낸다
     }
   } catch (err) {
-    typingBubble.remove();
+    typingBubble.remove(); lqTypeStream(false); lqTypeFlush();
     if (userCancelled) {
       // 유저가 직접 멈춘 것이므로 오류처럼 보여주지 않는다.
       userCancelled = false;
@@ -18008,7 +18177,7 @@ async function runTurn(text, opts) {
     clearTimeout(__turnWatchdog);
     isSending = false;
     setControlsDisabled(false);
-    $('msg-input').focus();
+    if (!window.matchMedia('(pointer: coarse)').matches) $('msg-input').focus();   // 12/28: 폰에서는 키보드가 올라와 읽던 글을 가린다
   }
 }
 
@@ -18045,7 +18214,7 @@ async function showQuotaLowFinal() {
     el.appendChild(subBtn);
   }
   $('chat').appendChild(el);
-  $('chat').scrollTop = $('chat').scrollHeight;
+  lqToEnd();
 }
 
 function showQuotaExceededMessage() {
@@ -18054,7 +18223,7 @@ function showQuotaExceededMessage() {
   const already = $('chat').querySelector('.quota-block');
   if (already) {
     already.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 420 });
-    $('chat').scrollTop = $('chat').scrollHeight;
+    lqToEnd();
     return;
   }
   addSys(t('coinEmptyNotice'), 'quota-block');
@@ -18080,7 +18249,7 @@ function showQuotaExceededMessage() {
     el.appendChild(subBtn);
   }
   $('chat').appendChild(el);
-  $('chat').scrollTop = $('chat').scrollHeight;
+  lqToEnd();
 }
 
 // forcedText가 주어지면(추천 대사 클릭) 입력창 대신 그 텍스트를 보낸다.
@@ -18388,6 +18557,7 @@ async function sendMessage(forcedText) {
   const __withGift = (typeof forcedText !== 'string') && !!__pendingGift && !!lqGiftDef(__pendingGift);   // 11/30
   if (__withGift) { const __gl = lqGiftDef(__pendingGift).g; text = ((__gl[currentLang] || __gl[lqFb()] || __gl.ko) + ' ' + text).trim().slice(0, 500); }
   if (!text) return;
+  if (!isSending && state && state.collectionStatus === 'failed') { lqFailedNotice(); addReviveOffer(); return; }   // 12/28: 쓴 글을 지우지 않는다
 
   // 62일차: Firebase 통신이 막히거나 아주 느리면 여기서 아무 반응 없이 멈춰버렸다.
   // (엣지 등 브라우저의 추적 방지 기능이 Firestore를 차단하면 이 읽기가 영영 안 끝난다.)
@@ -18647,7 +18817,7 @@ function lqChatEnter(story, opt) {
       chat.addEventListener('touchmove', mark, { passive: true });
       chat.addEventListener('keydown', mark);
       chat.addEventListener('scroll', () => {
-        if (chat.scrollTop < 8) { lqFold(false); return; }
+        if (chat.scrollTop < 8) { if (Date.now() - touched < 700) lqFold(false); return; }   // 12/28: 손으로 맨 위까지 올렸을 때만 펼친다
         if (Date.now() - touched < 700 && chat.scrollHeight > chat.clientHeight + 40) lqFold(true);
       }, { passive: true });
     }
@@ -18696,7 +18866,7 @@ function lqApplyFocus() {
     const r = stBox.getBoundingClientRect();
     const pc = window.innerWidth >= 900 || (window.innerWidth >= 600 && window.innerHeight <= 500);   // 12/24 폰 가로
     const tab = !pc && window.innerWidth >= 600;   // 12/24 태블릿 세로
-    const h = pc ? r.height : sc.classList.contains('lq-fold') ? (tab ? 110 : 96) : (tab ? Math.min(window.innerHeight * .32, 400) : 150);   // 접힘 전환 중에도 목표 높이로 계산
+    const h = pc ? r.height : sc.classList.contains('lq-fold') ? (tab ? 110 : window.innerWidth < 600 ? 64 : 96) : (tab ? Math.min(window.innerHeight * .32, 400) : 150);   // 접힘 전환 중에도 목표 높이로 계산
     stImg.style.objectPosition = lqObjPos({ width: r.width, height: h }, f[0], f[1], pc ? 0.32 : (sc.classList.contains('lq-fold') ? 0.5 : 0.56));
   }
   const cvImg = document.getElementById('lq-cover-img');
@@ -18754,7 +18924,7 @@ function lqWaiting() {
   sp.textContent = text;
   div.appendChild(sp);
   chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
+  lqToEnd();
   return div;
 }
 
@@ -18898,7 +19068,7 @@ function lqBereaveBox() {   // 12/12 D-24: 상대가 세상을 떠난 뒤 — �
     noteMoment('reunion', ''); setControlsDisabled(false); await noHang(persist()); renderStats(); runTurn(REUNION_MARKER, { quotaCheck: null, addUserTurn: false }); };
   if (cand) { const a = document.createElement('button'); a.type = 'button'; a.textContent = fill(t('bereaveCand'), { name: cand.name }); a.onclick = function () { go('cand'); }; row.appendChild(a); }
   const b = document.createElement('button'); b.type = 'button'; b.textContent = fill(t('bereaveLike'), { name: dead.name || '' }); b.onclick = function () { go('like'); }; row.appendChild(b);
-  box.appendChild(row); chat.appendChild(box); chat.scrollTop = chat.scrollHeight;
+  box.appendChild(row); chat.appendChild(box); lqToEnd();
 }
 function lqDeathFlowBox() {   // 12/12 D-24: 완성된 인연을 이용자가 사별의 이야기로 이끈다(고를 때만)
   const chat = $('chat'); if (!chat || !state || !currentStory) return; try { const old = chat.querySelector('.deathflow-box'); if (old) old.remove(); } catch (e) { }
@@ -18909,7 +19079,7 @@ function lqDeathFlowBox() {   // 12/12 D-24: 완성된 인연을 이용자가 �
   const yes = document.createElement('button'); yes.type = 'button'; yes.textContent = t('deathFlowYes');
   yes.onclick = async function () { box.remove(); const S = lq5S(); const cw = Array.isArray(state.completedWith) ? state.completedWith : []; const live = (currentStory.cast || []).filter(c => isHeartMember(c) && state.chars[c.key] && !state.chars[c.key].ended);
     const k = (cw.find(x => live.some(c => c.key === x))) || (live[0] && live[0].key) || ''; if (!k) return; S.deathFlow = { k: k, at: Date.now() }; addSys(t('deathFlowStarted')); await noHang(persist()); try { renderStats(); } catch (e) { } };
-  row.appendChild(no); row.appendChild(yes); box.appendChild(row); chat.appendChild(box); chat.scrollTop = chat.scrollHeight;
+  row.appendChild(no); row.appendChild(yes); box.appendChild(row); chat.appendChild(box); lqToEnd();
 }
 function lqSelfEndBox() {
   const chat = $('chat'); if (!chat) return; try { const old = chat.querySelector('.selfend-box'); if (old) old.remove(); } catch (e) { }
@@ -18923,7 +19093,7 @@ function lqSelfEndBox() {
     if (ok) { S.selfEnd.phase = 'final'; runTurn('[[SELF_END]]', { quotaCheck: null, addUserTurn: false }); }
     else { S.selfEnd.phase = 'no'; try { lq5CrisisOn(currentStory, '', 'act'); } catch (e) { } runTurn('[[SELF_NO]]', { quotaCheck: null, addUserTurn: false }); } };
   yes.onclick = function () { go(true); }; no.onclick = function () { go(false); };
-  row.appendChild(no); row.appendChild(yes); box.appendChild(row); chat.appendChild(box); chat.scrollTop = chat.scrollHeight;
+  row.appendChild(no); row.appendChild(yes); box.appendChild(row); chat.appendChild(box); lqToEnd();
 }
 // 이야기 밖에서 한 줄: 이 대화 상대는 AI 가 만든 인물
 function lqAiDisclosure() {
@@ -19444,6 +19614,7 @@ function syncOpeningBeats() {
 }
 
 async function enterChat(storyId) {
+  try { const i0 = $('msg-input'); if (arguments[0] !== window.__lqDraftFor && i0 && i0.value) { i0.value = ''; autoGrowInput(); } window.__lqDraftFor = arguments[0]; } catch (e) { }   // 12/28: 쓰다 만 말이 다른 이야기로 따라가지 않게
   try { localStorage.setItem('lq_last_story', storyId); } catch (e) { }   // 11/25: 앱 아이콘 '이어하기'
   try { __pendingPhoto = null; window.__turnPhoto = null; renderPhotoChip(); } catch (e) { }
   try { __pendingGift = null; window.__turnGift = null; renderGiftChip(); closeGiftSheet(); } catch (e) { }   // 11/30   // 119일차: 이야기를 옮기면 고른 사진을 비운다
@@ -19492,13 +19663,13 @@ async function enterChat(storyId) {
   } catch (e) {}
   clearSuggestions();
   if (state.history.length === 0) {
-    $('chat').innerHTML = ''; // 화면에 이전 방문(또는 초기화 전) 대화가 남아있을 수 있으므로, 새로 시작하기 전 반드시 비운다.
+    lqTypeReset(); $('chat').innerHTML = ''; // 화면에 이전 방문(또는 초기화 전) 대화가 남아있을 수 있으므로, 새로 시작하기 전 반드시 비운다.
     maybeShowOnboarding();
     const nameTag = playerProfile ? playerProfile.name : '플레이어';
     const beats = openingBeatsWithGoal(currentStory, nameTag);
     chatRenderStart = 0;
     $('chat').appendChild(makeDateDivider(state.storyDate, state.dayPart, true));
-    addCharTurn(beats, currentStory, true);
+    lqTypeTurn(addCharTurn(beats, currentStory, true));
     state.history.push({ role: 'model', beats, isOpening: true, t: Date.now(), sd: state.storyDate, dpart: state.dayPart });
     await noHang(persist());
   } else {
@@ -20021,8 +20192,8 @@ async function tryReuniteIfEligible() {
   const elapsedMs = Date.now() - (state.failedAt || 0);
   const lockoutMs = lockoutDays * 24 * 60 * 60 * 1000;
   if (!state.failedAt || elapsedMs < lockoutMs) {
-    setControlsDisabled(true);
-    addSys(t('storyFailedNotice'));
+    setControlsDisabled(true); { const s0 = $('send-btn'); s0.innerHTML = LQ_SEND_ICON; s0.classList.remove('cancel'); s0.setAttribute('aria-label', t('chatSendBtn')); }   // 12/28: 끝난 이야기에 '멈춤' 표시가 남지 않게
+    lqFailedNotice();
     addReviveOffer();
     return;
   }
@@ -20181,7 +20352,13 @@ async function renderMypage() {
     const block = document.createElement('div');
     block.className = 'mypage-story-block';
     let rows = '';
-    story.cast.forEach(c => {
+    // 12/28: 조연과 이웃까지 전부 「인연 완성」으로 적혔다(형균님 지적). 인연을 맺은 사람만, 아니면 주인공만 보인다
+    const __cw = Array.isArray(saved.completedWith) ? saved.completedWith : [];
+    let shown = status === 'completed' ? story.cast.filter(c => __cw.indexOf(c.key) >= 0) : [];
+    if (!shown.length) shown = story.cast.filter(c => c.completionRequired !== false);
+    if (status !== 'completed' && status !== 'failed') story.cast.forEach(c => { const s = saved.chars && saved.chars[c.key]; const rel = s ? (s.q5 ? s.q5.rel : lq5FromRel7(s.rel7 || 1)) : 0; if (rel >= 5 && shown.indexOf(c) < 0) shown.push(c); });   // 썸 이상이 된 사람
+    if (!shown.length) shown = story.cast.slice(0, 1);
+    shown.forEach(c => {
       const cs = saved && saved.chars && saved.chars[c.key];
       let label = t('mypageNotChattedYet');
       if (cs) {
@@ -20206,7 +20383,7 @@ async function renderMypage() {
       resetBtn.className = 'reset-btn-small';
       resetBtn.textContent = t('mypageResetBtn');
       resetBtn.addEventListener('click', () => resetStory(id));
-      block.appendChild(resetBtn);
+      block.querySelector('.story-title').after(resetBtn);
     }
     blocks.push(block);
   }
@@ -20233,7 +20410,7 @@ async function resetStory(storyId, opts) {
       ? `This will delete all chat history and stats for "${story.title}". Reset anyway?`
       : currentLang === 'ja'
         ? `"${story.title}"の会話履歴とステータスがすべて削除されます。本当にリセットしますか?`
-        : `"${story.title}" 스토리의 대화 기록과 스탯이 전부 삭제돼요. 정말 초기화할까요?`);
+        : `"${story.title}" 이야기의 대화와 관계가 모두 사라져요. 처음부터 다시 시작할까요?`);
   if (opts && opts.quiet) { if (!(await lqAsk(confirmMsg, t('slotFullClear'), t('slotFullClose')))) return false; }
   else if (!confirm(confirmMsg)) return;
   // 71일차: 본책만 지우면 창고(__vol1, __vol2…)에 옛 대화가 남는다.
@@ -20277,7 +20454,7 @@ syncViewportHeight();
 
 // 키보드가 올라오면 방금 쓴 대화가 가려지므로, 입력창을 누른 직후 맨 아래로 붙여준다.
 $('msg-input').addEventListener('focus', () => {
-  setTimeout(() => { syncViewportHeight(); $('chat').scrollTop = $('chat').scrollHeight; }, 300);
+  setTimeout(() => { syncViewportHeight(); lqToEnd(); }, 300);
 });
 
 // 첫 로드 시 감지/저장된 언어를 화면 전체에 반영한다.
