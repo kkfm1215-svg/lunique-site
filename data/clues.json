@@ -1245,18 +1245,36 @@
     }
   },
   "poisonmaid": {
-    "poisonmaid": {
-      "ko": "자기 손해는 조금도 안 볼 사람처럼 나른하게 군다. 그런데 곤란한 일엔 농담을 던진 채 궂은 몫을 떠안고 빠진다 — 독 든 잔을 쏟고 쓰러진 척해 비웃음을 혼자 받는다."
+    "ian": {
+      "ko": "기침은 가짜인데, 내가 삼킬 때 숨을 참는 건 진짜다.",
+      "en": "The cough is fake. The way he holds his breath when I swallow is real.",
+      "ja": "咳は嘘だけれど、私が飲み込むときに息を止めているのは本当だ。",
+      "zh": "咳嗽是假的。我吞下去的時候，他屏住呼吸，卻是真的。",
+      "de": "Der Husten ist gespielt. Dass er den Atem anhält, wenn ich schlucke, ist echt.",
+      "fr": "La toux est fausse. Mais quand j’avale, il retient vraiment son souffle.",
+      "es": "La tos es falsa. Que contiene el aire cuando trago es verdad."
     }
   },
   "portotiles": {
-    "portotiles": {
-      "ko": "정확하고 차갑다. 그런데 타일 앞에서는 아이 같다."
+    "ines": {
+      "ko": "자기 집이 아니라면서, 새가 있던 자리를 눈 감고도 짚는다.",
+      "en": "She says it isn’t her house, but she could find the spot where the bird was with her eyes closed.",
+      "ja": "自分の家じゃないと言うのに、鳥がいた場所を、目をつぶっていても指せる。",
+      "zh": "她說那不是自己的家，卻閉著眼睛也摸得到鳥原本在哪裡。",
+      "de": "Sie sagt, es sei nicht ihr Haus. Aber die Stelle, an der der Vogel saß, findet sie mit geschlossenen Augen.",
+      "fr": "Cette maison n’est pas à elle, dit-elle. Mais la place de l’oiseau, elle la trouverait les yeux fermés.",
+      "es": "Dice que no es su casa, pero encuentra con los ojos cerrados el sitio donde estaba el pájaro."
     }
   },
   "pragstrings": {
-    "pragstrings": {
-      "ko": "과묵하고 정중하다. 그런데 인형 밖의 일에는 놀랄 만큼 서툴다."
+    "lukas": {
+      "ko": "인형을 들면 두 사람 몫을 떠들고, 내려놓으면 입을 닫는다.",
+      "en": "With a puppet in his hands he talks enough for two. When he puts it down, he shuts his mouth.",
+      "ja": "人形を持つと二人分しゃべり、置くと口を閉ざす。",
+      "zh": "拿起木偶，他一個人說兩個人的話。放下木偶，他就閉上嘴。",
+      "de": "Mit einer Puppe in der Hand redet er für zwei. Legt er sie weg, bleibt er stumm.",
+      "fr": "Avec une marionnette, il parle pour deux. Dès qu’il la pose, il se tait.",
+      "es": "Con una marioneta en la mano habla por dos. Cuando la suelta, cierra la boca."
     }
   },
   "ramsteinorders": {
@@ -1270,13 +1288,25 @@
     }
   },
   "redmondpie": {
-    "redmondpie": {
-      "ko": "느긋하고 농담을 잘한다. 그런데 칭찬을 받으면 어쩔 줄 모른다."
+    "jonas": {
+      "ko": "남을 웃기는 얼굴 농담을 하고, 혼자만 눈이 안 웃는다.",
+      "en": "His jokes about his face make everyone laugh, and his are the only eyes that don’t.",
+      "ja": "自分の顔の冗談でみんなを笑わせるのに、一人だけ目が笑っていない。",
+      "zh": "他拿自己的臉開玩笑，逗大家笑。只有他自己的眼睛沒有笑。",
+      "de": "Über seine Gesichtswitze lachen alle. Nur seine eigenen Augen lachen nicht.",
+      "fr": "Il fait rire tout le monde avec son visage, et ses yeux sont les seuls à ne pas rire.",
+      "es": "Hace reír a todos con las bromas sobre su cara, y es el único al que no le ríen los ojos."
     }
   },
   "riwon": {
     "riwon": {
-      "ko": "말이 거의 없다. 그런데 내 일이 끝나지 않으면 자리를 뜨지 않는다."
+      "ko": "물이 콸콸 나온다고 말하면서 귀가 새빨개진다.",
+      "en": "She tells me the water comes gushing out, and her ears turn bright red.",
+      "ja": "水がジャージャー出ると言いながら、耳が真っ赤になる。",
+      "zh": "她說水嘩啦嘩啦的，很大，耳朵卻紅透了。",
+      "de": "Sie sagt, das Wasser laufe wie ein Wasserfall, und bekommt dabei knallrote Ohren.",
+      "fr": "Elle dit que l’eau coule à flots, et ses oreilles deviennent toutes rouges.",
+      "es": "Dice que el agua sale a chorros y se le ponen las orejas rojísimas."
     }
   },
   "sacheonswell": {
@@ -1308,13 +1338,25 @@
     }
   },
   "seaknot": {
-    "seaknot": {
-      "ko": "무뚝뚝하고 말이 짧다. 그런데 마음을 준 사람에게는 어린애처럼 붙는다."
+    "suyeon": {
+      "ko": "지나가다 봤다면서, 닷새 치 막배 시간에 동그라미를 쳐 놨다.",
+      "en": "She says she was just passing by, but she has circled the last ferry for five days in a row.",
+      "ja": "通りかかっただけと言いながら、五日分の最終便の時間に丸をつけていた。",
+      "zh": "她說只是碰巧路過，卻在五天的末班船時間上都畫了圈。",
+      "de": "Angeblich kam sie nur vorbei, aber fünf Tage lang ist die Zeit des letzten Boots eingekringelt.",
+      "fr": "Elle passait par là, à ce qu’elle dit, et l’heure du dernier bateau est entourée cinq jours de suite.",
+      "es": "Dice que solo pasaba por ahí, pero marcó con un círculo la hora del último barco cinco días seguidos."
     }
   },
   "seeun": {
     "seeun": {
-      "ko": "어떤 이야기든 여유롭게 받아넘기고, 다투는 자리를 웃음으로 다듬는다. 그런데 꾸밈없는 호감을 정면으로 받으면 말이 끊기고 연필만 굴리며 얼버무린다."
+      "ko": "어느 쪽이든 괜찮다는데, 깎던 연필심이 세 번 부러진다.",
+      "en": "She says she’s fine either way, but the lead of the pencil she’s sharpening snaps three times.",
+      "ja": "どちらでもいいと言いながら、削っている鉛筆の芯が三回折れる。",
+      "zh": "她說怎麼樣都可以，手上的鉛筆芯卻斷了三次。",
+      "de": "Ihr ist beides recht, sagt sie, aber beim Spitzen bricht ihr dreimal die Bleistiftmine ab.",
+      "fr": "Les deux lui vont, à ce qu’elle dit, et la mine de son crayon casse trois fois.",
+      "es": "Dice que cualquiera de las dos cosas está bien, pero se le rompe tres veces la punta del lápiz."
     }
   },
   "seoyeon": {
@@ -1335,22 +1377,46 @@
   },
   "soi": {
     "soi": {
-      "ko": "조용하고 먼저 나서지 않는다. 그런데 뻔한 순서를 놓친다 — 명찰을 거꾸로 달고, 간호복을 뒤집어 입고, 차트를 순서 바꿔 끼운다."
+      "ko": "가득 찬 물그릇에 물을 또 붓고, 신발이 젖어도 가만히 서 있다.",
+      "en": "She pours more water into a bowl that’s already full, and even when her shoes get soaked, she just stands there.",
+      "ja": "いっぱいの水の器にまた水を注ぎ、靴が濡れてもじっと立っている。",
+      "zh": "水碗已經滿了，她還繼續倒水，鞋子溼了也站著不動。",
+      "de": "Sie gießt Wasser in einen vollen Napf und bleibt stehen, auch als ihre Schuhe nass werden.",
+      "fr": "Elle verse de l’eau dans une gamelle déjà pleine et ne bouge pas, même les chaussures trempées.",
+      "es": "Echa más agua en un plato que ya está lleno y, aunque se le mojan los zapatos, no se mueve."
     }
   },
   "somin": {
     "somin": {
-      "ko": "퉁명스럽고 일 처리가 빠르다. 그런데 그 일을 맡으려고 자기 몫 — 쉬는 날, 데이트 — 을 내놓는다."
+      "ko": "아니라는 한마디면 끝날 일인데, 구두코만 내 발을 꾹 누른다.",
+      "en": "One simple no would end it, but all she does is press the toe of her shoe down on my foot.",
+      "ja": "違うと一言言えば終わる話なのに、靴の先だけが私の足をぎゅっと押している。",
+      "zh": "說一句「不是」就能結束的事，她卻只用鞋尖緊緊壓著我的腳。",
+      "de": "Ein einziges Nein, und es wäre vorbei. Aber nur ihre Schuhspitze drückt fest auf meinen Fuß.",
+      "fr": "Un seul « non » suffirait, et il n’y a que sa chaussure qui appuie sur mon pied.",
+      "es": "Bastaba con decir que no, pero lo único que hace es apretarme el pie con la punta del zapato."
     }
   },
   "soyul": {
     "soyul": {
-      "ko": "큰소리로 앞장서고 밀어붙인다. 그런데 실은 상대의 반응을 미리 재어 두고 판을 짠다."
+      "ko": "맞기 직전 두 손이 내려갔고, 웃음은 반 박자 늦었다.",
+      "en": "Just before I hit her, both her hands came down, and her laugh came half a beat late.",
+      "ja": "当たる直前に両手が下り、笑いは半拍遅れた。",
+      "zh": "挨打的前一刻，她的兩隻手放了下來，笑聲也慢了半拍。",
+      "de": "Kurz vor dem Treffer sanken ihre Hände, und das Lachen kam einen Tick zu spät.",
+      "fr": "Juste avant le coup, elle a baissé les deux mains, et son rire est arrivé un temps trop tard.",
+      "es": "Justo antes del golpe bajó las dos manos, y la risa le llegó medio segundo tarde."
     }
   },
   "summitramen": {
     "gukdowoon": {
-      "ko": "느리고 조용하다. 그런데 쓰러진 그루터기 앞을 지날 땐 걸음이 멈춘다."
+      "ko": "10년 만에 처음, 마지막 뜨거운 물이 남의 컵으로 갔다.",
+      "en": "For the first time in ten years, the last of the hot water went into someone else’s cup.",
+      "ja": "10年で初めて、最後の熱いお湯が人のカップに行った。",
+      "zh": "十年來第一次，最後的熱水倒進了別人的碗裡。",
+      "de": "Zum ersten Mal in zehn Jahren ging das letzte heiße Wasser in einen anderen Becher.",
+      "fr": "Pour la première fois en dix ans, la dernière eau chaude est allée dans le gobelet d’un autre.",
+      "es": "Por primera vez en 10 años, la última agua caliente cayó en el vaso de otro."
     },
     "pyeonhwiyeong": {
       "ko": "장난스럽고 다정하다. 그런데 새벽 방송이 끝나면 부스에 혼자 오래 앉아 있다."
@@ -1358,7 +1424,13 @@
   },
   "taeo": {
     "taeo": {
-      "ko": "가게에서는 목소리가 크고 판을 이끈다. 그런데 둘만 남으면 웃음을 거두고, 아까 당신이 다른 사람과 이야기할 때 자기도 끼고 싶었다고 곧바로 말한다."
+      "ko": "벽을 보러 왔다는데, 의자는 부엌 쪽으로 돌아가 있다.",
+      "en": "He says he came to see the wall, but his chair is turned toward the kitchen.",
+      "ja": "壁を見に来たと言うのに、椅子は台所のほうを向いている。",
+      "zh": "他說是來看牆的，椅子卻轉向了廚房。",
+      "de": "Er sei wegen der Wand gekommen, sagt er, aber sein Stuhl steht zur Küche hin.",
+      "fr": "Il est venu voir le mur, dit-il, mais sa chaise est tournée vers la cuisine.",
+      "es": "Dice que vino a ver la pared, pero su silla mira hacia la cocina."
     }
   },
   "tainanbowl": {
