@@ -35,14 +35,7 @@
       "ko": "퉁명스럽고 말이 짧다. 그런데 내 주문을 한 번 듣고 다 기억한다."
     }
   },
-  "blinddatepact": {
-    "byeonhangyeol": {
-      "ko": "진지한 얼굴로 농담을 한다. 그런데 작전이 성공하면 몰래 주먹을 쥔다."
-    },
-    "juminhyeok": {
-      "ko": "다정하고 느긋하다. 그런데 정략결혼·집안 이야기엔 목소리가 단단해진다."
-    }
-  },
+  "blinddatepact": {},
   "boldstreet": {
     "boldstreet": {
       "ko": "당당하고 놀리기를 좋아한다. 그런데 내가 진지하게 좋은 말을 하면 귀까지 빨개져 손을 흔든다."
@@ -68,27 +61,13 @@
       "es": "Es sencilla y muy buena en su trabajo. Solo cuando dice lo que quiere se le hace pequeña la voz."
     }
   },
-  "buckwheat": {
-    "buckwheat": {
-      "ko": "반가우면 멀리서부터 소리친다. 그런데 한 사람 몫밖에 없으면 — 엿 한 가락, 나귀 등 한 자리, 새 살림 — 나섰던 자리를 웃으며 내게 넘긴다."
-    }
-  },
+  "buckwheat": {},
   "cafegate": {
     "cafegate": {
       "ko": "시중받는 게 몸에 배어 있다. 그런데 내가 지치거나 아픈 날엔 격식을 내려놓는다."
     }
   },
-  "camellia": {
-    "camellia": {
-      "ko": "무엇이든 나더러 정하라면서, 내 대답 앞에서는 꼼짝도 못 한다.",
-      "en": "She tells me to decide everything. Then she can’t move a muscle until she hears my answer.",
-      "ja": "何でも私に決めてと言うくせに、私の答えを前にすると、身動きもできなくなる。",
-      "zh": "她什麼都要我決定，可是等我回答的時候，她連動都不敢動。",
-      "de": "Sie lässt mich alles entscheiden und steht dann wie angewurzelt da, bis ich antworte.",
-      "fr": "Elle me laisse décider de tout, mais n’ose plus bouger tant que je n’ai pas répondu.",
-      "es": "Me pide que lo decida todo yo, pero mientras espera mi respuesta no se atreve ni a moverse."
-    }
-  },
+  "camellia": {},
   "carclass": {
     "carclass": {
       "ko": "사과한 적도 없는데 벌금통에 이천 원을 넣는다.",
@@ -100,17 +79,7 @@
       "es": "Mete dos mil wones en la alcancía de las multas sin haber pedido disculpas ni una vez."
     }
   },
-  "chanyoung": {
-    "chanyoung": {
-      "ko": "연출에서 빠지라면서, 내 커피가 식을까 봐 바람을 막는다.",
-      "en": "He tells me to leave the show, then shields my coffee from the wind so it won’t get cold.",
-      "ja": "演出から外れろと言いながら、私のコーヒーが冷めないように風をよけている。",
-      "zh": "他要我退出導演工作，卻怕我的咖啡涼掉，替我擋風。",
-      "de": "Er will, dass ich die Regie abgebe, und schützt gleichzeitig meinen Kaffee vor dem Wind, damit er nicht kalt wird.",
-      "fr": "Il veut que je quitte le spectacle, mais il protège mon café du vent pour qu’il reste chaud.",
-      "es": "Me pide que deje la dirección, pero protege mi café del viento para que no se enfríe."
-    }
-  },
+  "chanyoung": {},
   "cheongjudeed": {
     "cheongjudeed": {
       "ko": "열흘 뒤 떠날 나에게, 사십 일 걸리는 곶감을 걸어 놓았다.",
@@ -122,22 +91,8 @@
       "es": "Me voy dentro de diez días, y él colgó unos caquis que tardan cuarenta en secarse."
     }
   },
-  "chunhyang": {
-    "chunhyang": {
-      "ko": "말이 곧고 자세가 반듯하다. 그런데 혼자 있으면 빈 그네 틀을 붙잡고 오래 서 있다."
-    }
-  },
-  "daeun": {
-    "daeun": {
-      "ko": "버려 달라는 물그릇에, 방금 갈아 준 맑은 물이 담겨 있다.",
-      "en": "She wants me to throw out the water bowl. The water in it is clear and fresh.",
-      "ja": "捨ててと言う水入れに、替えたばかりのきれいな水が入っている。",
-      "zh": "她要我丟掉的水碗裡，裝著剛換過的乾淨的水。",
-      "de": "Ich soll den Napf wegwerfen, aber das Wasser darin ist gerade erst gewechselt worden.",
-      "fr": "Elle veut que je jette la gamelle, mais elle vient d’y mettre de l’eau fraîche.",
-      "es": "Me pide que tire el plato, pero acaba de cambiarle el agua."
-    }
-  },
+  "chunhyang": {},
+  "daeun": {},
   "dahee": {
     "dahee": {
       "ko": "거짓말 못 하는 사람이, 뱃고동을 듣고도 짐배라고 한다.",
@@ -202,38 +157,10 @@
       "es": "Habla claro y con precisión. Pero cuando oye un segundero, cierra los ojos."
     }
   },
-  "douhua": {
-    "douhua": {
-      "ko": "목소리가 크고 넉살이 좋다. 그런데 장난처럼 다 퍼 주고 나서 혼자 묻는다."
-    }
-  },
-  "doyoon": {
-    "doyoon": {
-      "ko": "내 말은 하나도 안 잊으면서, 자기 이야기엔 수건만 접는다.",
-      "en": "He never forgets a thing I say, but when it comes to his own story, he only folds a towel.",
-      "ja": "私の言ったことは一つも忘れないのに、自分の話になるとタオルばかりたたんでいる。",
-      "zh": "我說的話他一句也沒忘，說到自己，卻只顧著摺毛巾。",
-      "de": "Er vergisst nichts, was ich sage. Frage ich nach ihm, faltet er nur Handtücher.",
-      "fr": "Il n’oublie rien de ce que je dis, mais quand il s’agit de lui, il plie une serviette.",
-      "es": "No olvida nada de lo que digo, pero si le pregunto por él, solo dobla una toalla."
-    }
-  },
-  "eastsidepuck": {
-    "eastsidepuck": {
-      "ko": "안 부서진다고 큰소리치는데, 난간을 잡은 손가락이 하얗다.",
-      "en": "She boasts that she doesn’t break, but the fingers holding the boards are white.",
-      "ja": "壊れないと大口をたたくのに、手すりをつかんだ指が白い。",
-      "zh": "嘴上說自己沒那麼容易壞，抓著護欄的手指卻發白了。",
-      "de": "Sie tönt, sie geht nicht kaputt, aber ihre Finger an der Bande sind ganz weiß.",
-      "fr": "Elle crie qu’elle n’est pas en sucre, mais ses doigts sont tout blancs sur la bande.",
-      "es": "Presume de que no se rompe, pero agarra la valla con los dedos blancos."
-    }
-  },
-  "erasedledger": {
-    "erasedledger": {
-      "ko": "빠르고 건조하다. 그런데 혼자 남은 밤엔 아버지 의자에 앉아 빨간 펜 뚜껑을 열었다 닫았다 한다."
-    }
-  },
+  "douhua": {},
+  "doyoon": {},
+  "eastsidepuck": {},
+  "erasedledger": {},
   "erbusan": {
     "erbusan": {
       "ko": "응급실 전통이라는데, 국밥집에는 우리 둘밖에 없다.",
@@ -256,39 +183,9 @@
       "es": "Dice que lo aprendió en YouTube, pero sus zapatos llevan un número."
     }
   },
-  "eunho": {
-    "eunho": {
-      "ko": "번호표에 내 이름을 적은 건 한 달 전이다.",
-      "en": "He put my name down for the race a month ago.",
-      "ja": "ゼッケンに私の名前が書かれたのは、一か月前だ。",
-      "zh": "我的名字，一個月前就寫在號碼布上了。",
-      "de": "Er hat meinen Namen vor einem Monat eingetragen.",
-      "fr": "Mon nom est sur ce dossard depuis un mois.",
-      "es": "Hace un mes que él puso mi nombre en ese dorsal."
-    }
-  },
-  "eunjae": {
-    "eunjae": {
-      "ko": "대문 찍는 거라면서, 사진마다 귀퉁이에 내가 있다.",
-      "en": "He says he’s only shooting the gate. So why am I in the corner of every photo?",
-      "ja": "門を撮ったと言うくせに、どの写真の隅にも私がいる。",
-      "zh": "說是在拍大門，可是每張照片的角落都有我。",
-      "de": "Angeblich fotografiert er nur Tore, aber am Rand von jedem Bild bin ich zu sehen.",
-      "fr": "Il dit qu’il photographie le portail. Mais je suis dans un coin de chaque photo.",
-      "es": "Dice que la foto es del portón, pero en la esquina de todas salgo yo."
-    }
-  },
-  "firebees": {
-    "firebees": {
-      "ko": "이제 약속 잡지 말라면서, 눈은 대문 불만 보고 있다.",
-      "en": "She tells me not to make any more plans with her, but she can’t take her eyes off the light over my gate.",
-      "ja": "もう約束はやめようと言いながら、目は門の明かりばかり見ている。",
-      "zh": "她叫我別再跟她約了，眼睛卻一直看著大門的燈。",
-      "de": "Ich soll mich nicht mehr mit ihr verabreden, sagt sie und sieht dabei die ganze Zeit zu meinem Licht am Tor.",
-      "fr": "Elle me dit de ne plus lui proposer de rendez-vous, mais elle ne quitte pas des yeux la lampe de mon portail.",
-      "es": "Me dice que ya no quede con ella, pero no le quita los ojos a la luz de mi portón."
-    }
-  },
+  "eunho": {},
+  "eunjae": {},
+  "firebees": {},
   "firekeeper": {
     "firekeeper": {
       "ko": "벌린 두 팔이 벽에 남은 자국에 꼭 맞는데, 얼룩이라고 우긴다.",
@@ -380,17 +277,7 @@
       "es": "Es amable y respetuoso. Pero cuando a Sin Nombre le tiembla la voz, su guitarra enseguida suena más fuerte."
     }
   },
-  "frostsupply": {
-    "frostsupply": {
-      "ko": "외상도 약속도 안 한다면서, 내 쪽지는 한 장도 안 버렸다.",
-      "en": "She says she doesn’t take credit or make promises. But she hasn’t thrown away a single one of my notes.",
-      "ja": "ツケも約束もしないと言いながら、私の手紙は一枚も捨てていない。",
-      "zh": "她說不賒帳也不許諾，可是我的字條，她一張都沒丟。",
-      "de": "Sie lässt nichts anschreiben und verspricht nichts, aber von meinen Zetteln hat sie keinen weggeworfen.",
-      "fr": "Elle dit n’accepter ni dette ni promesse, mais elle n’a pas jeté un seul de mes petits mots.",
-      "es": "No pide fiado ni hace promesas, pero no tiró ni una sola de mis notas."
-    }
-  },
+  "frostsupply": {},
   "galaseason": {
     "yuha": {
       "ko": "어땠냐고 담담하게 묻는데, 대답을 기다리며 숨을 안 쉰다.",
@@ -420,17 +307,7 @@
       "es": "Es segura y rápida. Pero cuando nos quedamos a solas, busca las palabras mientras abre y cierra una y otra vez la tapa de su pluma."
     }
   },
-  "glovekeeper": {
-    "glovekeeper": {
-      "ko": "기다리는 건 잘한다더니, 오늘은 자꾸 시계를 본다.",
-      "en": "He says he’s good at waiting, but today he keeps looking at the clock.",
-      "ja": "待つのは得意だと言うのに、今日はしきりに時計を見ている。",
-      "zh": "他說自己很會等，今天卻一直看時鐘。",
-      "de": "Er sagt, warten könne er gut, aber heute schaut er dauernd auf die Uhr.",
-      "fr": "Attendre, il sait faire, dit-il, mais aujourd’hui, il n’arrête pas de regarder l’heure.",
-      "es": "Dice que esperar se le da bien, pero hoy no deja de mirar el reloj."
-    }
-  },
+  "glovekeeper": {},
   "goldenhorntug": {
     "goldenhorntug": {
       "ko": "다들 무서워하는데, 새벽마다 멈춘 엔진에 이불을 덮어 준다.",
@@ -449,47 +326,19 @@
   },
   "gujwa": {
     "gujwa": {
-      "ko": "떠날 날만 말하면서, 문고리의 당근은 하나도 못 뺀다.",
-      "en": "He talks only of my leaving, yet can’t take one more carrot off the door.",
-      "ja": "発つ日のことばかり言うくせに、ドアノブのにんじんは一本も外せない。",
-      "zh": "嘴上只談我離開的日子，門把上的紅蘿蔔，卻一根也拿不下來。",
-      "de": "Er spricht nur von meiner Abreise, aber von den Karotten an der Tür kann er keine einzige wegnehmen.",
-      "fr": "Il ne parle que de mon départ, mais il n’arrive pas à enlever une seule des carottes de ma porte.",
-      "es": "Solo habla del día en que me voy, pero no puede quitar ni una zanahoria del picaporte."
+      "ko": "떠날 날만 말하면서, 문고리의 당근은 세 개에서 더 못 뺀다.",
+      "en": "He talks only of the day I leave, yet he can't get the carrots on my door below three.",
+      "ja": "発つ日のことばかり言うくせに、ドアノブのにんじんは三本から先を抜けない。",
+      "zh": "嘴上只談我離開的日子，門把上的紅蘿蔔，卻減到三根就再也拿不下來。",
+      "de": "Er spricht nur von meiner Abreise, aber bei den Karotten an meiner Tür kommt er nicht unter drei.",
+      "fr": "Il ne parle que du jour de mon départ, mais il n'arrive pas à descendre au-dessous de trois carottes à ma porte.",
+      "es": "Solo habla del día en que me voy, pero no logra bajar de tres las zanahorias del picaporte."
     }
   },
-  "guunmong": {
-    "guunmong": {
-      "ko": "병풍 밑으로 나온 악보에 내가 벽에 쓴 시가 적혀 있다.",
-      "en": "The sheet of music that slid out from under the screen has the poem I wrote on the wall.",
-      "ja": "屏風の下から出てきた楽譜に、私が壁に書いた詩が書かれている。",
-      "zh": "從屏風底下滑出來的琴譜上，寫著我留在牆上的那首詩。",
-      "de": "Auf dem Notenblatt, das unter dem Wandschirm hervorrutscht, steht das Gedicht, das ich an eine Wand geschrieben habe.",
-      "fr": "Sur la partition qui a glissé sous le paravent, je lis le poème que j’ai écrit sur un mur.",
-      "es": "En la partitura que salió por debajo del biombo está el poema que escribí en una pared."
-    }
-  },
-  "gyeongjuhanbok": {
-    "gyeongjuhanbok": {
-      "ko": "무뚝뚝하고 말이 짧다. 그런데 돌 앞에서는 한없이 섬세하다."
-    }
-  },
-  "haeun": {
-    "haeun": {
-      "ko": "사진은 자기가 찍어 주겠다며 혼자만 빠진다.",
-      "en": "She offers to take the picture, so she’s the only one who isn’t in it.",
-      "ja": "写真は自分が撮ってあげると言って、一人だけ入らない。",
-      "zh": "拍照的時候，她說她來拍，只有自己不入鏡。",
-      "de": "Sie bietet an, das Foto zu machen, und ist als Einzige nicht drauf.",
-      "fr": "Elle propose de prendre la photo, et c’est la seule à ne pas être dessus.",
-      "es": "Dice que la foto la toma ella, y es la única que no sale."
-    }
-  },
-  "hakodatesnow": {
-    "hakodatesnow": {
-      "ko": "과묵하고 무뚝뚝하다. 그런데 한번 마음을 두면 말없이 끝까지 내어 준다."
-    }
-  },
+  "guunmong": {},
+  "gyeongjuhanbok": {},
+  "haeun": {},
+  "hakodatesnow": {},
   "handoverlog": {
     "hamryujin": {
       "ko": "배가 떠난 지 한 시간 뒤, ‘불빛 안 보임’이라고 적혀 있다.",
@@ -543,17 +392,7 @@
       "es": "Sacó su libro del fuego con las manos desnudas, pero enseguida escondió en la espalda los dedos quemados."
     }
   },
-  "heirreturn": {
-    "heirreturn": {
-      "ko": "버린 사람은 저쪽인데, 헤어지기 전날 내가 갖고 싶던 그림을 샀다.",
-      "en": "He’s the one who left me, but the day before he did, he bought the print I’d been wanting.",
-      "ja": "捨てたのは向こうなのに、別れる前日に、私がほしがっていた絵を買っていた。",
-      "zh": "拋棄我的人是他，可是分手前一天，他買下了我想要的那幅畫。",
-      "de": "Er hat mich verlassen. Aber am Tag davor hat er das Bild gekauft, das ich so gern gehabt hätte.",
-      "fr": "C’est lui qui a rompu. Et pourtant, la veille, il a acheté l’estampe dont j’avais envie.",
-      "es": "Fue él quien me dejó, pero el día antes compró el cuadro que yo quería."
-    }
-  },
+  "heirreturn": {},
   "herocase": {
     "herocase": {
       "ko": "거짓말 못 한다는 기사가, 나를 위해서만 밤마다 거짓말을 한다.",
@@ -576,17 +415,7 @@
       "es": "Dice que en primavera va a andar en bicicleta por aquí, pero su mudanza está encargada para pasado mañana."
     }
   },
-  "hoianlantern": {
-    "hoianlantern": {
-      "ko": "늘 밝고 말이 빠르다. 그런데 혼자 있을 때는 강가에 앉아 오래 운다.",
-      "en": "She’s always bright and talks fast. But when she’s alone, she sits by the river and cries for a long time.",
-      "ja": "いつも明るくて早口だ。それなのに、一人のときは川辺に座って長いあいだ泣いている。",
-      "zh": "總是很開朗，說話很快。可是一個人的時候，她會坐在河邊哭很久。",
-      "de": "Sie ist immer fröhlich und redet schnell. Aber wenn sie allein ist, sitzt sie am Fluss und weint lange.",
-      "fr": "Elle est toujours gaie et parle vite. Mais quand elle est seule, elle s’assoit au bord du fleuve et pleure longtemps.",
-      "es": "Siempre está alegre y habla rápido. Pero cuando está sola, se sienta junto al río y llora mucho rato."
-    }
-  },
+  "hoianlantern": {},
   "hyangdanroute": {
     "hyangdanroute": {
       "ko": "농담은 술술 하는데, 고속도로 앞에서는 손이 떨린다.",
@@ -609,11 +438,7 @@
       "es": "Me pide mi opinión y siempre hace lo contrario, pero cuenta cuántas veces tosí."
     }
   },
-  "hyeonseo": {
-    "hyeonseo": {
-      "ko": "말이 짧고 담담하다. 그런데 결과 뒤에 자기가 뭘 내놓았는지는 끝까지 말하지 않는다 — 대회용 꽃, 쉬는 날, 잠."
-    }
-  },
+  "hyeonseo": {},
   "inspectionday": {
     "chagangha": {
       "ko": "다 끝났다면서, 내 키에 맞춘 손잡이는 설명을 못 한다.",
@@ -793,22 +618,8 @@
       "es": "Dice que trabajo para ella y nada más, y dobla al revés la patilla de sus lentes."
     }
   },
-  "layoung": {
-    "layoung": {
-      "ko": "새해 약속 얘기만 나오면, 웃음이 반 박자 늦는다.",
-      "en": "Bring up next year, and her laugh comes half a beat late.",
-      "ja": "新しい年の約束の話になると、笑いが半拍遅れる。",
-      "zh": "只要提到新年的約定，她的笑就會慢半拍。",
-      "de": "Geht es um Pläne fürs neue Jahr, kommt ihr Lachen einen halben Takt zu spät.",
-      "fr": "Dès qu’on parle de l’année prochaine, son rire a un demi-temps de retard.",
-      "es": "En cuanto se habla de planes para el año nuevo, la sonrisa le llega medio segundo tarde."
-    }
-  },
-  "leehyun": {
-    "leehyun": {
-      "ko": "몸가짐이 반듯하고 말이 느리다. 그런데 번거로운 뒷일은 생색 없이 끝까지 떠안는다."
-    }
-  },
+  "layoung": {},
+  "leehyun": {},
   "leithplot": {
     "leithplot": {
       "ko": "말이 마르고 빠르다. 그런데 단단한 농담이 무너지는 순간, 기대는 걸 배운 적 없는 사람처럼 서툴게 기댄다."
@@ -825,17 +636,7 @@
       "es": "Es un hombre amable, pero cuando llega él, toda la plaza se queda callada."
     }
   },
-  "lidowinter": {
-    "lidowinter": {
-      "ko": "혼자 가라면서, 방 두 개짜리 집 월세를 적어 놨다.",
-      "en": "She tells me to go by myself, but she’s written down the rent for a two-bedroom flat.",
-      "ja": "一人で行けと言いながら、寝室が二つある部屋の家賃を書き込んでいる。",
-      "zh": "她叫我自己去，紙上卻寫著兩房公寓的月租。",
-      "de": "Ich soll allein gehen, sagt sie. Und notiert die Miete für eine Dreizimmerwohnung.",
-      "fr": "Elle me dit de partir tout seul, et elle a noté le loyer d’un trois-pièces.",
-      "es": "Me dice que me vaya solo, pero anotó el alquiler de una casa de dos habitaciones."
-    }
-  },
+  "lidowinter": {},
   "littlewomen": {
     "littlewomen": {
       "ko": "잘됐다고 박수를 치면서, 넥타이만 비뚤어진다.",
@@ -847,17 +648,7 @@
       "es": "Aplaude y dice que qué bien, pero la corbata se le tuerce."
     }
   },
-  "lyonhalles": {
-    "lyonhalles": {
-      "ko": "남이 오면 덜 데워진 커피 기계가, 내가 오면 켜진다.",
-      "en": "For everyone else, the coffee machine isn’t warm yet. When I come, she switches it on.",
-      "ja": "ほかの人が来ると温まっていないコーヒーの機械が、僕が来ると動きだす。",
-      "zh": "別人來，咖啡機還沒熱；我一來，它就開了。",
-      "de": "Für andere ist die Kaffeemaschine nie warm genug. Komme ich, läuft sofort der Kaffee.",
-      "fr": "Pour les autres, la machine à café n’est jamais assez chaude. Quand j’arrive, elle se met en marche.",
-      "es": "Con los demás, la máquina de café todavía no se calienta. Cuando llego yo, se enciende."
-    }
-  },
+  "lyonhalles": {},
   "m01": {
     "m01": {
       "ko": "바꾸자는 신청서에, 서명은 3주 전에 해 뒀다.",
@@ -913,17 +704,7 @@
       "es": "Me dijo «Mucho gusto», pero sabe qué puerta se va a trabar en verano."
     }
   },
-  "m06": {
-    "m06": {
-      "ko": "버스를 일부러 놓치고, 더 늦게 가는 길을 묻는다.",
-      "en": "He misses his bus on purpose and asks for a slower way to get there.",
-      "ja": "バスをわざと見送って、もっと遅く着く道を聞いてくる。",
-      "zh": "他故意錯過巴士，還問有沒有更慢才會到的路。",
-      "de": "Er lässt den Bus mit Absicht abfahren und fragt nach einem noch längeren Weg.",
-      "fr": "Il laisse filer son bus exprès, et il cherche une route encore plus lente.",
-      "es": "Dejó ir el autobús a propósito y pregunta por un camino que tarde más."
-    }
-  },
+  "m06": {},
   "m07": {
     "m07": {
       "ko": "느긋하고 노련하다. 그런데 물러선 척하면서 상대가 고를 길을 미리 깔아 둔다 — 책상 위의 죽, 내 다음 일자리."
@@ -940,22 +721,8 @@
       "es": "Dice que no le voy a gustar, pero todos los días cuenta cuántos lleva."
     }
   },
-  "m09": {
-    "m09": {
-      "ko": "대표님이라고 부르더니, 정전되자 내 발밑부터 비춘다.",
-      "en": "He calls me CEO, but in the dark he lights my feet first.",
-      "ja": "代表と呼んでおいて、停電になると真っ先に私の足元を照らす。",
-      "zh": "口口聲聲叫我代表，一停電，卻先照亮我的腳邊。",
-      "de": "Erst siezt er mich. Dann fällt der Strom aus, und er leuchtet zuerst mir vor die Füße.",
-      "fr": "Il me vouvoie, et dès que le courant est coupé, il éclaire d’abord mes pas.",
-      "es": "Me trata de usted, pero cuando se va la luz, lo primero que alumbra son mis pies."
-    }
-  },
-  "m10": {
-    "m10": {
-      "ko": "처음 보는 사람에게도 반가움이 다 보인다. 그런데 내가 남과 가까워 보인 날엔 들뜬 말투로 시작했다가, 자기도 함께하고 싶었다고 솔직하게 서운함을 짚는다."
-    }
-  },
+  "m09": {},
+  "m10": {},
   "m11": {
     "m11": {
       "ko": "안 왔다던 사람이, 내가 바닥에 쓴 말을 안다.",
@@ -978,11 +745,7 @@
       "es": "Dice que nunca ha venido, y sabe hasta dónde hay un tope en la oscuridad."
     }
   },
-  "m13": {
-    "m13": {
-      "ko": "조용하고 말이 아주 적다. 그런데 일 밖에선 덤벙댄다 — 자석을 쏟고, 말이 꼬이고, 우산을 버스에 두고 내린다."
-    }
-  },
+  "m13": {},
   "m14": {
     "m14": {
       "ko": "약속은 못 하겠다면서, 내 자리는 여섯 달째 맡아 두었다.",
@@ -1082,17 +845,7 @@
       "es": "Se sabe de memoria todo lo que dije, pero hay tres palabras que no logró decir."
     }
   },
-  "m23": {
-    "m23": {
-      "ko": "좋아한다는 말은 잘하는데, 나도 하면 말이 막힌다.",
-      "en": "It’s easy for him to say, “I love you.” When I say, “Me, too,” he’s lost for words.",
-      "ja": "好きだとはすらすら言うのに、「私も」と言うと言葉に詰まる。",
-      "zh": "他很會說我喜歡你，可是我一說我也是，他就說不出話來。",
-      "de": "„Ich liebe dich“ kommt ihm leicht über die Lippen. Sage ich „Ich dich auch“, weiß er nicht weiter.",
-      "fr": "Il dit « Je t’aime » facilement, et quand on lui répond « Moi aussi », il ne trouve plus ses mots.",
-      "es": "Le sale muy fácil decir «te quiero», pero cuando le contesto «yo también» se queda sin palabras."
-    }
-  },
+  "m23": {},
   "m24": {
     "m24": {
       "ko": "20일은 말고 그냥 국수라면서, 목소리가 한 뼘 높다.",
@@ -1104,17 +857,7 @@
       "es": "Dice que el 20 no, que solo habla de fideos, y la voz le sale más aguda que de costumbre."
     }
   },
-  "m25": {
-    "m25": {
-      "ko": "청소하는 거라는데, 간판은 이삿짐 차에 실린다.",
-      "en": "Just cleaning, he says, as the sign goes into a moving truck.",
-      "ja": "掃除だと言うのに、看板は引っ越しトラックに積まれていく。",
-      "zh": "說是在打掃，招牌卻被搬上了搬家的貨車。",
-      "de": "Da wird geputzt, sagt er. Aber das Firmenschild wird auf einen Umzugswagen geladen.",
-      "fr": "Il dit que c’est du nettoyage, mais l’enseigne part dans un camion de déménagement.",
-      "es": "Dice que es una limpieza, pero el letrero va en un camión de mudanza."
-    }
-  },
+  "m25": {},
   "m26": {
     "m26": {
       "ko": "버린 노래라는데, 하루도 안 빠지고 꺼내 고친다.",
@@ -1126,16 +869,8 @@
       "es": "Dice que es una canción descartada, y la saca y la corrige sin saltarse ni un día."
     }
   },
-  "m27": {
-    "m27": {
-      "ko": "말이 적고 정확하다. 그런데 내가 직접 좋다고 말하면 얼굴이 붉어지고 첫 음절을 더듬는다."
-    }
-  },
-  "m28": {
-    "m28": {
-      "ko": "무심하고 말이 적다. 그런데 나에게만은 확인한다."
-    }
-  },
+  "m27": {},
+  "m28": {},
   "m29": {
     "m29": {
       "ko": "하고 싶은 일은 없다면서, 매달 떠나는 배를 그렸다.",
@@ -1147,11 +882,7 @@
       "es": "Dice que no hay nada que quiera hacer, pero todos los meses dibuja un barco que se va."
     }
   },
-  "m30": {
-    "m30": {
-      "ko": "반응이 재밌어서 곁에 둔다는 듯 가볍게 놀린다. 그런데 다음 만남 이야기가 나오면 웃음기를 싹 거둔다."
-    }
-  },
+  "m30": {},
   "m31": {
     "m31": {
       "ko": "자전거는 끝까지 안 놓으면서, 내 손은 다음에 잡겠다고 한다.",
@@ -1185,11 +916,7 @@
       "es": "Todos los días le dice «Te quiero» a un número que no existe, y cuando le pregunto quién es, me habla de la sopa."
     }
   },
-  "m34": {
-    "m34": {
-      "ko": "덩치가 크고 목소리가 굵다. 그런데 손해 보는 몫은 혼자 감당하고, 들키면 웃어넘기며 뒤로 물러선다."
-    }
-  },
+  "m34": {},
   "m35": {
     "m35": {
       "ko": "제일 하고 싶던 자리를 웃으면서 나에게 넘겼다.",
@@ -1256,27 +983,13 @@
       "es": "Dice que es una manía, pero respira justo donde respiro yo."
     }
   },
-  "m41": {
-    "m41": {
-      "ko": "내가 지나가면 숨는데, 내가 뭘 샀는지는 다 안다.",
-      "en": "He hides when I walk by, but he knows everything I buy.",
-      "ja": "私が通ると隠れるのに、私が何を買ったかは全部知っている。",
-      "zh": "我一經過他就躲，我買了什麼，他卻全都知道。",
-      "de": "Er versteckt sich, wenn ich vorbeigehe, aber was ich gekauft habe, weiß er ganz genau.",
-      "fr": "Quand je passe, il se cache. Mais ce que j’ai acheté, il le sait toujours.",
-      "es": "Cuando paso se esconde, pero sabe todo lo que compro."
-    }
-  },
+  "m41": {},
   "m42": {
     "m42": {
       "ko": "조용하고 정확하다. 그런데 할 일이 없으면 말을 잃는다."
     }
   },
-  "m43": {
-    "m43": {
-      "ko": "전화 속에서는 누구보다 차분하고 정확하다. 그런데 퇴근하면 휴대폰이 늘 무음이다."
-    }
-  },
+  "m43": {},
   "m44": {
     "m44": {
       "ko": "내게 던진 질문인데, 눈은 내 뒤의 누군가를 보고 있었다.",
@@ -1299,17 +1012,7 @@
       "es": "En las cuentas de medio año dice: «Una porción extra de hojas de perilla, para el asiento de al lado»."
     }
   },
-  "m46": {
-    "m46": {
-      "ko": "못 온다고 한 명절에도 터미널에 나온 사람이 있다.",
-      "en": "Even on the holidays when I’d said I wasn’t coming, somebody came to the bus station.",
-      "ja": "帰れないと言った正月やお盆にも、ターミナルに来ていた人がいる。",
-      "zh": "連我說回不去的過年過節，也有一個人在客運站等。",
-      "de": "Auch an den Feiertagen, für die ich abgesagt hatte, hat jemand am Busbahnhof gewartet.",
-      "fr": "Je lui écrivais que je ne viendrais pas, et il m’attendait quand même à la gare routière.",
-      "es": "Hasta en las fiestas en que le dije que no venía, alguien fue a esperarme a la terminal."
-    }
-  },
+  "m46": {},
   "m47": {
     "m47": {
       "ko": "고장 났다는 가게 시계가 리스본 시간과 똑같다.",
@@ -1451,44 +1154,10 @@
       "es": "Sonríe y dice que está bien, pero ya se ha desabrochado y abrochado varias veces el botón del puño."
     }
   },
-  "nursewar": {
-    "nursewar": {
-      "ko": "말이 짧고 위엄이 있다. 그런데 밤마다 혼자 등불 아래서 장부를 펴고 오늘 쓰러진 이름을 한 글자씩 천천히 적는다."
-    }
-  },
-  "oathtongue": {
-    "oathtongue": {
-      "ko": "거짓말에는 꼭 맹세코를 붙이는데, 가끔 그 말이 빠진다.",
-      "en": "He always adds “I swear” to a lie, but every now and then the words are missing.",
-      "ja": "嘘には必ず「誓って」をつけるのに、ときどきその言葉が抜ける。",
-      "zh": "說謊的時候一定會加上「我發誓」，可是偶爾，那句話會不見。",
-      "de": "An jede Lüge hängt er „bei meinem Eid“, aber manchmal fehlen diese Worte.",
-      "fr": "Il ajoute « je le jure » à tous ses mensonges, mais parfois, ces mots manquent.",
-      "es": "Siempre les pone «lo juro» a sus mentiras. Y a veces no lo dice."
-    }
-  },
-  "ondal": {
-    "ondal": {
-      "ko": "기념품 가게에서 어제 샀다는 나무 말에 내 글씨가 있다.",
-      "en": "She says she bought the wooden horse in a souvenir shop yesterday, and my own handwriting is carved into it.",
-      "ja": "お土産屋で昨日買ったという木の馬に、僕の字がある。",
-      "zh": "她說木馬是昨天在紀念品店買的，上面卻有我的字。",
-      "de": "Das Holzpferd hat sie angeblich gestern im Andenkenladen gekauft, aber darauf steht meine Schrift.",
-      "fr": "Elle dit avoir acheté ce cheval de bois hier, dans une boutique de souvenirs. Il porte mon écriture.",
-      "es": "Dice que compró ayer el caballito de madera en una tienda de recuerdos, pero tiene mi letra."
-    }
-  },
-  "osakayu": {
-    "osakayu": {
-      "ko": "자전거도 안 잠그는 동네에서 이 집만 문을 세 번 잠근다.",
-      "en": "In a neighborhood where people don’t even lock their bicycles, only this house locks its door three times.",
-      "ja": "自転車にも鍵をかけない町で、この家だけが三度鍵をかける。",
-      "zh": "在連腳踏車都不鎖的地方，只有這家店，門要鎖三次。",
-      "de": "In einem Viertel, in dem man nicht einmal die Fahrräder abschließt, schließt nur dieses Haus dreimal ab.",
-      "fr": "Dans un quartier où on n’attache même pas son vélo, il n’y a qu’elle qui ferme sa porte à clé trois fois.",
-      "es": "En un barrio donde nadie le pone candado ni a la bicicleta, solo en esta casa cierran la puerta tres veces."
-    }
-  },
+  "nursewar": {},
+  "oathtongue": {},
+  "ondal": {},
+  "osakayu": {},
   "parisbinding": {
     "theo": {
       "ko": "불은 켜 주면서, 붙잡는 말은 둘 다 끝까지 안 한다.",
@@ -1509,17 +1178,7 @@
       "es": "Es muy correcto y sereno. Pero cuando alguien dice en coreano la palabra «casa», se queda callado un momento."
     }
   },
-  "patgelato": {
-    "patgelato": {
-      "ko": "가게 문을 닫은 뒤에도 팥죽집 뒤쪽 불은 늦도록 켜져 있다.",
-      "en": "Even after closing time, the light behind the red bean porridge shop stays on until late.",
-      "ja": "店を閉めたあとも、小豆粥屋の奥の明かりは夜遅くまでついている。",
-      "zh": "店關門以後，紅豆粥店後面的燈還是亮到很晚。",
-      "de": "Auch nach Ladenschluss brennt hinter dem Breiladen noch bis spät in die Nacht Licht.",
-      "fr": "Même après la fermeture, la lumière reste allumée très tard derrière la boutique de porridge.",
-      "es": "Después de cerrar, la luz de atrás del local de gachas sigue encendida hasta tarde."
-    }
-  },
+  "patgelato": {},
   "poisonmaid": {
     "poisonmaid": {
       "ko": "기침은 가짜인데, 내가 삼킬 때 숨을 참는 건 진짜다.",
@@ -1531,17 +1190,7 @@
       "es": "La tos es falsa. Que contiene el aire cuando trago es verdad."
     }
   },
-  "portotiles": {
-    "portotiles": {
-      "ko": "자기 집이 아니라면서, 새가 있던 자리를 눈 감고도 짚는다.",
-      "en": "She says it isn’t her house, but she could find the spot where the bird was with her eyes closed.",
-      "ja": "自分の家じゃないと言うのに、鳥がいた場所を、目をつぶっていても指せる。",
-      "zh": "她說那不是自己的家，卻閉著眼睛也摸得到鳥原本在哪裡。",
-      "de": "Sie sagt, es sei nicht ihr Haus. Aber die Stelle, an der der Vogel saß, findet sie mit geschlossenen Augen.",
-      "fr": "Cette maison n’est pas à elle, dit-elle. Mais la place de l’oiseau, elle la trouverait les yeux fermés.",
-      "es": "Dice que no es su casa, pero encuentra con los ojos cerrados el sitio donde estaba el pájaro."
-    }
-  },
+  "portotiles": {},
   "pragstrings": {
     "pragstrings": {
       "ko": "인형을 들면 두 사람 몫을 떠들고, 내려놓으면 입을 닫는다.",
@@ -1553,38 +1202,10 @@
       "es": "Con una marioneta en la mano habla por dos. Cuando la suelta, cierra la boca."
     }
   },
-  "ramsteinorders": {
-    "ramsteinorders": {
-      "ko": "정확하고 딱딱하다. 그런데 보이지 않는 곳에서 판을 짠다."
-    }
-  },
-  "redledger": {
-    "redledger": {
-      "ko": "복잡한 장부와 광산 일을 침착하고 정확하게 처리한다. 그런데 익숙한 생활의 일에선 단계를 건너뛴다 — 찻잎 없이 물만 붓고, 단추를 어긋나게 채운다."
-    }
-  },
-  "redmondpie": {
-    "redmondpie": {
-      "ko": "남을 웃기는 얼굴 농담을 하고, 혼자만 눈이 안 웃는다.",
-      "en": "His jokes about his face make everyone laugh, and his are the only eyes that don’t.",
-      "ja": "自分の顔の冗談でみんなを笑わせるのに、一人だけ目が笑っていない。",
-      "zh": "他拿自己的臉開玩笑，逗大家笑。只有他自己的眼睛沒有笑。",
-      "de": "Über seine Gesichtswitze lachen alle. Nur seine eigenen Augen lachen nicht.",
-      "fr": "Il fait rire tout le monde avec son visage, et ses yeux sont les seuls à ne pas rire.",
-      "es": "Hace reír a todos con las bromas sobre su cara, y es el único al que no le ríen los ojos."
-    }
-  },
-  "riwon": {
-    "riwon": {
-      "ko": "물이 콸콸 나온다고 말하면서 귀가 새빨개진다.",
-      "en": "She tells me the water comes gushing out, and her ears turn bright red.",
-      "ja": "水がジャージャー出ると言いながら、耳が真っ赤になる。",
-      "zh": "她說水嘩啦嘩啦的，很大，耳朵卻紅透了。",
-      "de": "Sie sagt, das Wasser laufe wie ein Wasserfall, und bekommt dabei knallrote Ohren.",
-      "fr": "Elle dit que l’eau coule à flots, et ses oreilles deviennent toutes rouges.",
-      "es": "Dice que el agua sale a chorros y se le ponen las orejas rojísimas."
-    }
-  },
+  "ramsteinorders": {},
+  "redledger": {},
+  "redmondpie": {},
+  "riwon": {},
   "sacheonswell": {
     "sacheonswell": {
       "ko": "다른 남자에게 핫초코를 가르치면서, 냄비는 자꾸 뺏는다.",
@@ -1671,44 +1292,10 @@
       "es": "Dice que cualquiera de las dos cosas está bien, pero se le rompe tres veces la punta del lápiz."
     }
   },
-  "seoyeon": {
-    "seoyeon": {
-      "ko": "밝고 말이 빠르다. 그런데 인사·칭찬·제안을 한꺼번에 하다 순서를 놓친다 — 자기 주문을 빠뜨리고, 지퍼에 끈을 끼운다."
-    }
-  },
-  "siwoo": {
-    "siwoo": {
-      "ko": "좋아하는 티는 다 내면서, 아픈 데는 끝까지 웃으며 숨긴다.",
-      "en": "He lets you see exactly how much he likes you. Where it hurts, he keeps hidden behind a smile.",
-      "ja": "好きな気持ちは隠さないのに、痛いところは最後まで笑って隠す。",
-      "zh": "喜歡你，他一點都不藏。哪裡痛，他卻笑著瞞到底。",
-      "de": "Dass er mich mag, sieht jeder. Wo es ihm wehtut, das lächelt er bis zuletzt weg.",
-      "fr": "Que je lui plais, il le montre à tout le monde. Là où il a mal, il le cache jusqu’au bout derrière un sourire.",
-      "es": "Que le gusto se le nota en todo. Lo que le duele lo esconde hasta el final con una sonrisa."
-    }
-  },
-  "soi": {
-    "soi": {
-      "ko": "가득 찬 물그릇에 물을 또 붓고, 신발이 젖어도 가만히 서 있다.",
-      "en": "She pours more water into a bowl that’s already full, and even when her shoes get soaked, she just stands there.",
-      "ja": "いっぱいの水の器にまた水を注ぎ、靴が濡れてもじっと立っている。",
-      "zh": "水碗已經滿了，她還繼續倒水，鞋子溼了也站著不動。",
-      "de": "Sie gießt Wasser in einen vollen Napf und bleibt stehen, auch als ihre Schuhe nass werden.",
-      "fr": "Elle verse de l’eau dans une gamelle déjà pleine et ne bouge pas, même les chaussures trempées.",
-      "es": "Echa más agua en un plato que ya está lleno y, aunque se le mojan los zapatos, no se mueve."
-    }
-  },
-  "somin": {
-    "somin": {
-      "ko": "아니라는 한마디면 끝날 일인데, 구두코만 내 발을 꾹 누른다.",
-      "en": "One simple no would end it, but all she does is press the toe of her shoe down on my foot.",
-      "ja": "違うと一言言えば終わる話なのに、靴の先だけが私の足をぎゅっと押している。",
-      "zh": "說一句「不是」就能結束的事，她卻只用鞋尖緊緊壓著我的腳。",
-      "de": "Ein einziges Nein, und es wäre vorbei. Aber nur ihre Schuhspitze drückt fest auf meinen Fuß.",
-      "fr": "Un seul « non » suffirait, et il n’y a que sa chaussure qui appuie sur mon pied.",
-      "es": "Bastaba con decir que no, pero lo único que hace es apretarme el pie con la punta del zapato."
-    }
-  },
+  "seoyeon": {},
+  "siwoo": {},
+  "soi": {},
+  "somin": {},
   "soyul": {
     "soyul": {
       "ko": "맞기 직전 두 손이 내려갔고, 웃음은 반 박자 늦었다.",
@@ -1740,28 +1327,8 @@
       "es": "Es juguetón y cariñoso. Pero cuando termina el programa, de madrugada, se queda mucho rato solo en la cabina."
     }
   },
-  "taeo": {
-    "taeo": {
-      "ko": "벽을 보러 왔다는데, 의자는 부엌 쪽으로 돌아가 있다.",
-      "en": "He says he came to see the wall, but his chair is turned toward the kitchen.",
-      "ja": "壁を見に来たと言うのに、椅子は台所のほうを向いている。",
-      "zh": "他說是來看牆的，椅子卻轉向了廚房。",
-      "de": "Er sei wegen der Wand gekommen, sagt er, aber sein Stuhl steht zur Küche hin.",
-      "fr": "Il est venu voir le mur, dit-il, mais sa chaise est tournée vers la cuisine.",
-      "es": "Dice que vino a ver la pared, pero su silla mira hacia la cocina."
-    }
-  },
-  "tainanbowl": {
-    "tainanbowl": {
-      "ko": "질투 나도 참는다면서, 몇 시에 오냐고는 꼭 두 번 묻는다.",
-      "en": "He says he can handle being jealous, but he always asks twice what time I’m coming.",
-      "ja": "やきもちは我慢すると言うくせに、何時に来るのかは必ず二回聞く。",
-      "zh": "說吃醋也會忍住，卻一定會問兩次「妳幾點來」。",
-      "de": "Er sagt, er hält die Eifersucht aus. Aber wann ich komme, fragt er immer zweimal.",
-      "fr": "Il jure qu’il supporte la jalousie. Mais à quelle heure j’arrive, il le demande toujours deux fois.",
-      "es": "Dice que se aguanta los celos, pero siempre me pregunta dos veces a qué hora llego."
-    }
-  },
+  "taeo": {},
+  "tainanbowl": {},
   "templekitchen": {
     "yeondohae": {
       "ko": "맛이 어떠냐고 매일 물으면서, 자기 국은 한 숟갈도 안 먹는다.",
@@ -1831,16 +1398,8 @@
       "es": "Es alegre y abierto. Pero cuando suena una sirena, se le borra la risa."
     }
   },
-  "threeknocks": {
-    "threeknocks": {
-      "ko": "글로는 장난꾸러기다. 그런데 문을 열면 엉망이 된다."
-    }
-  },
-  "topactor": {
-    "topactor": {
-      "ko": "오만하고 단정적이다. 그런데 나에게만은 정하지 못한다."
-    }
-  },
+  "threeknocks": {},
+  "topactor": {},
   "twoglasses": {
     "munkyeol": {
       "ko": "맛있었다고 인사하고 가는데, 잔은 처음보다 더 차 있다.",
@@ -1861,17 +1420,7 @@
       "es": "A todo le pone precio, pero ante la tiendita del callejón pasa sin decir nada."
     }
   },
-  "vicechair": {
-    "vicechair": {
-      "ko": "우산 값까지 그날 갚는 사람이, 봉투를 보고는 놀라지도 않았다.",
-      "en": "She’ll pay you back for an umbrella by nightfall, but the envelope didn’t even surprise her.",
-      "ja": "傘の代金までその日のうちに返す人が、封筒を見ても驚きもしなかった。",
-      "zh": "連雨傘的錢都要當天還清的人，看到信封卻一點也不驚訝。",
-      "de": "Sie zahlt sogar einen Regenschirm noch am selben Tag zurück. Aber beim Anblick des Umschlags war sie nicht einmal überrascht.",
-      "fr": "Elle rembourse le jour même jusqu’au prix d’un parapluie. Mais en voyant l’enveloppe, elle n’a même pas été surprise.",
-      "es": "Paga el mismo día hasta un paraguas, pero al ver el sobre ni siquiera se sorprendió."
-    }
-  },
+  "vicechair": {},
   "w01": {
     "w01": {
       "ko": "세라 이름은 꺼내지도 않았는데, 먼저 자기는 세라가 아니라고 한다.",
@@ -1894,28 +1443,8 @@
       "es": "Dice que viene a venderlo por quince mil wones, pero no logra quitar la mano del disco."
     }
   },
-  "w03": {
-    "w03": {
-      "ko": "“아직요”라고 할 때마다, 가방의 방울을 손으로 꼭 쥔다.",
-      "en": "Every time she says “Not yet,” she closes her hand tight around the bell on her bag.",
-      "ja": "「まだです」と言うたびに、かばんの鈴を手でぎゅっと握る。",
-      "zh": "每次說「還沒」，她都會用手緊緊握住包包上的鈴鐺。",
-      "de": "Jedes Mal, wenn sie „Noch nicht“ sagt, hält sie das Glöckchen an ihrer Tasche ganz fest.",
-      "fr": "Chaque fois qu’elle dit « Pas encore », elle serre très fort le grelot de son sac.",
-      "es": "Cada vez que dice «Todavía nada», aprieta en la mano el cascabel del bolso."
-    }
-  },
-  "w04": {
-    "w04": {
-      "ko": "말은 자기가 아니라면서, 내 김밥에서 오이를 다 빼 준다.",
-      "en": "She says the messages weren’t hers, but she picks all the cucumber out of my gimbap.",
-      "ja": "言葉は自分じゃないと言いながら、私のキンパからきゅうりを全部抜いてくれる。",
-      "zh": "她說那些話不是她說的，卻把我紫菜包飯裡的小黃瓜全挑掉了。",
-      "de": "Geschrieben habe sie das alles nicht, sagt sie. Aber sie zieht alle Gurken aus meinem Gimbap.",
-      "fr": "Les messages ne sont pas d’elle, dit-elle. Mais elle retire tout le concombre de mon gimbap.",
-      "es": "Dice que las palabras no son suyas, pero le quita todo el pepino a mi gimbap."
-    }
-  },
+  "w03": {},
+  "w04": {},
   "w05": {
     "w05": {
       "ko": "연애 금지 줄 끝에 뭔가 썼다 지우고는, 오타를 고쳤다고 한다.",
@@ -1949,17 +1478,7 @@
       "es": "Cuando su familia se ríe más fuerte, ella se aprieta el arete izquierdo."
     }
   },
-  "w08": {
-    "w08": {
-      "ko": "빵을 반으로 갈라 늘 큰 쪽은 나를 주고, 자기는 작은 쪽만 먹는다.",
-      "en": "She cuts the bun in half, always gives me the bigger piece, and only ever eats the smaller one.",
-      "ja": "パンを半分に切ると、いつも大きいほうを私にくれて、自分は小さいほうしか食べない。",
-      "zh": "她把麵包切成兩半，總是把大塊的給我，自己只吃小塊的。",
-      "de": "Sie teilt das Brötchen, gibt mir immer die größere Hälfte und isst selbst nur die kleinere.",
-      "fr": "Elle coupe le petit pain en deux, me donne toujours la plus grosse moitié et ne mange que la plus petite.",
-      "es": "Parte el pan en dos, siempre me da la mitad más grande y ella se come solo la pequeña."
-    }
-  },
+  "w08": {},
   "w09": {
     "w09": {
       "ko": "규칙에 없다면서, 고양이는 여덟 주 동안 내 가게로 걸어왔다.",
@@ -1982,21 +1501,9 @@
       "es": "Anuncia sol en todo el país, pero siempre añade que en mi barrio va a llover."
     }
   },
-  "w11": {
-    "w11": {
-      "ko": "툭툭 던지는 반말로 잔소리를 한다. 그런데 구체적으로 잘한 점을 짚으면 말이 끊기고 귀까지 붉어진다."
-    }
-  },
-  "w12": {
-    "w12": {
-      "ko": "목소리가 크고 걸음이 빠르다. 그런데 무턱대고 부딪치는 것 같지만 벌인 일마다 수를 재어 두었다."
-    }
-  },
-  "w13": {
-    "w13": {
-      "ko": "말이 짧고 감정이 잘 안 보인다. 그런데 다른 사람과 웃는 나를 보면 그 자리에선 자기 대화를 이어 가다가, 둘만 남으면 평소 말투로 \"조금 질투 났어\" 한 문장을 꺼낸다."
-    }
-  },
+  "w11": {},
+  "w12": {},
+  "w13": {},
   "w14": {
     "w14": {
       "ko": "농담이라고 웃으면서, 눈을 안 맞추고 닦은 자리를 또 닦는다.",
@@ -2008,17 +1515,7 @@
       "es": "Se ríe y dice que es broma, pero no me mira a los ojos y vuelve a limpiar lo que ya había limpiado."
     }
   },
-  "w15": {
-    "w15": {
-      "ko": "그냥 회사 서류라면서, 종이를 넣는 손이 두 번이나 미끄러졌다.",
-      "en": "She said it was just something from work, but her hand slipped twice putting the paper away.",
-      "ja": "ただの会社の書類だと言うのに、紙をしまう手は二度も滑った。",
-      "zh": "她說那只是公司的文件，把紙收起來的手卻滑了兩次。",
-      "de": "Nur Unterlagen aus der Firma, sagt sie. Aber beim Einstecken ist ihr das Blatt zweimal aus der Hand gerutscht.",
-      "fr": "Juste des papiers du travail, dit-elle. Mais en la rangeant, elle a laissé échapper la feuille deux fois.",
-      "es": "Dijo que eran papeles del trabajo, pero al guardar la hoja se le resbaló dos veces de las manos."
-    }
-  },
+  "w15": {},
   "w16": {
     "w16": {
       "ko": "자기 기억을 못 믿는다면서, 내가 한 말에만 물음표가 없다.",
@@ -2063,11 +1560,7 @@
       "es": "Dice que no venía desde hace veinte años, pero encontró sin buscar los tenedores que cambiaron de lugar."
     }
   },
-  "w20": {
-    "w20": {
-      "ko": "짓궂다. 그런데 내가 진지하게 선을 그으면 미소가 꺼지고 눈치를 보며 물러앉는다."
-    }
-  },
+  "w20": {},
   "w21": {
     "w21": {
       "ko": "아홉 번을 고치면서, 한 문장만 안 바꾼 줄 자기도 몰랐다.",
@@ -2090,28 +1583,8 @@
       "es": "Dice que acaba de salir, pero tiene las orejas heladas, y el café a sus pies también está congelado."
     }
   },
-  "w23": {
-    "w23": {
-      "ko": "처음 뵙는다면서, 5년 전 안경을 쓴 나를 그렸다.",
-      "en": "She says we’ve never met, but she drew me in the glasses I wore five years ago.",
-      "ja": "はじめましてと言いながら、5年前の眼鏡をかけた私を描いた。",
-      "zh": "說是初次見面，卻畫了戴著5年前眼鏡的我。",
-      "de": "Wir seien uns noch nie begegnet, sagt sie. Aber gezeichnet hat sie mich mit der Brille von vor fünf Jahren.",
-      "fr": "Elle dit que c’est la première fois qu’elle me voit. Mais elle m’a mis sur le nez, en dessin, les lunettes d’il y a cinq ans.",
-      "es": "Dice que es la primera vez que me ve, pero me dibujó con los lentes de hace cinco años."
-    }
-  },
-  "w24": {
-    "w24": {
-      "ko": "전화 너머 사람은 말이 없고, 주아는 그 사람 이야기에만 안 웃는다.",
-      "en": "The caller never says a word, and that caller is the one thing Ju-a won’t smile about.",
-      "ja": "電話の向こうの人は何も言わず、ジュアはその人の話のときだけ笑わない。",
-      "zh": "電話另一頭的人不說話，而珠雅只有在談到那個人時不笑。",
-      "de": "Am anderen Ende bleibt es still. Und nur wenn es um diesen Menschen geht, lacht Ju-a nicht.",
-      "fr": "À l’autre bout du fil, personne ne parle. Et il n’y a que quand il s’agit de cette personne que Ju-a ne rit pas.",
-      "es": "Quien llama no dice nada, y Ju-a solo deja de sonreír cuando habla de esa persona."
-    }
-  },
+  "w23": {},
+  "w24": {},
   "w25": {
     "w25": {
       "ko": "예산표는 1원도 안 틀리는 사람이, 점심 예약만 네 번 틀렸다.",
@@ -2172,17 +1645,7 @@
       "es": "Se burla de mí todo el día, pero en cuanto se habla de cajas y mudanzas me trata de usted."
     }
   },
-  "w31": {
-    "w31": {
-      "ko": "집이 없다는 사람이, 집에 가는 배표를 다섯 번 샀다.",
-      "en": "She says she has no home, and five times she has bought a ticket to go there.",
-      "ja": "家がないという人が、家へ帰る船の切符を五回買った。",
-      "zh": "說自己沒有家的人，買了五次回家的船票。",
-      "de": "Sie sagt, sie habe kein Zuhause. Und hat fünfmal ein Fährticket nach Hause gekauft.",
-      "fr": "Elle dit qu’elle n’a pas de chez-soi. Et elle a acheté cinq fois un billet de bateau pour y rentrer.",
-      "es": "Alguien que dice que no tiene casa compró cinco veces el boleto para volver a ella."
-    }
-  },
+  "w31": {},
   "w32": {
     "w32": {
       "ko": "남는 잔이라고 하면 끝날 일인데, 끝내 그 말을 못 한다.",
@@ -2194,22 +1657,8 @@
       "es": "Bastaría con decir que era una taza que sobraba, y no es capaz de decirlo."
     }
   },
-  "w33": {
-    "w33": {
-      "ko": "큰소리치고 명령한다. 그런데 예상 밖의 다정한 말 — 새벽 글이 좋았다, 멋있었다 — 앞에선 손등으로 입가를 가리고 시선을 돌린다."
-    }
-  },
-  "w34": {
-    "w34": {
-      "ko": "볼 것도 없다면서, 내 자료에서 끝까지 손을 떼지 않았다.",
-      "en": "She said there was nothing worth looking at, and never once took her hand off my proposal.",
-      "ja": "見るまでもないと言いながら、最後まで私の資料から手を離さなかった。",
-      "zh": "嘴上說沒什麼好看的，手卻始終沒有離開我的資料。",
-      "de": "Da gebe es nichts zu sehen, sagte sie, und nahm die Hand bis zuletzt nicht von meinen Unterlagen.",
-      "fr": "Elle disait qu’il n’y avait rien à voir, mais elle n’a pas retiré sa main de mon dossier.",
-      "es": "Decía que no había nada que ver, y no apartó la mano de mi propuesta en ningún momento."
-    }
-  },
+  "w33": {},
+  "w34": {},
   "w35": {
     "w35": {
       "ko": "크게 웃으면서, 탁자 밑에서는 내 소매를 꽉 쥐고 있다.",
@@ -2221,17 +1670,7 @@
       "es": "Se ríe a carcajadas y, debajo de la mesa, me agarra fuerte la manga."
     }
   },
-  "w36": {
-    "w36": {
-      "ko": "싸게 팔길래 샀다면서, 영수증을 접고 또 접는다.",
-      "en": "She says she only bought it because it was on sale, and she keeps folding the receipt over and over.",
-      "ja": "安かったから買ったと言いながら、レシートを何度も何度も折っている。",
-      "zh": "嘴上說看它便宜才買，卻把收據摺了又摺。",
-      "de": "Der Kaffee sei im Angebot gewesen, sagt sie, und faltet den Kassenzettel immer kleiner.",
-      "fr": "Elle dit que le café était en promo, et elle plie et replie le ticket de caisse.",
-      "es": "Dice que lo compró porque estaba barato, y no deja de doblar el recibo."
-    }
-  },
+  "w36": {},
   "w37": {
     "w37": {
       "ko": "행사장에 향수가 수십 가지인데, 서리한테서만 아무 냄새가 안 난다.",
@@ -2243,17 +1682,7 @@
       "es": "En el evento hay decenas de perfumes, y Seo-ri es la única que no huele a nada."
     }
   },
-  "w38": {
-    "w38": {
-      "ko": "그냥 지나가는 사람이라는데, 한 달 치 사진에 다 찍혀 있다.",
-      "en": "She says it’s just somebody walking by, but that somebody is in a whole month of her photos.",
-      "ja": "ただの通りすがりの人だと言うのに、一か月分の写真に全部写っている。",
-      "zh": "說是路過的人，一個月份的照片裡卻張張都有。",
-      "de": "Da ist bloß jemand vorbeigelaufen, sagt sie. Einen Monat lang, auf jedem Foto.",
-      "fr": "C’est juste quelqu’un qui passe, dit-elle. Et ce quelqu’un est sur toutes les photos d’un mois entier.",
-      "es": "Dice que es solo alguien que pasa, pero sale en todas las fotos de un mes entero."
-    }
-  },
+  "w38": {},
   "w39": {
     "w39": {
       "ko": "숨겨 달라고 해 놓고, 일 분도 안 돼 도로 달라고 한다.",
@@ -2287,16 +1716,8 @@
       "es": "Insiste en que son cosas del robot, y esconde su propia mano detrás de la espalda."
     }
   },
-  "w42": {
-    "w42": {
-      "ko": "우아하고 거침이 없다. 그런데 작은 거절 하나에 표정이 식는다."
-    }
-  },
-  "w43": {
-    "w43": {
-      "ko": "반응이 재밌다는 듯 나를 가볍게 놀린다. 그런데 다음 만남 얘기가 나오면 웃음기를 거두고 또 보고 싶다고 말한다."
-    }
-  },
+  "w42": {},
+  "w43": {},
   "w44": {
     "w44": {
       "ko": "정중하고 부드럽다. 그런데 남을 완벽히 챙긴 직후 자기 차례에서 허점이 난다 — 자기 음료를 잘못 집고, 영수증을 바꿔 건넨다."
@@ -2324,17 +1745,7 @@
       "es": "Las fotos que quitó por mala calidad son justo las mejores."
     }
   },
-  "w47": {
-    "w47": {
-      "ko": "대구에 가고 싶었다는 사람이, 지난달에 서울 집을 2년 더 계약했다.",
-      "en": "She says she always wanted to go to Daegu, and last month she renewed her lease in Seoul for two more years.",
-      "ja": "大邱に行きたかったと言う人が、先月、ソウルの部屋を2年延長した。",
-      "zh": "說一直想去大邱的人，上個月才把首爾的租約又續了2年。",
-      "de": "Sie wollte schon immer nach Daegu, sagt sie. Letzten Monat hat sie den Mietvertrag in Seoul um zwei Jahre verlängert.",
-      "fr": "Elle a toujours voulu aller à Daegu, dit-elle. Le mois dernier, elle a prolongé de deux ans son bail à Séoul.",
-      "es": "La que dice que siempre quiso irse a Daegu renovó el mes pasado por 2 años más el alquiler de su casa en Seúl."
-    }
-  },
+  "w47": {},
   "w48": {
     "w48": {
       "ko": "서명하라고 내민 계약서가, 딱 한 장만 모서리가 접혀 있다.",
@@ -2357,17 +1768,7 @@
       "es": "Un solo tomate estaba maduro, justo para mi primer día de trabajo."
     }
   },
-  "w50": {
-    "w50": {
-      "ko": "다 같이 기뻐하는데 창밖의 비를 보고 1초쯤 웃음이 꺼졌다.",
-      "en": "Everyone was celebrating, and she looked at the rain outside and for about a second her laugh went out.",
-      "ja": "みんなで喜んでいるのに、窓の外の雨を見て、1秒ほど笑顔が消えた。",
-      "zh": "大家都在開心，她看到窗外的雨，笑容卻消失了大約一秒。",
-      "de": "Alle freuten sich, und sie sah in den Regen hinaus. Eine Sekunde lang war ihr Lachen weg.",
-      "fr": "Tout le monde était en fête, et elle a regardé la pluie par la fenêtre. Une seconde, son rire s’est éteint.",
-      "es": "Todos estaban celebrando, y ella miró la lluvia por la ventana y se le apagó la risa durante más o menos un segundo."
-    }
-  },
+  "w50": {},
   "warmquilt": {
     "chairang": {
       "ko": "난 괜찮아 하고 웃으면서, 다 펴진 옷깃을 또 편다.",
@@ -2452,17 +1853,7 @@
       "es": "Es muy correcta y precisa. Pero antes de decir que acaba de llegar, siempre toma aire y se alisa el abrigo."
     }
   },
-  "yoona": {
-    "yoona": {
-      "ko": "짭다고 한마디 해 놓고, 못 들은 걸로 해 달라고 한다.",
-      "en": "She lets slip that it’s salty, in an accent I’ve never heard here, and then asks me to pretend I didn’t hear.",
-      "ja": "「しょっぺえ」と一言もらしておいて、聞かなかったことにしてくれと言う。",
-      "zh": "她說了一句「好鹹咧」，卻要我當作沒聽見。",
-      "de": "„Salzig is das“, rutscht es ihr heraus. Und dann soll ich vergessen, was ich gehört habe.",
-      "fr": "« C’est salé, pour sûr », lui échappe-t-il. Et il faudrait que je n’aie rien entendu.",
-      "es": "Se le escapa una frase con el habla de su pueblo y me pide que haga como que no la oí."
-    }
-  },
+  "yoona": {},
   "yujin": {
     "yujin": {
       "ko": "5초면 매긴다는 점수를, 내 칸에서만 썼다가 지웠다.",
@@ -2485,17 +1876,7 @@
       "es": "Es tierno y hace bromas sosas. Dice que no le gustan los niños, pero sus cosas son las que arregla con más esmero."
     }
   },
-  "darkporch": {
-    "darkporch": {
-      "ko": "차분하고 말에 순서가 있다. 그런데 별로였다던 여행의 식당 이름과 반찬 순서까지 다 기억한다.",
-      "en": "She’s calm and says things in order. But she remembers everything about the trip she called nothing special, down to the restaurant’s name and the order of the side dishes.",
-      "ja": "落ち着いていて、順序立てて話す。それなのに、いまいちだったと言う旅の食堂の名前も、おかずの順番まで全部覚えている。",
-      "zh": "沉穩，說話有條有理。可是她說不怎麼樣的那趟旅行，連餐館名字和小菜的順序都記得一清二楚。",
-      "de": "Sie ist ruhig und erzählt alles der Reihe nach. Aber von der Reise, die angeblich nichts Besonderes war, weiß sie noch den Namen des Lokals und sogar die Reihenfolge der Beilagen.",
-      "fr": "Elle est posée et dit les choses dans l’ordre. Mais de ce voyage qu’elle dit sans intérêt, elle se rappelle tout, du nom du restaurant à l’ordre des accompagnements.",
-      "es": "Es serena y cuenta las cosas en orden. Pero de aquel viaje que, según ella, no fue gran cosa, recuerda hasta el nombre del restaurante y el orden de los platitos."
-    }
-  },
+  "darkporch": {},
   "halfpassbook": {
     "halfpassbook": {
       "ko": "말이 짧고 계산이 빠르다. 그런데 모진 말을 하면서도 내 휴대폰 화면을 옷자락으로 닦아 준다.",
@@ -2571,26 +1952,16 @@
   },
   "offkey": {
     "offkey": {
-      "ko": "말이 느리고 웃을 때 눈부터 처진다. 그런데 시끄럽다고 해 놓고 노래가 끊기면 고개를 든다.",
-      "en": "He talks slowly, and when he smiles, his eyes droop first. He says it’s too loud, but when the singing stops, he looks up.",
-      "ja": "話し方がゆっくりで、笑うと目から下がる。それなのに、うるさいと言っておきながら、歌が途切れると顔を上げる。",
-      "zh": "說話慢，笑的時候眼角先垂下來。嘴上說吵，歌聲一停卻會抬起頭。",
-      "de": "Er spricht langsam, und wenn er lächelt, senken sich zuerst die Augenwinkel. Er sagt, es sei zu laut, aber wenn der Gesang abbricht, hebt er den Kopf.",
-      "fr": "Il parle lentement et, quand il sourit, ce sont ses yeux qui tombent d’abord. Il dit que c’est trop bruyant, mais quand la chanson s’arrête, il relève la tête.",
-      "es": "Habla despacio y, cuando sonríe, lo primero que se le cae son los ojos. Dice que hay mucho ruido, pero cuando la canción se corta, levanta la cabeza."
+      "ko": "시끄럽다며 서류를 내밀어 놓고, 서랍 속 녹음기에는 내 설거지 노래를 모아 두었다.",
+      "en": "He says I'm too loud and hands me the papers, yet the recorder in his drawer is full of my dishwashing songs.",
+      "ja": "うるさいと言って届を差し出したくせに、引き出しのレコーダーには皿を洗う私の歌を集めてあった。",
+      "zh": "嫌我吵，把協議書遞了過來，抽屜裡的錄音機卻存滿了我洗碗時哼的歌。",
+      "de": "Er sagt, ich sei zu laut, und legt mir die Papiere hin, aber auf dem Aufnahmegerät in seiner Schublade hat er meine Abwaschlieder gesammelt.",
+      "fr": "Il dit que je fais trop de bruit et me tend les papiers, mais dans l'enregistreur de son tiroir, il a gardé toutes mes chansons de vaisselle.",
+      "es": "Dice que hago mucho ruido y me pone los papeles enfrente, pero en la grabadora de su cajón fue guardando mis canciones de lavar los platos."
     }
   },
-  "paleframes": {
-    "paleframes": {
-      "ko": "밀어낼 때는 말이 짧고 매끈하다. 그런데 차가운 말을 하다가도 내 옷깃이 풀려 있으면 손이 먼저 나간다.",
-      "en": "When she’s pushing me away, her words are short and smooth. But even in the middle of saying something cold, if my collar is undone, her hands go to it first.",
-      "ja": "突き放すときは、言葉が短くなめらかだ。それなのに、冷たいことを言っている途中でも、私の襟が開いていると手が先に出る。",
-      "zh": "推開人的時候，話又短又流暢。可是冷話說到一半，看到我的領口鬆開，手就先伸了過來。",
-      "de": "Wenn sie mich wegstößt, sind ihre Sätze kurz und glatt. Aber selbst mitten in kalten Worten greift ihre Hand zu, sobald mein Kragen offen steht.",
-      "fr": "Quand elle me repousse, ses phrases sont courtes et lisses. Mais même au milieu de paroles froides, si mon col est défait, sa main part la première.",
-      "es": "Cuando me aparta, sus palabras son cortas y fluidas. Pero aunque esté diciendo algo frío, si tengo el cuello desabrochado, la mano se le va sola."
-    }
-  },
+  "paleframes": {},
   "strawfox": {
     "strawfox": {
       "ko": "말이 빠르고 연극 대사처럼 장난친다. 그런데 컵이 깨지면 누가 깼든 조각을 먼저 제 앞으로 끌어다 놓는다.",
@@ -2604,13 +1975,13 @@
   },
   "thirdstep": {
     "thirdstep": {
-      "ko": "무뚝뚝하고 부지런하다. 그런데 마음이 놓이면 큰 몸으로 어리광을 부린다.",
-      "en": "He’s gruff and hardworking. But once he feels at ease, that big man turns into a big baby.",
-      "ja": "無愛想で働き者だ。それなのに、気が緩むと大きな体で甘えてくる。",
-      "zh": "寡言又勤快。可是一安心下來，那麼大的個子就會撒起嬌來。",
-      "de": "Er ist wortkarg und fleißig. Aber wenn er sich wohlfühlt, wird dieser große Kerl richtig anhänglich.",
-      "fr": "Il est taciturne et travailleur. Mais quand il se sent rassuré, ce grand gaillard se fait câlin comme un enfant.",
-      "es": "Es seco y trabajador. Pero cuando se siente tranquilo, con todo ese tamaño, se pone mimoso como un niño."
+      "ko": "상은 나보다 정성껏 차려 놓고, 4년 동안 한 번도 \"다녀올게\"라고 한 적이 없다.",
+      "en": "He lays the memorial table with more care than I could, yet in four years he has never once said, \"I'll be back.\"",
+      "ja": "膳は私より心を込めて整えるのに、4年のあいだ一度も「行ってくる」と言ったことがない。",
+      "zh": "供桌布置得比我還用心，4年來卻從沒說過一次「我去去就回」。",
+      "de": "Den Gedenktisch deckt er liebevoller, als ich es könnte, und in vier Jahren hat er kein einziges Mal „Bin gleich wieder da“ gesagt.",
+      "fr": "Il dresse la table du souvenir avec plus de soin que moi, et en quatre ans il n'a jamais dit une seule fois « Je reviens ».",
+      "es": "Prepara la mesa de ofrendas con más esmero que yo, y en cuatro años nunca dijo ni una vez \"Ya vuelvo\"."
     }
   },
   "tiedtrunks": {
