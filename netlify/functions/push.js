@@ -138,8 +138,9 @@ const MSG = {
   zh: { title: (n) => n + ' 傳了訊息給你', body: '有一段未讀的故事在等你。' },
   de: { title: (n) => n + ' hat dir geschrieben', body: 'Ein ungelesener Moment wartet auf dich.' },
   fr: { title: (n) => n + ' t’a écrit', body: 'Un moment non lu t’attend.' },
+  es: { title: (n) => n + ' te ha escrito', body: 'Te espera un momento sin leer.' },
   // 119일차: 기본은 잠금화면에 인물 이름·내용을 보이지 않는다(연애 앱 알림이 남에게 보이는 문제)
-  hidden: { ko: '새 이야기가 도착했습니다.', en: 'A new story has arrived.', ja: '新しい物語が届きました。', zh: '新的故事已送達。', de: 'Eine neue Geschichte ist da.', fr: 'Une nouvelle histoire est arrivée.' }
+  hidden: { ko: '새 이야기가 도착했습니다.', en: 'A new story has arrived.', ja: '新しい物語が届きました。', zh: '新的故事已送達。', de: 'Eine neue Geschichte ist da.', fr: 'Une nouvelle histoire est arrivée.', es: 'Ha llegado una nueva historia.' }
 };
 
 // ───────── 12/3: 비운 사이 일곱 단계(이해→서운함→불안→화→체념→빈자리→정리) ─────────
@@ -256,15 +257,15 @@ async function run(opts) {
         if (조용 >= ABS_QUIET_MAX) { 결과.건너뜀++; continue; }
 
         const lang = str(f, 'pushLang') || 'ko';
-        const m = MSG[lang] || MSG.ko;
+        const m = MSG[lang] || MSG.en;   // 12/30: 문구가 없는 언어에 한국어가 가지 않게 영어로
         const 이름 = str(f, 'pushName') || '';   // 브라우저가 저장해 둔 "가장 최근 인물 이름"
         const 보임 = str(f, 'pushPreview') === 'name';
-        const 숨김 = MSG.hidden[lang] || MSG.hidden.ko;
+        const 숨김 = MSG.hidden[lang] || MSG.hidden.en;
         let payload;
         if (비운) {   // 12/3: 비운 사이 — 지금 단계 한 줄만(지난 단계는 앱에 들어오면 한꺼번에)
-          const L = (비운.a.lines && (비운.a.lines[lang] || 비운.a.lines.ko)) || [];
+          const L = (비운.a.lines && 비운.a.lines[lang]) || [];   // 12/30: 이 언어의 말이 없으면 기본 문구(m.body)
           const 말 = L[비운.step] || m.body;
-          const 누구 = (비운.a.name && (비운.a.name[lang] || 비운.a.name.ko)) || 'LUNIQUE';
+          const 누구 = (비운.a.name && (비운.a.name[lang] || 비운.a.name.en)) || 'LUNIQUE';
           payload = JSON.stringify({ title: 보임 ? 누구 : 'LUNIQUE', body: 보임 ? 말 : 숨김, storyId: 비운.id });
         } else {
           payload = JSON.stringify({
