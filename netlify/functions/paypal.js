@@ -338,15 +338,22 @@ exports.handler = async (event) => {
     if (action === 'spend-coins') {
       const amount = parseInt(req.amount, 10);
       if (SPEND_ALLOWED.indexOf(amount) < 0) return bad(400, 'unknown amount');
-      const w = walletOf(await fsGet('players/' + uid));
+      for (let n = 0; ; n++) {   // 12/30 5단계: 읽은 뒤 바뀌지 않았을 때만 뺀다(대화 서버와 같다)
+      const pd = await fsGet('players/' + uid), w = walletOf(pd);
       if (w.own + w.sub < amount) return ok({ ok: false, coins: w.own + w.sub });
       const fromSub = Math.min(w.sub, amount), fromOwn = amount - fromSub;
       const tr = [];
       if (fromSub > 0) tr.push({ fieldPath: 'subscription.coins', increment: fInt(-fromSub) });
       if (fromOwn > 0) tr.push({ fieldPath: 'coins', increment: fInt(-fromOwn) });
-      const res = await fsCommit([{ transform: { document: fsDoc('players/' + uid), fieldTransforms: tr } }]);
+      const ws = [{ transform: { document: fsDoc('players/' + uid), fieldTransforms: tr } }];
+      if (pd && pd.updateTime && n < 4) ws[0].currentDocument = { updateTime: pd.updateTime };
+      // 12/30: 산 일기책을 옮겨 쓰는 호출은 대화 코인을 받지 않는다 — 한 권에 24번까지. 코인을 받는 것과 한 번에 적는다
+      if (req.what === 'diary' && amount === 200) ws.push({ transform: { document: fsDoc('userUsage/' + uid), fieldTransforms: [{ fieldPath: 'diaryFree', increment: fInt(24) }] } });
+      const res = await fsCommit(ws);
+      if ((res.status === 400 || res.status === 409) && ws[0].currentDocument) continue;
       if (res.status !== 200) return bad(502, 'spend failed');
       return ok({ ok: true, coins: w.own + w.sub - amount });
+      }
     }
 
     // ===== 접속 기록 (12/2 매일 코인 → 12/14 매일 코인 없앰) — 접속한 날 한 번 나라·방문 장부만 적는다. 날짜 칸은 freeMsgDate 그대로.
@@ -426,6 +433,7 @@ exports.handler = async (event) => {
         const sd = await fsGet('players/' + uid);
         const sf = sd && sd.fields && sd.fields.subscription && sd.fields.subscription.mapValue && sd.fields.subscription.mapValue.fields;
         if (sf && sf.paypalSubId && sf.paypalSubId.stringValue) return bad(403, 'operator only');
+        if (sf && sf.via && sf.via.stringValue === 'play') return bad(403, 'cancel in google play');   // 구글 구독을 우리 장부에서만 끄면 돈은 계속 나간다
       }
       await setSubscription(uid, !!req.active, '');
       const subCoins = req.active ? await grantSubCoins(uid) : undefined;   // 12/2: 켤 때 한 달 치

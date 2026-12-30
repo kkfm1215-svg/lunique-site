@@ -198,6 +198,8 @@ async function startClaim(uid) {
   const used = await todayCount(uid);
   const left = Math.max(0, cfg.cap - used);
   if (left <= 0) return { ok: true, left: 0, cap: cfg.cap, coins: cfg.coins, nonce: '' };
+  const pf = ((await fsGet('players/' + uid)) || {}).fields || {}, sb = pf.subscription && pf.subscription.mapValue && pf.subscription.mapValue.fields;
+  if (sb && sb.active && sb.active.booleanValue === true) return { ok: true, left: 0, cap: cfg.cap, coins: cfg.coins, nonce: '' };   // 구독자에게는 광고가 없다
   const nonce = crypto.randomBytes(18).toString('base64url');   // 24자
   const res = await fsCommit([{ update: { name: fsDoc('players/' + uid + '/adClaims/' + nonce), fields: { state: fStr('pending'), at: fStr(new Date().toISOString()) } }, currentDocument: { exists: false } }]);
   if (res.status !== 200) throw new Error('firestore-claim: ' + errOf(res).slice(0, 200));

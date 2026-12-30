@@ -520,7 +520,7 @@ exports.handler = async (event) => {
       ]);
       const langs = {}, countries = {};
       turnRows.forEach((r) => { const f = r.document.fields || {}; if (V(f.lang)) langs[V(f.lang)] = 1; if (V(f.country)) countries[V(f.country)] = 1; });
-      const stories = storyAgg(turnRows, stateRows, { days, lang: req.lang || '', country: req.country || '' });
+      const stories = storyAgg(turnRows, stateRows.filter((r) => String(r.document.name).split('/').pop().indexOf('__') < 0), { days, lang: req.lang || '', country: req.country || '' });
       return ok({ at: Date.now(), stories, langs: Object.keys(langs).sort(), countries: Object.keys(countries).sort(), rows: turnRows.length });
     }
 
@@ -638,11 +638,21 @@ exports.handler = async (event) => {
     if (A === 'modSet') {
       const uid = await resolveUid(req.q); const op = String(req.op || ''); const reason = String(req.reason || '').trim().slice(0, 200);
       if (!uid) return bad(404, '계정을 찾지 못했습니다');
-      if (!['ban', 'unban', 'release', 'reset'].includes(op)) return bad(400, '무엇을 할지 모르겠습니다');
+      if (!['ban', 'unban', 'release', 'reset', 'mistake'].includes(op)) return bad(400, '무엇을 할지 모르겠습니다');
       if (!reason) return bad(400, '사유를 적어 주세요');
-      const F = op === 'ban' ? { banned: true, hold: false, review: false, reason } : op === 'unban' ? { banned: false, hold: false, review: false, stopUntil: 0, reason: '' } : op === 'release' ? { hold: false, review: false, stopUntil: 0 } : { light: 0, severe: 0, stops: 0, warnedAt: 0, stopUntil: 0, hold: false, banned: false, review: false, reason: '' };
+      const now3 = Date.now(), md0 = await fsGet('moderation/' + uid), m0 = md0 ? (dec({ mapValue: { fields: md0.fields || {} } }) || {}) : {};
+      const stopped = !!(m0.banned || m0.hold || (m0.stopUntil || 0) > now3);
+      if (op === 'mistake') {   // 12/30 D-76: 앱이 잘못 멈춘 날은 비운 날로 세지 않는다 — 멈춰 있던 때를 이용자 문서에 적어 둔다(앱과 알림이 그만큼 뺀다)
+        const from = m0.banned ? (m0.stopFrom || m0.lastAt || 0) : (m0.lastAt || 0);
+        const to = (m0.banned || m0.hold) ? now3 : Math.min(now3, m0.stopUntil || 0);
+        if (!from || to <= from) return bad(400, '멈춘 기록이 없습니다');
+        const pd = await fsGet('players/' + uid); if (!pd) return bad(404, '계정을 찾지 못했습니다');
+        const ex = ((dec({ mapValue: { fields: pd.fields || {} } }) || {}).excused || []).filter((x) => x && x.to > now3 - 200 * 86400000 && x.from !== from).concat([{ from, to }]);
+        await fsCommit([{ update: { name: docName('players/' + uid), fields: fieldsOf({ excused: ex }) }, updateMask: { fieldPaths: ['excused'] } }]);
+      }
+      const F = op === 'mistake' ? { banned: false, hold: false, review: false, stopUntil: 0, reason: '', stopFrom: 0 } : op === 'ban' ? { banned: true, hold: false, review: false, reason, stopFrom: stopped ? (m0.stopFrom || m0.lastAt || now3) : now3 } : op === 'unban' ? { banned: false, hold: false, review: false, stopUntil: 0, reason: '' } : op === 'release' ? { hold: false, review: false, stopUntil: 0 } : { light: 0, severe: 0, stops: 0, warnedAt: 0, stopUntil: 0, hold: false, banned: false, review: false, reason: '' };
       await fsCommit([{ update: { name: docName('moderation/' + uid), fields: fieldsOf(F) }, updateMask: { fieldPaths: Object.keys(F) } }]);
-      await writeLog(by, { ban: '계정 정지', unban: '정지 해제', release: '멈춤 풀기', reset: '위반 셈 처음으로' }[op], uid, reason);
+      await writeLog(by, { ban: '계정 정지', unban: '정지 해제', release: '멈춤 풀기', reset: '위반 셈 처음으로', mistake: '잘못 멈춤으로 풀기' }[op], uid, reason);
       return ok({ ok: true, op, who: maskUid(uid) });
     }
 
@@ -851,6 +861,7 @@ exports.handler = async (event) => {
       if (!row.document) return;
       const parts = row.document.name.split('/');
       const storyId = parts[parts.length - 1];
+      if (storyId.indexOf('__') >= 0) return;   // 12/30: 묶은 대화·산 일기책·남긴 선물은 이야기가 아니다
       const f = row.document.fields || {};
       const st = stories[storyId] = stories[storyId] || { started: 0, active: 0, completed: 0, failed: 0, last7d: 0 };
       st.started++;

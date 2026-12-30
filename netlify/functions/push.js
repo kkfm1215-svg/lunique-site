@@ -150,11 +150,14 @@ const ABS_START_DAYS = 3;       // 사흘째부터 알림
 const ABS_QUIET_MAX = 3;        // 연달아 3번 반응이 없으면 멈춘다
 const ABS_LADDER = {
   1: [[1, 1], [2, 2], [5, 3], [6, 5], [7, 7]],
-  2: [[1, 1], [2, 2], [5, 3], [6, 5], [7, 7]],
-  3: [[1, 1], [2, 2], [3, 3], [4, 5], [5, 8], [6, 11], [7, 14]],
-  4: [[1, 1], [2, 3], [3, 5], [4, 8], [5, 12], [6, 17], [7, 21]],
-  5: [[1, 1], [2, 3], [3, 6], [4, 10], [5, 16], [6, 22], [7, 28]]
-};
+  2: [[1, 1], [2, 3], [5, 6], [6, 10], [7, 14]],
+  3: [[1, 2], [2, 4], [5, 9], [6, 15], [7, 21]],
+  4: [[1, 1], [2, 3], [3, 6], [4, 10], [5, 15], [6, 21], [7, 28]],
+  5: [[1, 1], [2, 2], [3, 4], [4, 6], [5, 8], [6, 11], [7, 14]],
+  6: [[1, 1], [2, 3], [3, 6], [4, 10], [5, 15], [6, 21], [7, 28]],
+  7: [[1, 1], [2, 3], [3, 7], [4, 12], [5, 19], [6, 27], [7, 35]],
+  8: [[1, 1], [2, 4], [3, 8], [4, 14], [5, 22], [6, 31], [7, 42]]
+};   // 12/30: 앱은 12/21 에 관계 8단계 표로 바뀌었는데 여기만 옛 5단계 표였다
 let __abs = null, __absAt = 0;
 async function absData() {
   if (__abs && Date.now() - __absAt < 60 * 60 * 1000) return __abs;
@@ -165,8 +168,11 @@ async function absData() {
   } catch (e) { }
   return __abs || {};
 }
+// 12/30 D-76: 앱이 잘못 멈춘 날(players/{uid}.excused)은 비운 날에서 뺀다 — index.html 의 lqGapMs 와 같다
+function excOf(f) { return ((f && f.excused && f.excused.arrayValue && f.excused.arrayValue.values) || []).map(v => { const m = (v.mapValue && v.mapValue.fields) || {}; return { from: int(m, 'from'), to: int(m, 'to') }; }); }
+function gapMs(from, to, exc) { return Math.max(0, to - from - (exc || []).reduce((n, x) => n + Math.max(0, Math.min(to, x.to) - Math.max(from, x.from)), 0)); }
 // 이 이야기가 비운 사이의 어디쯤인지(대상이 아니면 null). df: 이야기 문서의 fields
-function absNow(id, df, now, A) {
+function absNow(id, df, now, A, exc) {
   const a = A[id];
   if (!a || !a.who) return null;
   const last = int(df, 'lastTurnAt');
@@ -174,12 +180,13 @@ function absNow(id, df, now, A) {
   const cs = df.chars && df.chars.mapValue && df.chars.mapValue.fields && df.chars.mapValue.fields[a.who];
   const cf = cs && cs.mapValue && cs.mapValue.fields;
   if (!cf || (cf.ended && cf.ended.booleanValue)) return null;
-  let rel = int(cf, 'stage') || 1;
-  const turns = (df.history && df.history.arrayValue && df.history.arrayValue.values || []).length;
-  if (rel < 2 && turns < 12) return null;              // 한두 마디 하고 나온 편은 대상이 아니다
+  const q5 = (cf.q5 && cf.q5.mapValue && cf.q5.mapValue.fields) || {};
+  let rel = int(q5, 'rel') || { 1: 1, 2: 2, 3: 5, 4: 6, 5: 8 }[int(cf, 'stage') || 1] || 1;   // 앱과 같은 8단계
+  if (!(df.history && df.history.arrayValue && df.history.arrayValue.values || []).some(h => str((h.mapValue || {}).fields, 'role') === 'user')) return null;   // 한마디도 안 한 편은 대상이 아니다(앱과 같다)
   if (int(df, 'absFor') === last && int(df, 'absRel')) rel = int(df, 'absRel');   // 부재가 시작될 때의 사이로 잰다
-  const days = Math.floor((now - last) / DAY_MS);
-  const steps = (ABS_LADDER[Math.max(1, Math.min(5, rel))] || []).filter(x => x[1] <= days);
+  const from = (int(df, 'awayFor') === last && int(df, 'awayUntil') > last) ? int(df, 'awayUntil') : last;   // 미리 말하고 비우면 돌아오기로 한 날부터 센다(12/30 D-75, 앱과 같다)
+  const days = now < from ? 0 : Math.floor(gapMs(from, now, exc) / DAY_MS);
+  const steps = (ABS_LADDER[Math.max(1, Math.min(8, rel))] || []).filter(x => x[1] <= days);
   const step = steps.length ? steps[steps.length - 1][0] : 0;
   const sent = int(df, 'absPushFor') === last ? int(df, 'absPushStep') : 0;
   return { id, rel, days, last, step, sent, a };
@@ -230,7 +237,7 @@ async function run(opts) {
 
         // 가장 오래 멈춰 있는 진행 중 인연을 찾는다
         const list = await fsGet('/players/' + uid + '/storyStates', tok);
-        const A = await absData();
+        const A = await absData(), exc = excOf(f);
         let 후보 = null, 비운 = null, 비운편있음 = false, 최근 = 0;
         (list && list.documents || []).forEach(d => {
           const df = d.fields || {};
@@ -239,14 +246,14 @@ async function run(opts) {
           const last = int(df, 'lastTurnAt');
           if (last > 최근) 최근 = last;
           const sid = d.name.split('/').pop();
-          const ab = absNow(sid, df, now, A);
+          const ab = absNow(sid, df, now, A, exc);
           if (ab) {   // 12/3: 비운 사이 편 — 사흘째부터, 새로 넘어간 단계만, '정리'는 안 보냄. 가장 깊은 사이(같으면 최근 대화) 한 편
             비운편있음 = true;
             if (ab.days >= ABS_START_DAYS && ab.step >= 1 && ab.step <= 6 && ab.step > ab.sent
                 && (!비운 || ab.rel > 비운.rel || (ab.rel === 비운.rel && ab.last > 비운.last))) 비운 = ab;
             return;
           }
-          if (!last || now - last < 멈춘시간) return;
+          if (!last || gapMs(last, now, exc) < 멈춘시간) return;
           if (!후보 || last < 후보.last) 후보 = { last, id: d.name.split('/').pop() };
         });
         // 12/3: 비운 사이 편이 하나라도 있으면 48시간 안내는 보내지 않는다(새로 온 이용자에게만 남김)
@@ -264,7 +271,7 @@ async function run(opts) {
         let payload;
         if (비운) {   // 12/3: 비운 사이 — 지금 단계 한 줄만(지난 단계는 앱에 들어오면 한꺼번에)
           const L = (비운.a.lines && 비운.a.lines[lang]) || [];   // 12/30: 이 언어의 말이 없으면 기본 문구(m.body)
-          const 말 = L[비운.step] || m.body;
+          const 말 = (비운.step <= 2 && L[비운.step]) || m.body;   // D-80(12/30): 폰에는 이해와 서운함까지만. 그 뒤의 마음은 이야기를 열었을 때 보인다
           const 누구 = (비운.a.name && (비운.a.name[lang] || 비운.a.name.en)) || 'LUNIQUE';
           payload = JSON.stringify({ title: 보임 ? 누구 : 'LUNIQUE', body: 보임 ? 말 : 숨김, storyId: 비운.id });
         } else {
