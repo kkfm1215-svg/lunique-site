@@ -705,11 +705,12 @@ async function loadMod() {
   try { const j = await aiApi({ action: 'modList' });
     tb.innerHTML = j.items.map((x) => '<tr><td><a href="#" onclick="openUser(\'' + esc(x.key) + '\');return false;">' + esc(x.who) + '</a></td><td>' + modState(x) + (x.reason ? '<div class="small">' + esc(x.reason) + '</div>' : '') + '</td><td>' + x.light + '</td><td>' + x.severe + '</td><td>' + x.stops + '</td><td>' + when(x.lastAt) + '</td><td>'
       + (x.banned ? '<button class="ghost" onclick="modSet(\'' + esc(x.key) + '\',\'unban\')">정지 해제</button>' : '<button onclick="modSet(\'' + esc(x.key) + '\',\'ban\')">영구 정지</button>' + ((x.hold || x.review || x.paused) ? ' <button class="ghost" onclick="modSet(\'' + esc(x.key) + '\',\'release\')">멈춤 풀기</button>' : ''))
+      + ((x.banned || x.hold || x.paused) ? ' <button class="ghost" onclick="modSet(\'' + esc(x.key) + '\',\'mistake\')">잘못 멈춤으로 풀기</button>' : '')
       + ' <button class="ghost" onclick="modSet(\'' + esc(x.key) + '\',\'reset\')">셈 처음으로</button></td></tr>').join('') || '<tr><td colspan="7" style="color:var(--faint)">없음</td></tr>';
   } catch (e) { tb.innerHTML = '<tr><td colspan="7">못 읽었습니다: ' + esc(e.message) + '</td></tr>'; }
 }
 async function modSet(key, op) {
-  const label = { ban: '영구 정지', unban: '정지 해제', release: '멈춤 풀기', reset: '위반 셈 처음으로' }[op];
+  const label = { ban: '영구 정지', unban: '정지 해제', release: '멈춤 풀기', reset: '위반 셈 처음으로', mistake: '잘못 멈춤으로 풀기(멈춘 날은 비운 날로 세지 않음)' }[op];
   const reason = prompt(label + ' — 사유(필수, 정지면 이용자 화면에도 보입니다)'); if (!reason || !reason.trim()) return;
   const m = $id('md-msg'); m.textContent = '적용 중…';
   try { await aiApi({ action: 'modSet', q: key, op, reason: reason.trim() }); m.textContent = label + ' 적용했습니다.'; loadMod(); } catch (e) { m.textContent = '실패: ' + e.message; }
